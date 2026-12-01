@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>가정통신문 비서 · 데모</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+/* ===== 공통 디자인 (듀오링고 스타일, 8개 데모 공유) ===== */
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#3c3c3c;background:#f7f7f7;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #1cb0f6;outline-offset:2px}
+.app{max-width:430px;min-height:100vh;margin:0 auto;background:#fff;display:flex;flex-direction:column;position:relative}
+@media (min-width:431px){.app{border-left:2px solid #e5e5e5;border-right:2px solid #e5e5e5}}
+
+/* 상단 바 */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;border-bottom:2px solid #e5e5e5;background:#fff;position:sticky;top:0;z-index:20}
+.back{font-size:14px;font-weight:700;color:#1cb0f6;text-decoration:none;padding:6px 2px}
+.back:hover{color:#1899d6}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;color:#4b4b4b}
+.brand svg{width:26px;height:26px;flex:none}
+
+/* 화면 */
+main{flex:1;display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column;padding:20px 16px 24px}
+.screen.on{display:flex}
+.screen > .grow{flex:1}
+.foot{position:sticky;bottom:0;background:#fff;padding:12px 16px 16px;border-top:2px solid #e5e5e5;display:flex;flex-direction:column;gap:10px;margin:16px -16px -24px}
+
+h1{font-size:24px;font-weight:800;color:#4b4b4b;line-height:1.3;letter-spacing:-.3px}
+h2{font-size:19px;font-weight:800;color:#4b4b4b;line-height:1.35}
+h3{font-size:16px;font-weight:800;color:#4b4b4b}
+p,.muted{color:#777}
+.sub{font-size:15px;color:#777;margin-top:6px}
+.small{font-size:13px}
+.label{font-size:13px;font-weight:800;color:#afafaf;letter-spacing:.8px;margin:22px 0 10px}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:8px 0 4px}
+.hero svg{width:128px;height:128px;margin-bottom:8px}
+.stack{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:10px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mt8{margin-top:8px}.mt16{margin-top:16px}.mt24{margin-top:24px}
+
+/* 3D 버튼 */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;padding:0 16px;border:0;border-radius:12px;background:var(--ac);color:var(--ac-ink,#fff);box-shadow:0 4px 0 var(--ac-lip);font-size:15px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;cursor:pointer;text-decoration:none;user-select:none;margin-bottom:4px}
+.btn:hover{filter:brightness(1.1)}
+.btn:active{transform:translateY(4px);box-shadow:none}
+.btn.sm{height:40px;width:auto;font-size:14px}
+.btn.inline{width:auto}
+.btn.alt{background:#fff;color:#1cb0f6;border:2px solid #e5e5e5;box-shadow:0 2px 0 #e5e5e5;margin-bottom:2px}
+.btn.alt:hover{filter:brightness(.97)}
+.btn.alt:active{transform:translateY(2px);box-shadow:none}
+.btn.green{background:#58cc02;color:#fff;box-shadow:0 4px 0 #58a700}
+.btn.blue{background:#1cb0f6;color:#fff;box-shadow:0 4px 0 #1899d6}
+.btn.red{background:#ff4b4b;color:#fff;box-shadow:0 4px 0 #ea2b2b}
+.btn:disabled,.btn.dis{background:#e5e5e5;color:#afafaf;box-shadow:0 4px 0 #afafaf;cursor:default;filter:none;transform:none}
+.btn.alt:disabled{background:#fff;color:#afafaf;box-shadow:0 2px 0 #e5e5e5}
+
+/* 카드·타일 */
+.card{background:#fff;border:2px solid #e5e5e5;border-radius:16px;box-shadow:0 2px 0 #e5e5e5;padding:14px 16px}
+.card.flat{box-shadow:none}
+.card.soft{background:var(--ac-soft);border-color:transparent;box-shadow:none}
+.tile{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:2px solid #e5e5e5;border-radius:16px;box-shadow:0 4px 0 #e5e5e5;padding:14px 16px;cursor:pointer;margin-bottom:4px}
+.tile:hover{background:#f7f7f7}
+.tile:active{transform:translateY(2px);box-shadow:0 2px 0 #e5e5e5}
+.tile.sel{background:#ddf4ff;border-color:#84d8ff;box-shadow:0 4px 0 #84d8ff}
+.tile.sel b,.tile.sel .t{color:#1899d6}
+.tile .t{font-weight:800;color:#4b4b4b;font-size:16px}
+.tile small,.card small{color:#777;font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+
+/* 아이콘 박스 */
+.ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--ac-soft)}
+.ico svg{width:26px;height:26px}
+
+/* 칩 */
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;background:var(--ac-soft);color:var(--ac-deep);white-space:nowrap}
+.chip.g{background:#d7ffb8;color:#58a700}
+.chip.b{background:#ddf4ff;color:#1899d6}
+.chip.r{background:#ffdfe0;color:#ea2b2b}
+.chip.y{background:#fff4cc;color:#b88a00}
+.chip.o{background:#ffe9cc;color:#cd7900}
+.chip.p{background:#f4e3ff;color:#a568cc}
+.chip.n{background:#f7f7f7;color:#777}
+
+/* 진행바 */
+.prog{height:16px;border-radius:999px;background:#e5e5e5;overflow:hidden;flex:1}
+.prog > i{display:block;height:100%;border-radius:999px;background:#58cc02;position:relative;transition:width .35s ease}
+.prog > i::after{content:"";position:absolute;left:8px;right:8px;top:4px;height:4px;border-radius:999px;background:rgba(255,255,255,.35)}
+.prog.ac > i{background:var(--ac)}
+
+/* 단계 표시 */
+.steps{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.steps b{font-size:13px;color:#afafaf;white-space:nowrap}
+
+/* 입력 */
+.field{display:block;width:100%;height:52px;padding:0 14px;border:2px solid #e5e5e5;border-radius:12px;background:#f7f7f7;font-size:16px;font-weight:600}
+.field:focus{outline:none;border-color:#1cb0f6;background:#fff}
+
+/* 로딩 */
+.loading{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:40px 8px}
+.loading .prog{width:220px;flex:none}
+.dots{display:flex;gap:8px}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--ac);animation:hop .9s infinite ease-in-out}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-10px)}}
+
+/* 업로드 박스 */
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;min-height:200px;border:2px dashed #cfcfcf;border-radius:16px;background:#f7f7f7;cursor:pointer;padding:20px;text-align:center}
+.drop:hover{background:#efefef}
+.drop svg{width:72px;height:72px}
+.drop b{color:#4b4b4b;font-size:16px}
+
+/* 체크 */
+.check{width:28px;height:28px;border-radius:8px;border:2px solid #e5e5e5;background:#fff;display:grid;place-items:center;flex:none;box-shadow:0 2px 0 #e5e5e5}
+.check svg{width:16px;height:16px;display:none}
+.on > .check,.check.on{background:#58cc02;border-color:#58cc02;box-shadow:0 2px 0 #58a700}
+.on > .check svg,.check.on svg{display:block}
+
+/* 결과 배너 */
+.banner{border-radius:16px;padding:16px;display:flex;gap:12px;align-items:center}
+.banner.g{background:#d7ffb8;color:#58a700}
+.banner.ac{background:var(--ac-soft);color:var(--ac-deep)}
+.banner b{font-weight:800}
+
+/* 토스트 */
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:#4b4b4b;color:#fff;font-weight:700;font-size:14px;padding:10px 16px;border-radius:12px;transition:.2s;z-index:50;max-width:360px;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* 리스트 */
+.list{display:flex;flex-direction:column}
+.li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:2px solid #f0f0f0}
+.li:last-child{border-bottom:0}
+.li .grow{flex:1;min-width:0}
+.li b{color:#4b4b4b}
+.amt{font-weight:800;color:#4b4b4b;white-space:nowrap}
+.tab-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.pill{border:2px solid #e5e5e5;background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;color:#777;cursor:pointer;white-space:nowrap;box-shadow:0 2px 0 #e5e5e5}
+.pill.sel{background:#ddf4ff;border-color:#84d8ff;color:#1899d6;box-shadow:0 2px 0 #84d8ff}
+.pop{animation:pop .25s ease-out}
+@keyframes pop{0%{transform:scale(.96);opacity:0}100%{transform:scale(1);opacity:1}}
+
+</style>
+<style>
+:root{--ac:#ff9600;--ac-lip:#cd7900;--ac-soft:#ffe9cc;--ac-deep:#cd7900}
+.paper{width:100%;display:block;border-radius:16px;border:2px solid #e5e5e5}
+.pick{display:flex;align-items:flex-start;gap:12px;cursor:pointer}
+.pick .check{margin-top:2px}
+.sec-h{display:flex;align-items:center;gap:8px;margin:22px 0 10px}
+.sec-h h3{flex:1}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal .w{font-size:12px;font-weight:800;color:#afafaf;padding:4px 0}
+.cal .d{aspect-ratio:1;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#4b4b4b;position:relative}
+.cal .d.x{color:#d0d0d0}
+.cal .d.ev{background:var(--ac-soft);color:var(--ac-deep);font-weight:800}
+.cal .d.ev.k{background:#ddf4ff;color:#1899d6}
+.cal .d.today{border:2px solid #4b4b4b}
+.cal .d i{position:absolute;bottom:5px;width:6px;height:6px;border-radius:50%;background:var(--ac)}
+.cal .d.k i{background:#1cb0f6}
+.who{display:flex;gap:8px;flex-wrap:wrap}
+.fam{display:flex;align-items:center;gap:8px;border:2px solid #e5e5e5;border-radius:999px;padding:4px 12px 4px 4px;font-weight:700;font-size:14px;background:#fff;cursor:pointer;box-shadow:0 2px 0 #e5e5e5}
+.fam.sel{background:#ddf4ff;border-color:#84d8ff;color:#1899d6;box-shadow:0 2px 0 #84d8ff}
+.av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:800}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <a class="back" href="../../index.html#gallery">← 참가작으로</a>
+  <span class="brand"><svg viewBox="0 0 32 32"><rect x="6" y="3" width="20" height="26" rx="4" fill="#ff9600"/><path d="M11 11h10M11 16h10M11 21h6" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>가정통신문 비서</span>
+</header>
+<main>
+
+<!-- 1. 홈 -->
+<section class="screen on" id="home">
+  <div class="hero">
+    <svg viewBox="0 0 128 128"><rect x="22" y="30" width="62" height="80" rx="10" fill="#ffe9cc"/><rect x="30" y="18" width="62" height="80" rx="10" fill="#ff9600"/><path d="M42 40h38M42 54h38M42 68h24" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="94" cy="96" r="20" fill="#58cc02"/><path d="M85 96l6 6 12-12" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h1>통신문, 찍기만 하세요</h1>
+    <p class="sub">준비물·일정·회신 마감을 뽑아서<br>가족 캘린더에 넣어 드려요.</p>
+  </div>
+  <div class="label">이번 주 할 일</div>
+  <div class="stack" id="todo"></div>
+  <div class="label">최근 통신문</div>
+  <div class="card flat" style="padding:4px 16px"><div class="list">
+    <div class="li"><div class="grow"><b>겨울 독감 예방접종 안내</b><br><small>11월 25일 · 하윤(2학년)</small></div><span class="chip g">정리 완료</span></div>
+    <div class="li"><div class="grow"><b>학부모 공개수업 참관 안내</b><br><small>11월 18일 · 하윤(2학년)</small></div><span class="chip g">정리 완료</span></div>
+  </div></div>
+  <div class="foot"><button class="btn" data-go="upload">새 통신문 찍기</button></div>
+</section>
+
+<!-- 2. 업로드 -->
+<section class="screen" id="upload">
+  <div class="steps"><div class="prog ac"><i style="width:25%"></i></div><b>1 / 4</b></div>
+  <h1>통신문을 찍어 주세요</h1>
+  <p class="sub">종이가 살짝 구겨져도, 사진이 비뚤어도 괜찮아요.</p>
+  <button class="drop mt24" id="dropBtn" type="button">
+    <svg viewBox="0 0 72 72"><rect x="10" y="20" width="52" height="38" rx="10" fill="#ff9600"/><rect x="26" y="12" width="20" height="12" rx="4" fill="#cd7900"/><circle cx="36" cy="39" r="11" fill="#fff"/><circle cx="36" cy="39" r="6" fill="#ffc800"/></svg>
+    <b>카메라로 찍기</b><span class="small muted">눌러서 예시 통신문으로 해 보기</span>
+  </button>
+  <div class="foot"><button class="btn alt" data-go="home">취소</button></div>
+</section>
+
+<!-- 3. 분석 -->
+<section class="screen" id="reading">
+  <div class="steps"><div class="prog ac"><i style="width:50%"></i></div><b>2 / 4</b></div>
+  <div class="loading">
+    <div class="dots"><i></i><i></i><i></i></div>
+    <h2 id="readMsg">글자를 읽고 있어요</h2>
+    <div class="prog"><i id="readBar" style="width:0"></i></div>
+  </div>
+</section>
+
+<!-- 4. 추출 결과 -->
+<section class="screen" id="result">
+  <div class="steps"><div class="prog ac"><i style="width:75%"></i></div><b>3 / 4</b></div>
+  <h1>3가지를 찾았어요</h1>
+  <p class="sub">「2학년 겨울 현장체험학습 안내」 · 하윤</p>
+  <svg class="paper mt16" viewBox="0 0 340 120" role="img" aria-label="촬영한 통신문 미리보기">
+    <rect width="340" height="120" fill="#fff"/>
+    <text x="20" y="30" font-size="15" font-weight="800" fill="#4b4b4b">2학년 겨울 현장체험학습 안내</text>
+    <rect x="20" y="44" width="300" height="8" rx="4" fill="#f0f0f0"/><rect x="20" y="60" width="260" height="8" rx="4" fill="#f0f0f0"/>
+    <rect x="20" y="76" width="150" height="10" rx="3" fill="#ffe9cc"/><rect x="180" y="76" width="110" height="10" rx="3" fill="#ddf4ff"/>
+    <rect x="20" y="96" width="200" height="10" rx="3" fill="#ffdfe0"/>
+  </svg>
+  <div class="sec-h"><span class="chip o">준비물</span><h3>12월 10일(목)까지</h3></div>
+  <div class="card stack" id="items"></div>
+  <div class="sec-h"><span class="chip b">일정</span><h3>현장체험학습</h3></div>
+  <div class="card"><b style="color:#4b4b4b">12월 11일(금) 9:00 ~ 14:30</b><br><small>어린이 과학관 · 버스 이동, 도시락 필요</small></div>
+  <div class="sec-h"><span class="chip r">회신 마감</span><h3>참가 동의서</h3></div>
+  <div class="card between"><div><b style="color:#4b4b4b">12월 4일(금)까지</b><br><small>알림장 앱으로 제출 · 3일 남음</small></div><span class="chip r">D-3</span></div>
+  <div class="label">누구 캘린더에 넣을까요?</div>
+  <div class="who" id="who">
+    <button class="fam sel" data-n="엄마"><span class="av" style="background:#ff9600">엄</span>엄마</button>
+    <button class="fam sel" data-n="아빠"><span class="av" style="background:#1cb0f6">아</span>아빠</button>
+    <button class="fam" data-n="할머니"><span class="av" style="background:#ce82ff">할</span>할머니</button>
+  </div>
+  <div class="foot"><button class="btn" id="addBtn">가족 캘린더에 추가</button></div>
+</section>
+
+<!-- 5. 캘린더 -->
+<section class="screen" id="calendar">
+  <div class="steps"><div class="prog ac"><i style="width:100%"></i></div><b>4 / 4</b></div>
+  <div class="banner g pop">
+    <svg viewBox="0 0 40 40" width="40" height="40" style="flex:none"><circle cx="20" cy="20" r="18" fill="#58cc02"/><path d="M12 20l6 6 11-12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div><b>일정 3개를 넣었어요</b><br><span class="small" id="whoMsg" style="color:#58a700"></span></div>
+  </div>
+  <div class="between mt24"><h2>2026년 12월</h2><span class="chip n">가족 캘린더</span></div>
+  <div class="card mt8"><div class="cal" id="cal"></div></div>
+  <div class="label">알림 예정</div>
+  <div class="card flat" style="padding:4px 16px"><div class="list">
+    <div class="li"><span class="chip r">12/3</span><div class="grow"><b>동의서 내일 마감</b><br><small>저녁 8시에 알려요</small></div></div>
+    <div class="li"><span class="chip o">12/9</span><div class="grow"><b>준비물 챙기기</b><br><small>체크리스트와 함께 알려요</small></div></div>
+    <div class="li"><span class="chip b">12/10</span><div class="grow"><b>내일 체험학습 · 도시락</b><br><small>저녁 9시에 알려요</small></div></div>
+  </div></div>
+  <div class="foot"><button class="btn alt" id="doneBtn">처음으로</button></div>
+</section>
+
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<script>
+/* ===== 공통 헬퍼 ===== */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const won=n=>n.toLocaleString('ko-KR')+'원';
+const CHECK_SVG='<svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function go(id){
+  $$('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+  window.scrollTo(0,0);
+  const el=$('#'+id); if(el&&el.dataset.enter&&window[el.dataset.enter]) window[el.dataset.enter]();
+}
+let _tt;
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(_tt); _tt=setTimeout(()=>t.classList.remove('show'),2000); }
+/* 가짜 AI·서버 응답: 진행바를 채우며 문구를 바꾼 뒤 끝나면 resolve */
+async function fakeWork(barSel,msgSel,msgs,total=1800){
+  const bar=$(barSel), msg=$(msgSel); const step=total/msgs.length;
+  for(let i=0;i<msgs.length;i++){ if(msg) msg.textContent=msgs[i]; if(bar) bar.style.width=Math.round((i+1)/msgs.length*100)+'%'; await wait(step); }
+}
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-go]'); if(b){ e.preventDefault(); go(b.dataset.go); } });
+
+const items=['도시락과 물병','이름 쓴 우비','체험학습비 12,000원 (스쿨뱅킹)','편한 운동화'];
+const checked=new Set([0,1,2,3]);
+let addedOnce=false;
+function renderTodo(){
+  const base=[{c:'r',t:'D-3',h:'독감 예방접종 확인서',s:'담임 선생님께 제출'}];
+  if(addedOnce) base.unshift({c:'r',t:'D-3',h:'체험학습 동의서 회신',s:'12월 4일(금)까지'},{c:'o',t:'12/10',h:'체험학습 준비물 '+checked.size+'개',s:'도시락·우비 등'});
+  $('#todo').innerHTML=base.map(x=>`<div class="card row"><span class="chip ${x.c}">${x.t}</span><div><b style="color:#4b4b4b">${x.h}</b><br><small>${x.s}</small></div></div>`).join('');
+}
+function renderItems(){
+  $('#items').innerHTML=items.map((t,i)=>`<label class="pick ${checked.has(i)?'on':''}" data-i="${i}"><span class="check">${CHECK_SVG}</span><span style="font-weight:700;color:#4b4b4b">${t}</span></label>`).join('');
+}
+$('#items').onclick=e=>{ const p=e.target.closest('.pick'); if(!p) return; e.preventDefault(); const i=+p.dataset.i; checked.has(i)?checked.delete(i):checked.add(i); renderItems(); };
+$('#who').onclick=e=>{ const b=e.target.closest('.fam'); if(!b) return; b.classList.toggle('sel'); $('#addBtn').disabled=!$$('#who .fam.sel').length; };
+$('#dropBtn').onclick=async()=>{
+  go('reading');
+  await fakeWork('#readBar','#readMsg',['글자를 읽고 있어요','날짜와 준비물을 골라내는 중','회신 마감을 확인했어요'],2000);
+  renderItems(); go('result');
+};
+function renderCal(){
+  // 2026년 12월 1일은 화요일
+  const ev={4:'',10:'',11:'k'}; let h='';
+  ['일','월','화','수','목','금','토'].forEach(w=>h+=`<div class="w">${w}</div>`);
+  h+='<div class="d x">29</div><div class="d x">30</div>';
+  for(let d=1;d<=31;d++){ const e=d in ev; h+=`<div class="d ${e?'ev '+ev[d]:''} ${d===1?'today':''}">${d}${e?'<i></i>':''}</div>`; }
+  h+='<div class="d x">1</div><div class="d x">2</div>';
+  $('#cal').innerHTML=h;
+}
+$('#addBtn').onclick=async()=>{
+  const b=$('#addBtn'); b.disabled=true; b.textContent='추가하는 중…';
+  await wait(800);
+  b.disabled=false; b.textContent='가족 캘린더에 추가';
+  $('#whoMsg').textContent=$$('#who .fam.sel').map(x=>x.dataset.n).join(', ')+' 캘린더에 함께 보여요';
+  addedOnce=true; renderCal(); go('calendar');
+};
+$('#doneBtn').onclick=()=>{ renderTodo(); go('home'); toast('이번 주 할 일에 추가했어요'); };
+renderTodo();
+</script>
+</body>
+</html>

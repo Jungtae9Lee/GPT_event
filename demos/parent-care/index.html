@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>부모님 케어 공유 · 데모</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+/* ===== 공통 디자인 (듀오링고 스타일, 8개 데모 공유) ===== */
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#3c3c3c;background:#f7f7f7;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #1cb0f6;outline-offset:2px}
+.app{max-width:430px;min-height:100vh;margin:0 auto;background:#fff;display:flex;flex-direction:column;position:relative}
+@media (min-width:431px){.app{border-left:2px solid #e5e5e5;border-right:2px solid #e5e5e5}}
+
+/* 상단 바 */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;border-bottom:2px solid #e5e5e5;background:#fff;position:sticky;top:0;z-index:20}
+.back{font-size:14px;font-weight:700;color:#1cb0f6;text-decoration:none;padding:6px 2px}
+.back:hover{color:#1899d6}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;color:#4b4b4b}
+.brand svg{width:26px;height:26px;flex:none}
+
+/* 화면 */
+main{flex:1;display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column;padding:20px 16px 24px}
+.screen.on{display:flex}
+.screen > .grow{flex:1}
+.foot{position:sticky;bottom:0;background:#fff;padding:12px 16px 16px;border-top:2px solid #e5e5e5;display:flex;flex-direction:column;gap:10px;margin:16px -16px -24px}
+
+h1{font-size:24px;font-weight:800;color:#4b4b4b;line-height:1.3;letter-spacing:-.3px}
+h2{font-size:19px;font-weight:800;color:#4b4b4b;line-height:1.35}
+h3{font-size:16px;font-weight:800;color:#4b4b4b}
+p,.muted{color:#777}
+.sub{font-size:15px;color:#777;margin-top:6px}
+.small{font-size:13px}
+.label{font-size:13px;font-weight:800;color:#afafaf;letter-spacing:.8px;margin:22px 0 10px}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:8px 0 4px}
+.hero svg{width:128px;height:128px;margin-bottom:8px}
+.stack{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:10px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mt8{margin-top:8px}.mt16{margin-top:16px}.mt24{margin-top:24px}
+
+/* 3D 버튼 */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;padding:0 16px;border:0;border-radius:12px;background:var(--ac);color:var(--ac-ink,#fff);box-shadow:0 4px 0 var(--ac-lip);font-size:15px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;cursor:pointer;text-decoration:none;user-select:none;margin-bottom:4px}
+.btn:hover{filter:brightness(1.1)}
+.btn:active{transform:translateY(4px);box-shadow:none}
+.btn.sm{height:40px;width:auto;font-size:14px}
+.btn.inline{width:auto}
+.btn.alt{background:#fff;color:#1cb0f6;border:2px solid #e5e5e5;box-shadow:0 2px 0 #e5e5e5;margin-bottom:2px}
+.btn.alt:hover{filter:brightness(.97)}
+.btn.alt:active{transform:translateY(2px);box-shadow:none}
+.btn.green{background:#58cc02;color:#fff;box-shadow:0 4px 0 #58a700}
+.btn.blue{background:#1cb0f6;color:#fff;box-shadow:0 4px 0 #1899d6}
+.btn.red{background:#ff4b4b;color:#fff;box-shadow:0 4px 0 #ea2b2b}
+.btn:disabled,.btn.dis{background:#e5e5e5;color:#afafaf;box-shadow:0 4px 0 #afafaf;cursor:default;filter:none;transform:none}
+.btn.alt:disabled{background:#fff;color:#afafaf;box-shadow:0 2px 0 #e5e5e5}
+
+/* 카드·타일 */
+.card{background:#fff;border:2px solid #e5e5e5;border-radius:16px;box-shadow:0 2px 0 #e5e5e5;padding:14px 16px}
+.card.flat{box-shadow:none}
+.card.soft{background:var(--ac-soft);border-color:transparent;box-shadow:none}
+.tile{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:2px solid #e5e5e5;border-radius:16px;box-shadow:0 4px 0 #e5e5e5;padding:14px 16px;cursor:pointer;margin-bottom:4px}
+.tile:hover{background:#f7f7f7}
+.tile:active{transform:translateY(2px);box-shadow:0 2px 0 #e5e5e5}
+.tile.sel{background:#ddf4ff;border-color:#84d8ff;box-shadow:0 4px 0 #84d8ff}
+.tile.sel b,.tile.sel .t{color:#1899d6}
+.tile .t{font-weight:800;color:#4b4b4b;font-size:16px}
+.tile small,.card small{color:#777;font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+
+/* 아이콘 박스 */
+.ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--ac-soft)}
+.ico svg{width:26px;height:26px}
+
+/* 칩 */
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;background:var(--ac-soft);color:var(--ac-deep);white-space:nowrap}
+.chip.g{background:#d7ffb8;color:#58a700}
+.chip.b{background:#ddf4ff;color:#1899d6}
+.chip.r{background:#ffdfe0;color:#ea2b2b}
+.chip.y{background:#fff4cc;color:#b88a00}
+.chip.o{background:#ffe9cc;color:#cd7900}
+.chip.p{background:#f4e3ff;color:#a568cc}
+.chip.n{background:#f7f7f7;color:#777}
+
+/* 진행바 */
+.prog{height:16px;border-radius:999px;background:#e5e5e5;overflow:hidden;flex:1}
+.prog > i{display:block;height:100%;border-radius:999px;background:#58cc02;position:relative;transition:width .35s ease}
+.prog > i::after{content:"";position:absolute;left:8px;right:8px;top:4px;height:4px;border-radius:999px;background:rgba(255,255,255,.35)}
+.prog.ac > i{background:var(--ac)}
+
+/* 단계 표시 */
+.steps{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.steps b{font-size:13px;color:#afafaf;white-space:nowrap}
+
+/* 입력 */
+.field{display:block;width:100%;height:52px;padding:0 14px;border:2px solid #e5e5e5;border-radius:12px;background:#f7f7f7;font-size:16px;font-weight:600}
+.field:focus{outline:none;border-color:#1cb0f6;background:#fff}
+
+/* 로딩 */
+.loading{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:40px 8px}
+.loading .prog{width:220px;flex:none}
+.dots{display:flex;gap:8px}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--ac);animation:hop .9s infinite ease-in-out}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-10px)}}
+
+/* 업로드 박스 */
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;min-height:200px;border:2px dashed #cfcfcf;border-radius:16px;background:#f7f7f7;cursor:pointer;padding:20px;text-align:center}
+.drop:hover{background:#efefef}
+.drop svg{width:72px;height:72px}
+.drop b{color:#4b4b4b;font-size:16px}
+
+/* 체크 */
+.check{width:28px;height:28px;border-radius:8px;border:2px solid #e5e5e5;background:#fff;display:grid;place-items:center;flex:none;box-shadow:0 2px 0 #e5e5e5}
+.check svg{width:16px;height:16px;display:none}
+.on > .check,.check.on{background:#58cc02;border-color:#58cc02;box-shadow:0 2px 0 #58a700}
+.on > .check svg,.check.on svg{display:block}
+
+/* 결과 배너 */
+.banner{border-radius:16px;padding:16px;display:flex;gap:12px;align-items:center}
+.banner.g{background:#d7ffb8;color:#58a700}
+.banner.ac{background:var(--ac-soft);color:var(--ac-deep)}
+.banner b{font-weight:800}
+
+/* 토스트 */
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:#4b4b4b;color:#fff;font-weight:700;font-size:14px;padding:10px 16px;border-radius:12px;transition:.2s;z-index:50;max-width:360px;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* 리스트 */
+.list{display:flex;flex-direction:column}
+.li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:2px solid #f0f0f0}
+.li:last-child{border-bottom:0}
+.li .grow{flex:1;min-width:0}
+.li b{color:#4b4b4b}
+.amt{font-weight:800;color:#4b4b4b;white-space:nowrap}
+.tab-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.pill{border:2px solid #e5e5e5;background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;color:#777;cursor:pointer;white-space:nowrap;box-shadow:0 2px 0 #e5e5e5}
+.pill.sel{background:#ddf4ff;border-color:#84d8ff;color:#1899d6;box-shadow:0 2px 0 #84d8ff}
+.pop{animation:pop .25s ease-out}
+@keyframes pop{0%{transform:scale(.96);opacity:0}100%{transform:scale(1);opacity:1}}
+
+</style>
+<style>
+:root{--ac:#1cb0f6;--ac-lip:#1899d6;--ac-soft:#ddf4ff;--ac-deep:#1899d6}
+.day{width:52px;height:56px;border-radius:14px;background:#ddf4ff;color:#1899d6;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;flex:none;line-height:1.15}
+.day small{font-size:12px}
+.day.med{background:#f4e3ff;color:#a568cc}
+.pills{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dose{display:flex;align-items:center;gap:10px;cursor:pointer}
+.sibs{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.sib{display:flex;align-items:center;gap:6px;border:2px solid #e5e5e5;border-radius:999px;padding:3px 12px 3px 3px;font-weight:700;font-size:14px;background:#fff;cursor:pointer;box-shadow:0 2px 0 #e5e5e5;color:#4b4b4b}
+.sib.sel{background:#ddf4ff;border-color:#84d8ff;color:#1899d6;box-shadow:0 2px 0 #84d8ff}
+.sib.busy{color:#afafaf}
+.sib.busy .av{opacity:.45}
+.av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:800;flex:none}
+.why{font-size:13px;color:#1899d6;font-weight:700;margin-top:8px;display:none}
+.why.show{display:block}
+.conf{display:flex;align-items:center;gap:12px}
+.state{font-size:13px;font-weight:800;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.state.wait{background:#fff4cc;color:#b88a00}
+.state.ok{background:#d7ffb8;color:#58a700}
+.state.done{background:#ddf4ff;color:#1899d6}
+.score{display:flex;gap:8px}
+.score .card{flex:1;text-align:center;padding:10px 6px}
+.score b{display:block;font-size:22px;color:#4b4b4b}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <a class="back" href="../../index.html#gallery">← 참가작으로</a>
+  <span class="brand"><svg viewBox="0 0 32 32"><path d="M16 28S4 20.5 4 12a6 6 0 0112-1 6 6 0 0112 1c0 8.5-12 16-12 16z" fill="#1cb0f6"/><path d="M11 15h3l2-4 2 7 2-3h2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>부모님 케어</span>
+</header>
+<main>
+
+<!-- 1. 이번 주 -->
+<section class="screen on" id="week">
+  <span class="chip">우리 가족 · 엄마 돌봄방</span>
+  <h1 class="mt8">이번 주 엄마 일정</h1>
+  <p class="sub">병원 3번, 약은 하루 두 번이에요.</p>
+  <div class="label">병원 · 처방</div>
+  <div class="stack" id="appts"></div>
+  <div class="label">오늘 약 (12월 1일 화)</div>
+  <div class="pills">
+    <div class="card dose" data-k="am"><span class="check"></span><div><b style="color:#4b4b4b">아침</b><br><small>혈압약 1 · 식후</small></div></div>
+    <div class="card dose" data-k="pm"><span class="check"></span><div><b style="color:#4b4b4b">저녁</b><br><small>관절약 2 · 식후</small></div></div>
+  </div>
+  <div class="foot"><button class="btn" data-go="assign">동행 당번 정하기</button></div>
+</section>
+
+<!-- 2. 당번 배정 -->
+<section class="screen" id="assign">
+  <div class="steps"><div class="prog ac"><i style="width:50%"></i></div><b>당번 정하기</b></div>
+  <h1>누가 모시고 갈까요?</h1>
+  <p class="sub">형제들 캘린더를 보고 비는 사람을 골라 드려요. 직접 바꿔도 돼요.</p>
+  <button class="btn alt mt16" id="autoBtn">캘린더 보고 자동 배정</button>
+  <div class="stack mt16" id="slots"></div>
+  <div class="foot"><button class="btn" id="shareBtn" disabled>형제방에 공유하기</button></div>
+</section>
+
+<!-- 3. 확인 -->
+<section class="screen" id="confirm">
+  <div class="steps"><div class="prog ac"><i id="cBar" style="width:75%"></i></div><b>확인 중</b></div>
+  <h1 id="cTitle">형제들 확인을 기다려요</h1>
+  <p class="sub">수락하면 그날 아침에 알림이 가요.</p>
+  <div class="score mt16">
+    <div class="card"><small>당번</small><b id="sAll">3</b></div>
+    <div class="card"><small>수락</small><b id="sOk" style="color:#58a700">0</b></div>
+    <div class="card"><small>다녀옴</small><b id="sDone" style="color:#1899d6">0</b></div>
+  </div>
+  <div class="label">당번 확인</div>
+  <div class="card flat" style="padding:4px 16px"><div class="list" id="confList"></div></div>
+  <div class="foot">
+    <button class="btn" id="mineBtn">내 당번 수락하기</button>
+    <button class="btn alt" data-go="week">이번 주 일정으로</button>
+  </div>
+</section>
+
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<script>
+/* ===== 공통 헬퍼 ===== */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const won=n=>n.toLocaleString('ko-KR')+'원';
+const CHECK_SVG='<svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function go(id){
+  $$('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+  window.scrollTo(0,0);
+  const el=$('#'+id); if(el&&el.dataset.enter&&window[el.dataset.enter]) window[el.dataset.enter]();
+}
+let _tt;
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(_tt); _tt=setTimeout(()=>t.classList.remove('show'),2000); }
+/* 가짜 AI·서버 응답: 진행바를 채우며 문구를 바꾼 뒤 끝나면 resolve */
+async function fakeWork(barSel,msgSel,msgs,total=1800){
+  const bar=$(barSel), msg=$(msgSel); const step=total/msgs.length;
+  for(let i=0;i<msgs.length;i++){ if(msg) msg.textContent=msgs[i]; if(bar) bar.style.width=Math.round((i+1)/msgs.length*100)+'%'; await wait(step); }
+}
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-go]'); if(b){ e.preventDefault(); go(b.dataset.go); } });
+
+const SIBS=[{n:'수아',r:'첫째',c:'#ff9600'},{n:'민호',r:'둘째 · 나',c:'#1cb0f6'},{n:'지안',r:'막내',c:'#ce82ff'}];
+const APPTS=[
+  {d:'수',dd:'12/2',t:'정형외과 무릎 재진',s:'오전 10:30 · 새봄정형외과',busy:[1],pick:null,auto:0,memo:'다음 진료 4주 뒤, 물리치료 주 2회',why:'민호는 오전 회의, 지안은 근무라서 수아가 좋아요'},
+  {d:'금',dd:'12/4',t:'혈압약 처방',s:'오후 3:00 · 동네 내과',busy:[0],pick:null,auto:2,memo:'혈압 128/82, 약 그대로 3개월치',why:'지안이 금요일 오후 반차예요'},
+  {d:'토',dd:'12/5',t:'치과 스케일링',s:'오전 11:00 · 웃음치과',busy:[],pick:null,auto:1,memo:'잇몸 괜찮음, 6개월 뒤 재방문',why:'민호가 지난달 동행이 가장 적었어요'},
+];
+const ga=(w,a,b)=>w+(((w.charCodeAt(w.length-1)-0xAC00)%28)?b:a);
+const av=i=>`<span class="av" style="background:${SIBS[i].c}">${SIBS[i].n[0]}</span>`;
+$$('.dose .check').forEach((c,i)=>{ c.innerHTML=CHECK_SVG; if(i===0) c.parentElement.classList.add('on'); });
+$$('.dose').forEach(d=>d.onclick=()=>{ d.classList.toggle('on'); toast(d.classList.contains('on')?'복용 완료를 형제방에 알렸어요':'복용 체크를 취소했어요'); });
+function renderAppts(){
+  $('#appts').innerHTML=APPTS.map(a=>`<div class="card row"><div class="day ${a.t.includes('약')?'med':''}"><small>${a.dd}</small>${a.d}</div><div style="flex:1;min-width:0"><b style="color:#4b4b4b">${a.t}</b><br><small>${a.s}</small></div>${a.pick!=null?`<span class="row" style="gap:4px">${av(a.pick)}</span>`:'<span class="chip y">당번 없음</span>'}</div>`).join('');
+}
+function renderSlots(showWhy){
+  $('#slots').innerHTML=APPTS.map((a,ai)=>`<div class="card"><div class="row"><div class="day ${a.t.includes('약')?'med':''}"><small>${a.dd}</small>${a.d}</div><div><b style="color:#4b4b4b">${a.t}</b><br><small>${a.s}</small></div></div>
+    <div class="sibs">${SIBS.map((s,i)=>`<button class="sib ${a.pick===i?'sel':''} ${a.busy.includes(i)?'busy':''}" data-a="${ai}" data-i="${i}">${av(i)}${s.n}${a.busy.includes(i)?' · 일정 있음':''}</button>`).join('')}</div>
+    <div class="why ${showWhy&&a.pick===a.auto?'show':''}">${a.why}</div></div>`).join('');
+  $('#shareBtn').disabled=APPTS.some(a=>a.pick==null);
+}
+let whyOn=false;
+$('#slots').onclick=e=>{ const b=e.target.closest('.sib'); if(!b) return; const a=APPTS[+b.dataset.a], i=+b.dataset.i; if(a.busy.includes(i)) toast(ga(SIBS[i].n,'는','은')+' 그 시간에 일정이 있어요'); a.pick=i; renderSlots(whyOn); };
+$('#autoBtn').onclick=async()=>{
+  const b=$('#autoBtn'); b.disabled=true; b.textContent='캘린더 3개를 보는 중…';
+  await wait(1400);
+  APPTS.forEach(a=>a.pick=a.auto); whyOn=true; renderSlots(true);
+  b.disabled=false; b.textContent='다시 자동 배정';
+};
+// 확인 단계
+let st=[];
+function renderConf(){
+  const ok=st.filter(x=>x!=='wait').length, done=st.filter(x=>x==='done').length;
+  $('#sAll').textContent=APPTS.length; $('#sOk').textContent=ok; $('#sDone').textContent=done;
+  $('#cBar').style.width=(50+ok/APPTS.length*25+done/APPTS.length*25)+'%';
+  $('#cTitle').textContent=ok===APPTS.length?(done===APPTS.length?'이번 주 돌봄 완료!':'모두 수락했어요'):'형제들 확인을 기다려요';
+  $('#confList').innerHTML=APPTS.map((a,i)=>{ const s=st[i]; const L={wait:'확인 대기',ok:'수락함',done:'다녀옴'}[s];
+    const btn=s==='ok'&&a.pick===1?`<button class="btn sm inline" data-done="${i}" style="height:34px;font-size:13px">다녀왔어요</button>`:`<span class="state ${s}">${L}</span>`;
+    return `<div class="li">${av(a.pick)}<div class="grow"><b>${SIBS[a.pick].n} · ${a.d} ${a.t}</b><br><small>${s==='done'?'메모: '+a.memo:a.s}</small></div>${btn}</div>`; }).join('');
+  const mine=APPTS.some((a,i)=>a.pick===1&&st[i]==='wait');
+  $('#mineBtn').disabled=!mine; $('#mineBtn').textContent=mine?'내 당번 수락하기':(APPTS.some(a=>a.pick===1)?'수락 완료':'내 당번 없음');
+}
+$('#shareBtn').onclick=async()=>{
+  st=APPTS.map(()=> 'wait'); renderAppts(); renderConf(); go('confirm'); toast('형제방에 당번표를 공유했어요');
+  // 다른 형제는 잠시 후 수락
+  for(const i of APPTS.map((a,i)=>i).filter(i=>APPTS[i].pick!==1)){ await wait(1300); st[i]='ok'; renderConf(); toast(ga(SIBS[APPTS[i].pick].n,'가','이')+' 당번을 수락했어요'); }
+};
+$('#mineBtn').onclick=()=>{ APPTS.forEach((a,i)=>{ if(a.pick===1&&st[i]==='wait') st[i]='ok'; }); renderConf(); toast('수락했어요. 그날 아침 8시에 알려 드릴게요'); };
+$('#confList').onclick=async e=>{ const b=e.target.closest('[data-done]'); if(!b) return; const i=+b.dataset.done; st[i]='done'; renderConf(); toast('다녀온 기록을 남겼어요');
+  await wait(900); APPTS.forEach((a,j)=>{ if(st[j]==='ok') st[j]='done'; }); renderConf(); };
+renderAppts();
+</script>
+</body>
+</html>
