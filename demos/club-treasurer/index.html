@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>모임 총무 앱 · 데모</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+/* ===== 공통 디자인 (듀오링고 스타일, 8개 데모 공유) ===== */
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#3c3c3c;background:#f7f7f7;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #1cb0f6;outline-offset:2px}
+.app{max-width:430px;min-height:100vh;margin:0 auto;background:#fff;display:flex;flex-direction:column;position:relative}
+@media (min-width:431px){.app{border-left:2px solid #e5e5e5;border-right:2px solid #e5e5e5}}
+
+/* 상단 바 */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;border-bottom:2px solid #e5e5e5;background:#fff;position:sticky;top:0;z-index:20}
+.back{font-size:14px;font-weight:700;color:#1cb0f6;text-decoration:none;padding:6px 2px}
+.back:hover{color:#1899d6}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;color:#4b4b4b}
+.brand svg{width:26px;height:26px;flex:none}
+
+/* 화면 */
+main{flex:1;display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column;padding:20px 16px 24px}
+.screen.on{display:flex}
+.screen > .grow{flex:1}
+.foot{position:sticky;bottom:0;background:#fff;padding:12px 16px 16px;border-top:2px solid #e5e5e5;display:flex;flex-direction:column;gap:10px;margin:16px -16px -24px}
+
+h1{font-size:24px;font-weight:800;color:#4b4b4b;line-height:1.3;letter-spacing:-.3px}
+h2{font-size:19px;font-weight:800;color:#4b4b4b;line-height:1.35}
+h3{font-size:16px;font-weight:800;color:#4b4b4b}
+p,.muted{color:#777}
+.sub{font-size:15px;color:#777;margin-top:6px}
+.small{font-size:13px}
+.label{font-size:13px;font-weight:800;color:#afafaf;letter-spacing:.8px;margin:22px 0 10px}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:8px 0 4px}
+.hero svg{width:128px;height:128px;margin-bottom:8px}
+.stack{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:10px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mt8{margin-top:8px}.mt16{margin-top:16px}.mt24{margin-top:24px}
+
+/* 3D 버튼 */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;padding:0 16px;border:0;border-radius:12px;background:var(--ac);color:var(--ac-ink,#fff);box-shadow:0 4px 0 var(--ac-lip);font-size:15px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;cursor:pointer;text-decoration:none;user-select:none;margin-bottom:4px}
+.btn:hover{filter:brightness(1.1)}
+.btn:active{transform:translateY(4px);box-shadow:none}
+.btn.sm{height:40px;width:auto;font-size:14px}
+.btn.inline{width:auto}
+.btn.alt{background:#fff;color:#1cb0f6;border:2px solid #e5e5e5;box-shadow:0 2px 0 #e5e5e5;margin-bottom:2px}
+.btn.alt:hover{filter:brightness(.97)}
+.btn.alt:active{transform:translateY(2px);box-shadow:none}
+.btn.green{background:#58cc02;color:#fff;box-shadow:0 4px 0 #58a700}
+.btn.blue{background:#1cb0f6;color:#fff;box-shadow:0 4px 0 #1899d6}
+.btn.red{background:#ff4b4b;color:#fff;box-shadow:0 4px 0 #ea2b2b}
+.btn:disabled,.btn.dis{background:#e5e5e5;color:#afafaf;box-shadow:0 4px 0 #afafaf;cursor:default;filter:none;transform:none}
+.btn.alt:disabled{background:#fff;color:#afafaf;box-shadow:0 2px 0 #e5e5e5}
+
+/* 카드·타일 */
+.card{background:#fff;border:2px solid #e5e5e5;border-radius:16px;box-shadow:0 2px 0 #e5e5e5;padding:14px 16px}
+.card.flat{box-shadow:none}
+.card.soft{background:var(--ac-soft);border-color:transparent;box-shadow:none}
+.tile{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:2px solid #e5e5e5;border-radius:16px;box-shadow:0 4px 0 #e5e5e5;padding:14px 16px;cursor:pointer;margin-bottom:4px}
+.tile:hover{background:#f7f7f7}
+.tile:active{transform:translateY(2px);box-shadow:0 2px 0 #e5e5e5}
+.tile.sel{background:#ddf4ff;border-color:#84d8ff;box-shadow:0 4px 0 #84d8ff}
+.tile.sel b,.tile.sel .t{color:#1899d6}
+.tile .t{font-weight:800;color:#4b4b4b;font-size:16px}
+.tile small,.card small{color:#777;font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+
+/* 아이콘 박스 */
+.ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--ac-soft)}
+.ico svg{width:26px;height:26px}
+
+/* 칩 */
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;background:var(--ac-soft);color:var(--ac-deep);white-space:nowrap}
+.chip.g{background:#d7ffb8;color:#58a700}
+.chip.b{background:#ddf4ff;color:#1899d6}
+.chip.r{background:#ffdfe0;color:#ea2b2b}
+.chip.y{background:#fff4cc;color:#b88a00}
+.chip.o{background:#ffe9cc;color:#cd7900}
+.chip.p{background:#f4e3ff;color:#a568cc}
+.chip.n{background:#f7f7f7;color:#777}
+
+/* 진행바 */
+.prog{height:16px;border-radius:999px;background:#e5e5e5;overflow:hidden;flex:1}
+.prog > i{display:block;height:100%;border-radius:999px;background:#58cc02;position:relative;transition:width .35s ease}
+.prog > i::after{content:"";position:absolute;left:8px;right:8px;top:4px;height:4px;border-radius:999px;background:rgba(255,255,255,.35)}
+.prog.ac > i{background:var(--ac)}
+
+/* 단계 표시 */
+.steps{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.steps b{font-size:13px;color:#afafaf;white-space:nowrap}
+
+/* 입력 */
+.field{display:block;width:100%;height:52px;padding:0 14px;border:2px solid #e5e5e5;border-radius:12px;background:#f7f7f7;font-size:16px;font-weight:600}
+.field:focus{outline:none;border-color:#1cb0f6;background:#fff}
+
+/* 로딩 */
+.loading{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:40px 8px}
+.loading .prog{width:220px;flex:none}
+.dots{display:flex;gap:8px}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--ac);animation:hop .9s infinite ease-in-out}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-10px)}}
+
+/* 업로드 박스 */
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;min-height:200px;border:2px dashed #cfcfcf;border-radius:16px;background:#f7f7f7;cursor:pointer;padding:20px;text-align:center}
+.drop:hover{background:#efefef}
+.drop svg{width:72px;height:72px}
+.drop b{color:#4b4b4b;font-size:16px}
+
+/* 체크 */
+.check{width:28px;height:28px;border-radius:8px;border:2px solid #e5e5e5;background:#fff;display:grid;place-items:center;flex:none;box-shadow:0 2px 0 #e5e5e5}
+.check svg{width:16px;height:16px;display:none}
+.on > .check,.check.on{background:#58cc02;border-color:#58cc02;box-shadow:0 2px 0 #58a700}
+.on > .check svg,.check.on svg{display:block}
+
+/* 결과 배너 */
+.banner{border-radius:16px;padding:16px;display:flex;gap:12px;align-items:center}
+.banner.g{background:#d7ffb8;color:#58a700}
+.banner.ac{background:var(--ac-soft);color:var(--ac-deep)}
+.banner b{font-weight:800}
+
+/* 토스트 */
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:#4b4b4b;color:#fff;font-weight:700;font-size:14px;padding:10px 16px;border-radius:12px;transition:.2s;z-index:50;max-width:360px;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* 리스트 */
+.list{display:flex;flex-direction:column}
+.li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:2px solid #f0f0f0}
+.li:last-child{border-bottom:0}
+.li .grow{flex:1;min-width:0}
+.li b{color:#4b4b4b}
+.amt{font-weight:800;color:#4b4b4b;white-space:nowrap}
+.tab-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.pill{border:2px solid #e5e5e5;background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;color:#777;cursor:pointer;white-space:nowrap;box-shadow:0 2px 0 #e5e5e5}
+.pill.sel{background:#ddf4ff;border-color:#84d8ff;color:#1899d6;box-shadow:0 2px 0 #84d8ff}
+.pop{animation:pop .25s ease-out}
+@keyframes pop{0%{transform:scale(.96);opacity:0}100%{transform:scale(1);opacity:1}}
+
+</style>
+<style>
+:root{--ac:#ffc800;--ac-lip:#e0a800;--ac-soft:#fff4cc;--ac-deep:#b88a00;--ac-ink:#4b4b4b}
+.vote{display:flex;align-items:center;gap:12px}
+.vote .bar{height:10px;border-radius:999px;background:#e5e5e5;overflow:hidden;margin-top:6px}
+.vote .bar i{display:block;height:100%;background:#ffc800;border-radius:999px;transition:width .3s}
+.tile.sel .vote .bar i{background:#1cb0f6}
+.faces{display:flex}
+.face{width:30px;height:30px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800;margin-left:-8px;flex:none}
+.faces .face:first-child{margin-left:0}
+.receipt{display:flex;flex-direction:column;gap:6px}
+.receipt .between{font-weight:700;color:#4b4b4b}
+.receipt hr{border:0;border-top:2px dashed #e5e5e5;margin:6px 0}
+.per{font-size:40px;font-weight:800;color:#4b4b4b;line-height:1.1}
+.paid{opacity:.55}
+.mini{height:34px;padding:0 12px;border-radius:10px;font-size:13px;font-weight:800;letter-spacing:.4px;border:2px solid #e5e5e5;background:#fff;color:#1cb0f6;box-shadow:0 2px 0 #e5e5e5;cursor:pointer;white-space:nowrap}
+.mini:active{transform:translateY(2px);box-shadow:none}
+.mini.done{background:#d7ffb8;border-color:#d7ffb8;color:#58a700;box-shadow:none;cursor:default}
+.bubble{background:#f7f7f7;border-radius:16px 16px 16px 4px;padding:12px 14px;font-size:15px;color:#4b4b4b;font-weight:600}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <a class="back" href="../../index.html#gallery">← 참가작으로</a>
+  <span class="brand"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="#ffc800"/><circle cx="16" cy="16" r="9" fill="#e0a800"/><path d="M12 12l2 8 2-6 2 6 2-8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>모임 총무</span>
+</header>
+<main>
+
+<!-- 1. 투표 -->
+<section class="screen on" id="vote">
+  <div class="steps"><div class="prog ac"><i style="width:33%"></i></div><b>1 / 3</b></div>
+  <span class="chip">등산 동호회 「주말산책」 · 8명</span>
+  <h1 class="mt8">12월 송년회, 언제 어디서?</h1>
+  <p class="sub">8명 중 <b id="voted">6명</b>이 투표했어요. 나도 골라 볼까요?</p>
+  <div class="label">날짜</div>
+  <div class="stack" id="dates"></div>
+  <div class="label">장소</div>
+  <div class="stack" id="places"></div>
+  <div class="foot"><button class="btn" id="closeVote" disabled>투표 마감하고 확정</button></div>
+</section>
+
+<!-- 2. 정산 -->
+<section class="screen" id="split">
+  <div class="steps"><div class="prog ac"><i style="width:66%"></i></div><b>2 / 3</b></div>
+  <div class="banner ac pop"><svg viewBox="0 0 40 40" width="40" height="40" style="flex:none"><circle cx="20" cy="20" r="18" fill="#ffc800"/><path d="M12 20l6 6 11-12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b id="fixed"></b><br><span class="small" style="color:#777">모두에게 확정 알림을 보냈어요</span></div></div>
+  <h2 class="mt24">모임 끝! 영수증을 나눠요</h2>
+  <div class="card mt16 receipt" id="receipt"></div>
+  <div class="label">누가 왔나요?</div>
+  <div class="stack" id="attend"></div>
+  <div class="card soft mt16" style="text-align:center">
+    <small style="color:#b88a00;font-weight:700">한 사람당</small>
+    <div class="per" id="per"></div>
+    <small style="color:#b88a00" id="perNote"></small>
+  </div>
+  <div class="foot"><button class="btn" id="sendBill">정산 요청 보내기</button></div>
+</section>
+
+<!-- 3. 입금 현황 -->
+<section class="screen" id="status">
+  <div class="steps"><div class="prog ac"><i style="width:100%"></i></div><b>3 / 3</b></div>
+  <h1>입금 현황</h1>
+  <div class="between mt8"><p class="sub" style="margin:0" id="paidTxt"></p><span class="chip" id="paidAmt"></span></div>
+  <div class="prog mt16" style="flex:none"><i id="paidBar"></i></div>
+  <div class="label">아직 안 보낸 친구</div>
+  <div class="card flat" style="padding:4px 16px"><div class="list" id="unpaid"></div></div>
+  <div class="label">보낸 친구</div>
+  <div class="card flat" style="padding:4px 16px"><div class="list" id="paidList"></div></div>
+  <div class="label">리마인드 메시지 미리보기</div>
+  <div class="bubble" id="preview"></div>
+  <div class="foot"><button class="btn" id="remindAll">미입금자 모두에게 리마인드</button></div>
+</section>
+
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<script>
+/* ===== 공통 헬퍼 ===== */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const won=n=>n.toLocaleString('ko-KR')+'원';
+const CHECK_SVG='<svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function go(id){
+  $$('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+  window.scrollTo(0,0);
+  const el=$('#'+id); if(el&&el.dataset.enter&&window[el.dataset.enter]) window[el.dataset.enter]();
+}
+let _tt;
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(_tt); _tt=setTimeout(()=>t.classList.remove('show'),2000); }
+/* 가짜 AI·서버 응답: 진행바를 채우며 문구를 바꾼 뒤 끝나면 resolve */
+async function fakeWork(barSel,msgSel,msgs,total=1800){
+  const bar=$(barSel), msg=$(msgSel); const step=total/msgs.length;
+  for(let i=0;i<msgs.length;i++){ if(msg) msg.textContent=msgs[i]; if(bar) bar.style.width=Math.round((i+1)/msgs.length*100)+'%'; await wait(step); }
+}
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-go]'); if(b){ e.preventDefault(); go(b.dataset.go); } });
+
+const COLORS=['#ff9600','#1cb0f6','#ce82ff','#58cc02','#ff4b4b','#2b2a6b','#e0a800','#89e219'];
+const PEOPLE=['나(총무)','한결','소이','도담','라온','미르','가온','새봄'];
+const face=(i)=>`<span class="face" style="background:${COLORS[i]}">${PEOPLE[i][0]}</span>`;
+const DATES=[{t:'12월 12일 (토) 저녁 6시',v:[1,2,3]},{t:'12월 19일 (토) 저녁 6시',v:[4,5,6]},{t:'12월 18일 (금) 저녁 7시',v:[]}];
+const PLACES=[{t:'산골 숯불갈비',s:'역에서 도보 5분 · 단체석',v:[1,4,5,6]},{t:'바다 횟집',s:'주차 가능 · 룸 있음',v:[2,3]}];
+let myDate=null, myPlace=null;
+function renderVote(){
+  const row=(o,i,mine,key)=>{ const n=o.v.length+(mine===i?1:0); const faces=[...o.v,...(mine===i?[0]:[])];
+    return `<button class="tile ${mine===i?'sel':''}" data-k="${key}" data-i="${i}"><div style="flex:1"><div class="vote"><div style="flex:1"><div class="t">${o.t}</div>${o.s?`<small>${o.s}</small>`:''}</div><b style="color:#4b4b4b">${n}표</b></div><div class="between mt8"><div class="faces">${faces.map(face).join('')}</div></div><div class="bar"><i style="width:${n/7*100}%"></i></div></div></button>`; };
+  $('#dates').innerHTML=DATES.map((o,i)=>row(o,i,myDate,'d')).join('');
+  $('#places').innerHTML=PLACES.map((o,i)=>row(o,i,myPlace,'p')).join('');
+  $('#voted').textContent=(6+(myDate!==null||myPlace!==null?1:0))+'명';
+  $('#closeVote').disabled=myDate===null||myPlace===null;
+}
+document.addEventListener('click',e=>{ const t=e.target.closest('#vote .tile'); if(!t) return; const i=+t.dataset.i; if(t.dataset.k==='d') myDate=i; else myPlace=i; renderVote(); });
+const winner=(arr,mine)=>arr.reduce((b,o,i)=>{ const n=o.v.length+(mine===i?1:0); return n>b.n?{i,n}:b; },{i:0,n:-1}).i;
+// 정산
+const ITEMS=[['돼지갈비 12인분',216000],['음료·주류',64000],['볶음밥·냉면',38000]];
+const attend=new Set([0,1,2,3,4,5,6]);
+function renderSplit(){
+  const total=ITEMS.reduce((a,x)=>a+x[1],0);
+  $('#receipt').innerHTML=ITEMS.map(x=>`<div class="between"><span>${x[0]}</span><span>${won(x[1])}</span></div>`).join('')+`<hr><div class="between"><span>합계</span><span style="font-size:18px">${won(total)}</span></div><small>영수증 사진에서 읽었어요</small>`;
+  $('#attend').innerHTML=PEOPLE.map((p,i)=>`<label class="tile ${attend.has(i)?'on':''}" data-i="${i}" style="padding:10px 14px">${face(i)}<span class="t" style="flex:1;font-size:15px">${p}</span><span class="check">${CHECK_SVG}</span></label>`).join('');
+  const n=attend.size, per=n?Math.ceil(total/n/100)*100:0;
+  $('#per').textContent=won(per); $('#perNote').textContent=`${won(total)} ÷ ${n}명 (100원 단위 올림)`;
+  $('#sendBill').disabled=n<2;
+  return per;
+}
+$('#attend').onclick=e=>{ const t=e.target.closest('.tile'); if(!t) return; e.preventDefault(); const i=+t.dataset.i; if(i===0) return toast('총무는 빠질 수 없어요'); attend.has(i)?attend.delete(i):attend.add(i); renderSplit(); };
+$('#closeVote').onclick=async()=>{
+  const b=$('#closeVote'); b.disabled=true; b.textContent='확정하는 중…'; await wait(900); b.textContent='투표 마감하고 확정';
+  const d=DATES[winner(DATES,myDate)], p=PLACES[winner(PLACES,myPlace)];
+  $('#fixed').textContent=`${d.t.split(' 저녁')[0]} · ${p.t} 확정`;
+  renderSplit(); go('split');
+};
+// 입금 현황
+let per=0; const paid=new Set([0]); const reminded=new Set();
+function renderStatus(){
+  const members=[...attend];
+  const un=members.filter(i=>!paid.has(i)), ok=members.filter(i=>paid.has(i));
+  $('#paidTxt').textContent=`${members.length}명 중 ${ok.length}명 입금`;
+  $('#paidAmt').textContent=won(ok.length*per)+' 모임';
+  $('#paidBar').style.width=(ok.length/members.length*100)+'%';
+  $('#unpaid').innerHTML=un.length?un.map(i=>`<div class="li">${face(i)}<div class="grow"><b>${PEOPLE[i]}</b><br><small>${won(per)} · ${reminded.has(i)?'리마인드 보냄':'3일째 대기'}</small></div><button class="mini ${reminded.has(i)?'done':''}" data-i="${i}">${reminded.has(i)?'보냄':'콕 찌르기'}</button></div>`).join(''):'<div class="li"><b style="color:#58a700">모두 입금했어요! 정산 끝</b></div>';
+  $('#paidList').innerHTML=ok.map(i=>`<div class="li paid">${face(i)}<div class="grow"><b>${PEOPLE[i]}</b></div><span class="chip g">입금 완료</span></div>`).join('');
+  $('#preview').textContent=`[주말산책] 송년회 회비 ${won(per)} 아직이에요! 송금 링크로 1초 만에 보낼 수 있어요.`;
+  $('#remindAll').disabled=!un.some(i=>!reminded.has(i));
+}
+$('#sendBill').onclick=async()=>{
+  per=renderSplit(); const b=$('#sendBill'); b.disabled=true; b.textContent='보내는 중…'; await wait(900); b.disabled=false; b.textContent='정산 요청 보내기';
+  // 일부는 바로 입금했다고 가정
+  [...attend].filter(i=>i>0).slice(0,3).forEach(i=>paid.add(i));
+  renderStatus(); go('status'); toast('정산 요청을 보냈어요. 벌써 3명이 입금했어요');
+};
+$('#unpaid').onclick=e=>{ const b=e.target.closest('.mini'); if(!b||b.classList.contains('done')) return; reminded.add(+b.dataset.i); renderStatus(); toast(PEOPLE[+b.dataset.i]+'에게 리마인드를 보냈어요'); simulatePay(+b.dataset.i); };
+$('#remindAll').onclick=()=>{ const un=[...attend].filter(i=>!paid.has(i)&&!reminded.has(i)); un.forEach(i=>reminded.add(i)); renderStatus(); toast(un.length+'명에게 리마인드를 보냈어요'); un.forEach(simulatePay); };
+async function simulatePay(i){ await wait(1500+Math.random()*1500); paid.add(i); renderStatus(); toast(PEOPLE[i]+' 님이 입금했어요'); }
+renderVote();
+</script>
+</body>
+</html>

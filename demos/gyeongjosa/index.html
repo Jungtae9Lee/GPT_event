@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>경조사 장부 · 데모</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+/* ===== 공통 디자인 (듀오링고 스타일, 8개 데모 공유) ===== */
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#3c3c3c;background:#f7f7f7;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #1cb0f6;outline-offset:2px}
+.app{max-width:430px;min-height:100vh;margin:0 auto;background:#fff;display:flex;flex-direction:column;position:relative}
+@media (min-width:431px){.app{border-left:2px solid #e5e5e5;border-right:2px solid #e5e5e5}}
+
+/* 상단 바 */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;border-bottom:2px solid #e5e5e5;background:#fff;position:sticky;top:0;z-index:20}
+.back{font-size:14px;font-weight:700;color:#1cb0f6;text-decoration:none;padding:6px 2px}
+.back:hover{color:#1899d6}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;color:#4b4b4b}
+.brand svg{width:26px;height:26px;flex:none}
+
+/* 화면 */
+main{flex:1;display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column;padding:20px 16px 24px}
+.screen.on{display:flex}
+.screen > .grow{flex:1}
+.foot{position:sticky;bottom:0;background:#fff;padding:12px 16px 16px;border-top:2px solid #e5e5e5;display:flex;flex-direction:column;gap:10px;margin:16px -16px -24px}
+
+h1{font-size:24px;font-weight:800;color:#4b4b4b;line-height:1.3;letter-spacing:-.3px}
+h2{font-size:19px;font-weight:800;color:#4b4b4b;line-height:1.35}
+h3{font-size:16px;font-weight:800;color:#4b4b4b}
+p,.muted{color:#777}
+.sub{font-size:15px;color:#777;margin-top:6px}
+.small{font-size:13px}
+.label{font-size:13px;font-weight:800;color:#afafaf;letter-spacing:.8px;margin:22px 0 10px}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:8px 0 4px}
+.hero svg{width:128px;height:128px;margin-bottom:8px}
+.stack{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:10px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mt8{margin-top:8px}.mt16{margin-top:16px}.mt24{margin-top:24px}
+
+/* 3D 버튼 */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;padding:0 16px;border:0;border-radius:12px;background:var(--ac);color:var(--ac-ink,#fff);box-shadow:0 4px 0 var(--ac-lip);font-size:15px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;cursor:pointer;text-decoration:none;user-select:none;margin-bottom:4px}
+.btn:hover{filter:brightness(1.1)}
+.btn:active{transform:translateY(4px);box-shadow:none}
+.btn.sm{height:40px;width:auto;font-size:14px}
+.btn.inline{width:auto}
+.btn.alt{background:#fff;color:#1cb0f6;border:2px solid #e5e5e5;box-shadow:0 2px 0 #e5e5e5;margin-bottom:2px}
+.btn.alt:hover{filter:brightness(.97)}
+.btn.alt:active{transform:translateY(2px);box-shadow:none}
+.btn.green{background:#58cc02;color:#fff;box-shadow:0 4px 0 #58a700}
+.btn.blue{background:#1cb0f6;color:#fff;box-shadow:0 4px 0 #1899d6}
+.btn.red{background:#ff4b4b;color:#fff;box-shadow:0 4px 0 #ea2b2b}
+.btn:disabled,.btn.dis{background:#e5e5e5;color:#afafaf;box-shadow:0 4px 0 #afafaf;cursor:default;filter:none;transform:none}
+.btn.alt:disabled{background:#fff;color:#afafaf;box-shadow:0 2px 0 #e5e5e5}
+
+/* 카드·타일 */
+.card{background:#fff;border:2px solid #e5e5e5;border-radius:16px;box-shadow:0 2px 0 #e5e5e5;padding:14px 16px}
+.card.flat{box-shadow:none}
+.card.soft{background:var(--ac-soft);border-color:transparent;box-shadow:none}
+.tile{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:2px solid #e5e5e5;border-radius:16px;box-shadow:0 4px 0 #e5e5e5;padding:14px 16px;cursor:pointer;margin-bottom:4px}
+.tile:hover{background:#f7f7f7}
+.tile:active{transform:translateY(2px);box-shadow:0 2px 0 #e5e5e5}
+.tile.sel{background:#ddf4ff;border-color:#84d8ff;box-shadow:0 4px 0 #84d8ff}
+.tile.sel b,.tile.sel .t{color:#1899d6}
+.tile .t{font-weight:800;color:#4b4b4b;font-size:16px}
+.tile small,.card small{color:#777;font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+
+/* 아이콘 박스 */
+.ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--ac-soft)}
+.ico svg{width:26px;height:26px}
+
+/* 칩 */
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;background:var(--ac-soft);color:var(--ac-deep);white-space:nowrap}
+.chip.g{background:#d7ffb8;color:#58a700}
+.chip.b{background:#ddf4ff;color:#1899d6}
+.chip.r{background:#ffdfe0;color:#ea2b2b}
+.chip.y{background:#fff4cc;color:#b88a00}
+.chip.o{background:#ffe9cc;color:#cd7900}
+.chip.p{background:#f4e3ff;color:#a568cc}
+.chip.n{background:#f7f7f7;color:#777}
+
+/* 진행바 */
+.prog{height:16px;border-radius:999px;background:#e5e5e5;overflow:hidden;flex:1}
+.prog > i{display:block;height:100%;border-radius:999px;background:#58cc02;position:relative;transition:width .35s ease}
+.prog > i::after{content:"";position:absolute;left:8px;right:8px;top:4px;height:4px;border-radius:999px;background:rgba(255,255,255,.35)}
+.prog.ac > i{background:var(--ac)}
+
+/* 단계 표시 */
+.steps{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.steps b{font-size:13px;color:#afafaf;white-space:nowrap}
+
+/* 입력 */
+.field{display:block;width:100%;height:52px;padding:0 14px;border:2px solid #e5e5e5;border-radius:12px;background:#f7f7f7;font-size:16px;font-weight:600}
+.field:focus{outline:none;border-color:#1cb0f6;background:#fff}
+
+/* 로딩 */
+.loading{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:40px 8px}
+.loading .prog{width:220px;flex:none}
+.dots{display:flex;gap:8px}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--ac);animation:hop .9s infinite ease-in-out}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-10px)}}
+
+/* 업로드 박스 */
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;min-height:200px;border:2px dashed #cfcfcf;border-radius:16px;background:#f7f7f7;cursor:pointer;padding:20px;text-align:center}
+.drop:hover{background:#efefef}
+.drop svg{width:72px;height:72px}
+.drop b{color:#4b4b4b;font-size:16px}
+
+/* 체크 */
+.check{width:28px;height:28px;border-radius:8px;border:2px solid #e5e5e5;background:#fff;display:grid;place-items:center;flex:none;box-shadow:0 2px 0 #e5e5e5}
+.check svg{width:16px;height:16px;display:none}
+.on > .check,.check.on{background:#58cc02;border-color:#58cc02;box-shadow:0 2px 0 #58a700}
+.on > .check svg,.check.on svg{display:block}
+
+/* 결과 배너 */
+.banner{border-radius:16px;padding:16px;display:flex;gap:12px;align-items:center}
+.banner.g{background:#d7ffb8;color:#58a700}
+.banner.ac{background:var(--ac-soft);color:var(--ac-deep)}
+.banner b{font-weight:800}
+
+/* 토스트 */
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:#4b4b4b;color:#fff;font-weight:700;font-size:14px;padding:10px 16px;border-radius:12px;transition:.2s;z-index:50;max-width:360px;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* 리스트 */
+.list{display:flex;flex-direction:column}
+.li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:2px solid #f0f0f0}
+.li:last-child{border-bottom:0}
+.li .grow{flex:1;min-width:0}
+.li b{color:#4b4b4b}
+.amt{font-weight:800;color:#4b4b4b;white-space:nowrap}
+.tab-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.pill{border:2px solid #e5e5e5;background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;color:#777;cursor:pointer;white-space:nowrap;box-shadow:0 2px 0 #e5e5e5}
+.pill.sel{background:#ddf4ff;border-color:#84d8ff;color:#1899d6;box-shadow:0 2px 0 #84d8ff}
+.pop{animation:pop .25s ease-out}
+@keyframes pop{0%{transform:scale(.96);opacity:0}100%{transform:scale(1);opacity:1}}
+
+</style>
+<style>
+:root{--ac:#ff4b4b;--ac-lip:#ea2b2b;--ac-soft:#ffdfe0;--ac-deep:#ea2b2b}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sum .card b{display:block;font-size:20px;font-weight:800;color:#4b4b4b;margin-top:2px}
+.dday{min-width:54px;height:54px;border-radius:14px;background:var(--ac-soft);color:var(--ac-deep);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;line-height:1.1;flex:none}
+.dday small{font-size:11px;color:var(--ac-deep);font-weight:700}
+.dday.n{background:#f7f7f7;color:#777}.dday.n small{color:#777}
+.li.new{animation:flash 1.6s ease-out}
+@keyframes flash{0%,40%{background:#fff4cc}100%{background:transparent}}
+.photo{width:100%;border-radius:16px;border:2px solid #e5e5e5;background:#fffaf5;display:block}
+.kv{display:grid;grid-template-columns:78px 1fr;gap:10px 8px;font-size:15px}
+.kv dt{color:#afafaf;font-weight:700}
+.kv dd{color:#4b4b4b;font-weight:700}
+.found{display:inline-block;background:#fff4cc;border-radius:6px;padding:0 4px}
+.amt3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.amt3 .tile{justify-content:center;flex-direction:column;gap:0;padding:12px 6px;text-align:center}
+.amt3 .tile .t{font-size:18px}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <a class="back" href="../../index.html#gallery">← 참가작으로</a>
+  <span class="brand"><svg viewBox="0 0 32 32"><rect x="3" y="7" width="26" height="19" rx="5" fill="#ff4b4b"/><path d="M4 10l12 8 12-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="19" r="3.2" fill="#ffc800"/></svg>경조사 장부</span>
+</header>
+<main>
+
+<!-- 1. 장부 목록 -->
+<section class="screen on" id="home">
+  <h1>안녕하세요, 지우 님</h1>
+  <p class="sub">이번 달 챙길 경조사가 <b id="cnt" style="color:#ea2b2b">2건</b> 있어요.</p>
+  <div class="sum mt16">
+    <div class="card"><small>이번 달 나갈 돈</small><b id="outSum">150,000원</b></div>
+    <div class="card"><small>올해 받은 마음</small><b>1,240,000원</b></div>
+  </div>
+  <div class="label">다가오는 일정</div>
+  <div class="card flat" style="padding:4px 16px"><div class="list" id="upcoming"></div></div>
+  <div class="label">최근 장부</div>
+  <div class="card flat" style="padding:4px 16px"><div class="list">
+    <div class="li"><div class="dday n"><small>11월</small>23</div><div class="grow"><b>정하늘 결혼식</b><br><small>보냄 · 회사 동기</small></div><span class="amt">-100,000</span></div>
+    <div class="li"><div class="dday n"><small>10월</small>05</div><div class="grow"><b>우리 집 집들이</b><br><small>받음 · 6명</small></div><span class="amt" style="color:#58a700">+300,000</span></div>
+    <div class="li"><div class="dday n"><small>9월</small>14</div><div class="grow"><b>최민재 부친상</b><br><small>보냄 · 대학 동아리</small></div><span class="amt">-50,000</span></div>
+  </div></div>
+  <div class="foot"><button class="btn" data-go="upload">청첩장 사진 올리기</button></div>
+</section>
+
+<!-- 2. 업로드 -->
+<section class="screen" id="upload">
+  <div class="steps"><div class="prog ac"><i style="width:33%"></i></div><b>1 / 3</b></div>
+  <h1>청첩장을 보여 주세요</h1>
+  <p class="sub">모바일 청첩장 캡처나 종이 청첩장 사진이면 돼요. 날짜·장소·이름을 알아서 읽어 올게요.</p>
+  <button class="drop mt24" id="dropBtn" type="button">
+    <svg viewBox="0 0 72 72"><rect x="8" y="14" width="56" height="44" rx="10" fill="#ffdfe0"/><circle cx="26" cy="30" r="6" fill="#ff4b4b"/><path d="M14 52l14-14 10 10 8-7 14 11" fill="none" stroke="#ea2b2b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <b>사진 선택하기</b><span class="small muted">눌러서 예시 청첩장으로 해 보기</span>
+  </button>
+  <div class="label">이런 것도 돼요</div>
+  <div class="stack">
+    <div class="tile" style="cursor:default"><div class="ico"><svg viewBox="0 0 26 26"><rect x="5" y="2" width="16" height="22" rx="4" fill="#ff4b4b"/><rect x="9" y="19" width="8" height="2.5" rx="1.2" fill="#fff"/></svg></div><div><div class="t">카톡 모바일 청첩장 링크</div><small>링크를 붙여 넣으면 같은 방식으로 읽어요</small></div></div>
+    <div class="tile" style="cursor:default"><div class="ico"><svg viewBox="0 0 26 26"><rect x="3" y="5" width="20" height="16" rx="4" fill="#ff4b4b"/><path d="M7 11h12M7 15h8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></div><div><div class="t">부고 문자</div><small>장례식장·발인 시간까지 정리해요</small></div></div>
+  </div>
+  <div class="foot"><button class="btn alt" data-go="home">취소</button></div>
+</section>
+
+<!-- 3. 분석 중 -->
+<section class="screen" id="reading">
+  <div class="steps"><div class="prog ac"><i style="width:66%"></i></div><b>2 / 3</b></div>
+  <div class="loading">
+    <div class="dots"><i></i><i></i><i></i></div>
+    <h2 id="readMsg">청첩장을 읽고 있어요</h2>
+    <div class="prog"><i id="readBar" style="width:0"></i></div>
+    <p class="small">사진은 분석 후 바로 지워져요</p>
+  </div>
+</section>
+
+<!-- 4. 결과 -->
+<section class="screen" id="result">
+  <div class="steps"><div class="prog ac"><i style="width:100%"></i></div><b>3 / 3</b></div>
+  <h1>이렇게 읽었어요</h1>
+  <svg class="photo mt16" viewBox="0 0 340 150" role="img" aria-label="업로드한 청첩장 미리보기">
+    <rect width="340" height="150" fill="#fffaf5"/>
+    <text x="170" y="40" text-anchor="middle" font-size="13" fill="#afafaf" font-weight="700" letter-spacing="3">WEDDING INVITATION</text>
+    <text x="170" y="74" text-anchor="middle" font-size="22" fill="#4b4b4b" font-weight="800">김도윤 ♡ 박서연</text>
+    <text x="170" y="104" text-anchor="middle" font-size="14" fill="#777">2027년 1월 16일 토요일 낮 12시 30분</text>
+    <text x="170" y="126" text-anchor="middle" font-size="14" fill="#777">라온웨딩홀 3층 그랜드홀</text>
+  </svg>
+  <div class="card mt16">
+    <dl class="kv">
+      <dt>무엇</dt><dd><span class="found">박서연 님 결혼식</span></dd>
+      <dt>언제</dt><dd><span class="found">1월 16일(토) 12:30</span></dd>
+      <dt>어디</dt><dd><span class="found">라온웨딩홀 3층</span></dd>
+      <dt>관계</dt><dd>대학 동기 <span class="chip n">연락처에서 찾음</span></dd>
+    </dl>
+  </div>
+  <div class="banner ac mt16">
+    <svg viewBox="0 0 40 40" width="40" height="40" style="flex:none"><circle cx="20" cy="20" r="18" fill="#ff4b4b"/><path d="M20 11v11" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="20" cy="29" r="2.6" fill="#fff"/></svg>
+    <div><b>작년에 10만 원 주신 분이에요</b><br><span class="small" style="color:#777">2025년 6월, 지우 님 결혼식에 100,000원</span></div>
+  </div>
+  <div class="label">얼마 보낼까요?</div>
+  <div class="amt3" id="amts">
+    <button class="tile" data-v="50000"><span class="t">5만</span><small>최소</small></button>
+    <button class="tile sel" data-v="100000"><span class="t">10만</span><small>받은 만큼</small></button>
+    <button class="tile" data-v="150000"><span class="t">15만</span><small>식사 포함</small></button>
+  </div>
+  <div class="foot">
+    <button class="btn" id="saveBtn">일정에 등록하기</button>
+    <button class="btn alt" data-go="upload">다시 올리기</button>
+  </div>
+</section>
+
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<script>
+/* ===== 공통 헬퍼 ===== */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const won=n=>n.toLocaleString('ko-KR')+'원';
+const CHECK_SVG='<svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function go(id){
+  $$('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+  window.scrollTo(0,0);
+  const el=$('#'+id); if(el&&el.dataset.enter&&window[el.dataset.enter]) window[el.dataset.enter]();
+}
+let _tt;
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(_tt); _tt=setTimeout(()=>t.classList.remove('show'),2000); }
+/* 가짜 AI·서버 응답: 진행바를 채우며 문구를 바꾼 뒤 끝나면 resolve */
+async function fakeWork(barSel,msgSel,msgs,total=1800){
+  const bar=$(barSel), msg=$(msgSel); const step=total/msgs.length;
+  for(let i=0;i<msgs.length;i++){ if(msg) msg.textContent=msgs[i]; if(bar) bar.style.width=Math.round((i+1)/msgs.length*100)+'%'; await wait(step); }
+}
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-go]'); if(b){ e.preventDefault(); go(b.dataset.go); } });
+
+const events=[
+  {m:'12월',d:'07',name:'이도현 돌잔치',who:'회사 팀장님',amt:50000},
+  {m:'12월',d:'20',name:'윤아름 결혼식',who:'고등학교 친구',amt:100000},
+];
+let pick=100000, added=false;
+function renderUp(){
+  $('#upcoming').innerHTML=events.map((e,i)=>`<div class="li ${e.isNew?'new':''}"><div class="dday"><small>${e.m}</small>${e.d}</div><div class="grow"><b>${e.name}</b><br><small>${e.who}${e.isNew?' · 방금 추가':''}</small></div><span class="amt">${(e.amt/10000)}만</span></div>`).join('');
+  const sum=events.filter(e=>e.m==='12월').reduce((a,e)=>a+e.amt,0);
+  $('#outSum').textContent=won(sum);
+  $('#cnt').textContent=events.filter(e=>e.m==='12월').length+'건';
+}
+$('#dropBtn').onclick=async()=>{
+  go('reading');
+  await fakeWork('#readBar','#readMsg',['청첩장을 읽고 있어요','날짜와 장소를 찾았어요','연락처·장부와 맞춰 보는 중'],2100);
+  go('result');
+};
+$('#amts').onclick=e=>{ const t=e.target.closest('.tile'); if(!t) return; $$('#amts .tile').forEach(x=>x.classList.toggle('sel',x===t)); pick=+t.dataset.v; };
+$('#saveBtn').onclick=()=>{
+  events.forEach(e=>e.isNew=false);
+  if(added){ events[events.length-1].amt=pick; events[events.length-1].isNew=true; }
+  else { events.push({m:'1월',d:'16',name:'박서연 결혼식',who:'대학 동기 · 토 12:30',amt:pick,isNew:true}); added=true; }
+  renderUp(); go('home'); toast('1월 16일 일정에 등록했어요. 하루 전에 알려 드릴게요');
+};
+renderUp();
+</script>
+</body>
+</html>

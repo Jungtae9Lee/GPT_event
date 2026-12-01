@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>연차 최적화 플래너 · 데모</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+/* ===== 공통 디자인 (듀오링고 스타일, 8개 데모 공유) ===== */
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#3c3c3c;background:#f7f7f7;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #1cb0f6;outline-offset:2px}
+.app{max-width:430px;min-height:100vh;margin:0 auto;background:#fff;display:flex;flex-direction:column;position:relative}
+@media (min-width:431px){.app{border-left:2px solid #e5e5e5;border-right:2px solid #e5e5e5}}
+
+/* 상단 바 */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;border-bottom:2px solid #e5e5e5;background:#fff;position:sticky;top:0;z-index:20}
+.back{font-size:14px;font-weight:700;color:#1cb0f6;text-decoration:none;padding:6px 2px}
+.back:hover{color:#1899d6}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;color:#4b4b4b}
+.brand svg{width:26px;height:26px;flex:none}
+
+/* 화면 */
+main{flex:1;display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column;padding:20px 16px 24px}
+.screen.on{display:flex}
+.screen > .grow{flex:1}
+.foot{position:sticky;bottom:0;background:#fff;padding:12px 16px 16px;border-top:2px solid #e5e5e5;display:flex;flex-direction:column;gap:10px;margin:16px -16px -24px}
+
+h1{font-size:24px;font-weight:800;color:#4b4b4b;line-height:1.3;letter-spacing:-.3px}
+h2{font-size:19px;font-weight:800;color:#4b4b4b;line-height:1.35}
+h3{font-size:16px;font-weight:800;color:#4b4b4b}
+p,.muted{color:#777}
+.sub{font-size:15px;color:#777;margin-top:6px}
+.small{font-size:13px}
+.label{font-size:13px;font-weight:800;color:#afafaf;letter-spacing:.8px;margin:22px 0 10px}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:8px 0 4px}
+.hero svg{width:128px;height:128px;margin-bottom:8px}
+.stack{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:10px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mt8{margin-top:8px}.mt16{margin-top:16px}.mt24{margin-top:24px}
+
+/* 3D 버튼 */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;padding:0 16px;border:0;border-radius:12px;background:var(--ac);color:var(--ac-ink,#fff);box-shadow:0 4px 0 var(--ac-lip);font-size:15px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;cursor:pointer;text-decoration:none;user-select:none;margin-bottom:4px}
+.btn:hover{filter:brightness(1.1)}
+.btn:active{transform:translateY(4px);box-shadow:none}
+.btn.sm{height:40px;width:auto;font-size:14px}
+.btn.inline{width:auto}
+.btn.alt{background:#fff;color:#1cb0f6;border:2px solid #e5e5e5;box-shadow:0 2px 0 #e5e5e5;margin-bottom:2px}
+.btn.alt:hover{filter:brightness(.97)}
+.btn.alt:active{transform:translateY(2px);box-shadow:none}
+.btn.green{background:#58cc02;color:#fff;box-shadow:0 4px 0 #58a700}
+.btn.blue{background:#1cb0f6;color:#fff;box-shadow:0 4px 0 #1899d6}
+.btn.red{background:#ff4b4b;color:#fff;box-shadow:0 4px 0 #ea2b2b}
+.btn:disabled,.btn.dis{background:#e5e5e5;color:#afafaf;box-shadow:0 4px 0 #afafaf;cursor:default;filter:none;transform:none}
+.btn.alt:disabled{background:#fff;color:#afafaf;box-shadow:0 2px 0 #e5e5e5}
+
+/* 카드·타일 */
+.card{background:#fff;border:2px solid #e5e5e5;border-radius:16px;box-shadow:0 2px 0 #e5e5e5;padding:14px 16px}
+.card.flat{box-shadow:none}
+.card.soft{background:var(--ac-soft);border-color:transparent;box-shadow:none}
+.tile{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:2px solid #e5e5e5;border-radius:16px;box-shadow:0 4px 0 #e5e5e5;padding:14px 16px;cursor:pointer;margin-bottom:4px}
+.tile:hover{background:#f7f7f7}
+.tile:active{transform:translateY(2px);box-shadow:0 2px 0 #e5e5e5}
+.tile.sel{background:#ddf4ff;border-color:#84d8ff;box-shadow:0 4px 0 #84d8ff}
+.tile.sel b,.tile.sel .t{color:#1899d6}
+.tile .t{font-weight:800;color:#4b4b4b;font-size:16px}
+.tile small,.card small{color:#777;font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+
+/* 아이콘 박스 */
+.ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--ac-soft)}
+.ico svg{width:26px;height:26px}
+
+/* 칩 */
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;background:var(--ac-soft);color:var(--ac-deep);white-space:nowrap}
+.chip.g{background:#d7ffb8;color:#58a700}
+.chip.b{background:#ddf4ff;color:#1899d6}
+.chip.r{background:#ffdfe0;color:#ea2b2b}
+.chip.y{background:#fff4cc;color:#b88a00}
+.chip.o{background:#ffe9cc;color:#cd7900}
+.chip.p{background:#f4e3ff;color:#a568cc}
+.chip.n{background:#f7f7f7;color:#777}
+
+/* 진행바 */
+.prog{height:16px;border-radius:999px;background:#e5e5e5;overflow:hidden;flex:1}
+.prog > i{display:block;height:100%;border-radius:999px;background:#58cc02;position:relative;transition:width .35s ease}
+.prog > i::after{content:"";position:absolute;left:8px;right:8px;top:4px;height:4px;border-radius:999px;background:rgba(255,255,255,.35)}
+.prog.ac > i{background:var(--ac)}
+
+/* 단계 표시 */
+.steps{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.steps b{font-size:13px;color:#afafaf;white-space:nowrap}
+
+/* 입력 */
+.field{display:block;width:100%;height:52px;padding:0 14px;border:2px solid #e5e5e5;border-radius:12px;background:#f7f7f7;font-size:16px;font-weight:600}
+.field:focus{outline:none;border-color:#1cb0f6;background:#fff}
+
+/* 로딩 */
+.loading{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:40px 8px}
+.loading .prog{width:220px;flex:none}
+.dots{display:flex;gap:8px}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--ac);animation:hop .9s infinite ease-in-out}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-10px)}}
+
+/* 업로드 박스 */
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;min-height:200px;border:2px dashed #cfcfcf;border-radius:16px;background:#f7f7f7;cursor:pointer;padding:20px;text-align:center}
+.drop:hover{background:#efefef}
+.drop svg{width:72px;height:72px}
+.drop b{color:#4b4b4b;font-size:16px}
+
+/* 체크 */
+.check{width:28px;height:28px;border-radius:8px;border:2px solid #e5e5e5;background:#fff;display:grid;place-items:center;flex:none;box-shadow:0 2px 0 #e5e5e5}
+.check svg{width:16px;height:16px;display:none}
+.on > .check,.check.on{background:#58cc02;border-color:#58cc02;box-shadow:0 2px 0 #58a700}
+.on > .check svg,.check.on svg{display:block}
+
+/* 결과 배너 */
+.banner{border-radius:16px;padding:16px;display:flex;gap:12px;align-items:center}
+.banner.g{background:#d7ffb8;color:#58a700}
+.banner.ac{background:var(--ac-soft);color:var(--ac-deep)}
+.banner b{font-weight:800}
+
+/* 토스트 */
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:#4b4b4b;color:#fff;font-weight:700;font-size:14px;padding:10px 16px;border-radius:12px;transition:.2s;z-index:50;max-width:360px;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* 리스트 */
+.list{display:flex;flex-direction:column}
+.li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:2px solid #f0f0f0}
+.li:last-child{border-bottom:0}
+.li .grow{flex:1;min-width:0}
+.li b{color:#4b4b4b}
+.amt{font-weight:800;color:#4b4b4b;white-space:nowrap}
+.tab-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.pill{border:2px solid #e5e5e5;background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;color:#777;cursor:pointer;white-space:nowrap;box-shadow:0 2px 0 #e5e5e5}
+.pill.sel{background:#ddf4ff;border-color:#84d8ff;color:#1899d6;box-shadow:0 2px 0 #84d8ff}
+.pop{animation:pop .25s ease-out}
+@keyframes pop{0%{transform:scale(.96);opacity:0}100%{transform:scale(1);opacity:1}}
+
+</style>
+<style>
+:root{--ac:#58cc02;--ac-lip:#58a700;--ac-soft:#d7ffb8;--ac-deep:#58a700}
+.counter{display:flex;align-items:center;justify-content:center;gap:22px;margin:28px 0 8px}
+.counter .num{font-size:72px;font-weight:800;color:#4b4b4b;min-width:110px;text-align:center;line-height:1}
+.counter .num small{font-size:20px;color:#afafaf;margin-left:2px}
+.rb{width:56px;height:56px;border-radius:16px;border:2px solid #e5e5e5;background:#fff;box-shadow:0 4px 0 #e5e5e5;font-size:30px;font-weight:800;color:#1cb0f6;cursor:pointer;margin-bottom:4px}
+.rb:active{transform:translateY(4px);box-shadow:none}
+.rb:disabled{color:#d0d0d0;cursor:default;transform:none;box-shadow:0 4px 0 #e5e5e5}
+.quick{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.big{font-size:44px;font-weight:800;color:#58a700;line-height:1.1}
+.plan{display:flex;gap:12px;align-items:center}
+.mon{width:52px;height:52px;border-radius:14px;background:#d7ffb8;color:#58a700;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;flex:none;line-height:1.1}
+.mon small{font-size:11px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal .w{font-size:12px;font-weight:800;color:#afafaf;padding:4px 0}
+.cal .w.sun{color:#ff4b4b}
+.cal .d{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#4b4b4b;border-radius:10px}
+.cal .d.e{visibility:hidden}
+.cal .d.we{color:#afafaf}
+.cal .d.hol{background:#ffdfe0;color:#ea2b2b}
+.cal .d.lv{background:#58cc02;color:#fff;box-shadow:0 3px 0 #58a700}
+.cal .d.span:not(.hol):not(.lv){background:#f0fbe6;color:#58a700}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;font-weight:700;color:#777;margin-top:12px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <a class="back" href="../../index.html#gallery">← 참가작으로</a>
+  <span class="brand"><svg viewBox="0 0 32 32"><rect x="4" y="6" width="24" height="22" rx="5" fill="#58cc02"/><rect x="4" y="6" width="24" height="7" rx="3" fill="#58a700"/><rect x="10" y="3" width="3" height="6" rx="1.5" fill="#4b4b4b"/><rect x="19" y="3" width="3" height="6" rx="1.5" fill="#4b4b4b"/><rect x="9" y="17" width="6" height="6" rx="2" fill="#fff"/><rect x="17" y="17" width="6" height="6" rx="2" fill="#ffc800"/></svg>연차 플래너</span>
+</header>
+<main>
+
+<!-- 1. 연차 개수 -->
+<section class="screen on" id="count">
+  <div class="steps"><div class="prog"><i style="width:33%"></i></div><b>1 / 3</b></div>
+  <h1>2027년, 연차가 몇 개 남았나요?</h1>
+  <p class="sub">공휴일·대체공휴일·주말을 붙여서 가장 길게 쉬는 조합을 찾아 드려요.</p>
+  <div class="counter">
+    <button class="rb" id="minus" aria-label="하나 줄이기">−</button>
+    <div class="num" id="num">8<small>개</small></div>
+    <button class="rb" id="plus" aria-label="하나 늘리기">+</button>
+  </div>
+  <div class="quick" id="quick">
+    <button class="pill" data-n="3">3개</button><button class="pill" data-n="5">5개</button><button class="pill sel" data-n="8">8개</button><button class="pill" data-n="12">12개</button><button class="pill" data-n="15">15개</button>
+  </div>
+  <div class="card soft mt24 row"><svg viewBox="0 0 32 32" width="32" height="32" style="flex:none"><circle cx="16" cy="16" r="14" fill="#58cc02"/><path d="M16 9v8l5 3" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg><span class="small" style="color:#58a700;font-weight:700">2027년은 대체공휴일이 5번! 붙여 쓰면 이득이에요.</span></div>
+  <div class="foot"><button class="btn" id="findBtn">최장 연휴 찾기</button></div>
+</section>
+
+<!-- 2. 계산 중 -->
+<section class="screen" id="calc">
+  <div class="steps"><div class="prog"><i style="width:66%"></i></div><b>2 / 3</b></div>
+  <div class="loading">
+    <div class="dots"><i></i><i></i><i></i></div>
+    <h2 id="calcMsg">공휴일을 불러오는 중</h2>
+    <div class="prog"><i id="calcBar" style="width:0"></i></div>
+  </div>
+</section>
+
+<!-- 3. 추천 -->
+<section class="screen" id="plan">
+  <div class="steps"><div class="prog"><i style="width:100%"></i></div><b>3 / 3</b></div>
+  <p class="sub" style="margin-top:0">연차 <b id="pUse"></b>를 쓰면</p>
+  <div class="big pop" id="pDays"></div>
+  <p class="sub" id="pRatio"></p>
+  <div class="label">추천 조합 · 눌러서 달력 보기</div>
+  <div class="stack" id="plans"></div>
+  <p class="small muted mt16" id="left"></p>
+  <div class="foot">
+    <button class="btn" id="calBtn">달력으로 보기</button>
+    <button class="btn alt" data-go="count">연차 개수 바꾸기</button>
+  </div>
+</section>
+
+<!-- 4. 달력 -->
+<section class="screen" id="cal">
+  <div class="between"><h1 id="cTitle"></h1><span class="chip g" id="cChip"></span></div>
+  <div class="tab-row mt16" id="tabs"></div>
+  <div class="card mt8"><div class="cal" id="grid"></div>
+    <div class="legend"><span><i style="background:#58cc02"></i>연차</span><span><i style="background:#ffdfe0"></i>공휴일</span><span><i style="background:#f0fbe6;border:1px solid #d7ffb8"></i>쉬는 주말</span></div>
+  </div>
+  <div class="card soft mt16"><b style="color:#58a700" id="cDesc"></b><br><span class="small" style="color:#58a700" id="cDates"></span></div>
+  <div class="foot">
+    <button class="btn" id="draftBtn">연차 신청 초안 만들기</button>
+    <button class="btn alt" data-go="plan">추천 목록으로</button>
+  </div>
+</section>
+
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<script>
+/* ===== 공통 헬퍼 ===== */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const won=n=>n.toLocaleString('ko-KR')+'원';
+const CHECK_SVG='<svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function go(id){
+  $$('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+  window.scrollTo(0,0);
+  const el=$('#'+id); if(el&&el.dataset.enter&&window[el.dataset.enter]) window[el.dataset.enter]();
+}
+let _tt;
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(_tt); _tt=setTimeout(()=>t.classList.remove('show'),2000); }
+/* 가짜 AI·서버 응답: 진행바를 채우며 문구를 바꾼 뒤 끝나면 resolve */
+async function fakeWork(barSel,msgSel,msgs,total=1800){
+  const bar=$(barSel), msg=$(msgSel); const step=total/msgs.length;
+  for(let i=0;i<msgs.length;i++){ if(msg) msg.textContent=msgs[i]; if(bar) bar.style.width=Math.round((i+1)/msgs.length*100)+'%'; await wait(step); }
+}
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-go]'); if(b){ e.preventDefault(); go(b.dataset.go); } });
+
+// 2027년 공휴일 (데모용 예시 데이터)
+const HOL={'1-1':'신정','2-6':'설 연휴','2-7':'설날','2-8':'설 연휴','2-9':'대체공휴일','3-1':'삼일절','5-5':'어린이날','5-13':'부처님오신날','6-6':'현충일','8-15':'광복절','8-16':'대체공휴일','9-14':'추석 연휴','9-15':'추석','9-16':'추석 연휴','10-3':'개천절','10-4':'대체공휴일','10-9':'한글날','10-11':'대체공휴일','12-25':'성탄절','12-27':'대체공휴일'};
+const OPTS=[
+  {id:'chu',name:'추석 황금연휴',leave:['9-13','9-17'],from:[9,11],to:[9,19]},
+  {id:'oct',name:'개천절·한글날 대체공휴일',leave:['10-5','10-6','10-7','10-8'],from:[10,2],to:[10,11]},
+  {id:'seol',name:'설 연휴 이어 쉬기',leave:['2-10','2-11','2-12'],from:[2,6],to:[2,14]},
+  {id:'may',name:'어린이날 주간',leave:['5-3','5-4','5-6','5-7'],from:[5,1],to:[5,9]},
+  {id:'xmas',name:'연말 몰아 쉬기',leave:['12-28','12-29','12-30','12-31'],from:[12,25],to:[13,2]},
+  {id:'bud',name:'부처님오신날 징검다리',leave:['5-14'],from:[5,13],to:[5,16]},
+  {id:'mar',name:'삼일절 4일 연휴',leave:['2-26'],from:[2,26],to:[3,1]},
+  {id:'aug',name:'광복절 4일 연휴',leave:['8-13'],from:[8,13],to:[8,16]},
+];
+const dt=(m,d)=>new Date(2027,m-1,d);
+OPTS.forEach(o=>{ o.cost=o.leave.length; o.days=Math.round((dt(...o.to)-dt(...o.from))/864e5)+1; });
+let N=8, best=[], curTab=0;
+function setN(n){ N=Math.max(1,Math.min(25,n)); $('#num').innerHTML=N+'<small>개</small>'; $('#minus').disabled=N<=1; $('#plus').disabled=N>=25; $$('#quick .pill').forEach(p=>p.classList.toggle('sel',+p.dataset.n===N)); }
+$('#minus').onclick=()=>setN(N-1); $('#plus').onclick=()=>setN(N+1);
+$('#quick').onclick=e=>{ const p=e.target.closest('.pill'); if(p) setN(+p.dataset.n); };
+function solve(n){ // 0/1 배낭: 쉬는 날 최대, 같으면 연차 적게
+  let bestSet=[], bestVal=[-1,0];
+  for(let mask=0;mask<1<<OPTS.length;mask++){
+    let c=0,d=0,set=[]; OPTS.forEach((o,i)=>{ if(mask>>i&1){ c+=o.cost; d+=o.days; set.push(o); } });
+    if(c>n) continue;
+    if(d>bestVal[0]||(d===bestVal[0]&&c<bestVal[1])){ bestVal=[d,c]; bestSet=set; }
+  }
+  return bestSet.sort((a,b)=>dt(...a.from)-dt(...b.from));
+}
+const fmt=([m,d])=>{ const x=dt(m,d); return `${x.getMonth()+1}/${x.getDate()}(${'일월화수목금토'[x.getDay()]})`; };
+$('#findBtn').onclick=async()=>{
+  go('calc');
+  await fakeWork('#calcBar','#calcMsg',['공휴일을 불러오는 중','대체공휴일까지 붙여 보는 중','조합 '+(1<<OPTS.length)+'가지를 비교했어요'],1900);
+  best=solve(N);
+  const use=best.reduce((a,o)=>a+o.cost,0), days=best.reduce((a,o)=>a+o.days,0);
+  $('#pUse').textContent=use+'개'; $('#pDays').textContent=days+'일 쉬어요';
+  $('#pRatio').textContent=`연차 하루가 평균 ${(days/use).toFixed(1)}일이 돼요`;
+  $('#plans').innerHTML=best.map((o,i)=>`<button class="tile plan" data-i="${i}"><div class="mon"><small>${o.from[0]}월</small>${o.days}일</div><div style="flex:1"><div class="t">${o.name}</div><small>${fmt(o.from)} ~ ${fmt(o.to)}</small></div><span class="chip g">연차 ${o.cost}</span></button>`).join('');
+  $('#left').textContent=N-use>0?`남은 연차 ${N-use}개는 원하는 날 자유롭게 쓰세요.`:'';
+  go('plan');
+};
+$('#plans').onclick=e=>{ const t=e.target.closest('.tile'); if(t){ curTab=+t.dataset.i; showCal(); } };
+$('#calBtn').onclick=()=>{ curTab=0; showCal(); };
+function showCal(){
+  const o=best[curTab];
+  $('#tabs').innerHTML=best.map((x,i)=>`<button class="pill ${i===curTab?'sel':''}" data-i="${i}">${x.from[0]}월 ${x.days}일</button>`).join('');
+  const m=o.from[0];
+  $('#cTitle').textContent=`2027년 ${m}월`; $('#cChip').textContent=`${o.days}일 연휴`;
+  const start=dt(...o.from), end=dt(...o.to);
+  let h='일월화수목금토'.split('').map((w,i)=>`<div class="w ${i===0?'sun':''}">${w}</div>`).join('');
+  const first=dt(m,1).getDay(), last=new Date(2027,m,0).getDate();
+  for(let i=0;i<first;i++) h+='<div class="d e"></div>';
+  for(let d=1;d<=last;d++){
+    const x=dt(m,d), k=m+'-'+d, cls=[];
+    if(x.getDay()%6===0) cls.push('we');
+    if(HOL[k]) cls.push('hol');
+    if(o.leave.includes(k)) cls.push('lv');
+    if(x>=start&&x<=end) cls.push('span');
+    h+=`<div class="d ${cls.join(' ')}" title="${HOL[k]||''}">${d}</div>`;
+  }
+  $('#grid').innerHTML=h;
+  $('#cDesc').textContent=o.name;
+  $('#cDates').textContent=`연차 ${o.leave.map(k=>k.replace('-','/')).join(', ')} · ${fmt(o.from)}부터 ${fmt(o.to)}까지`;
+  go('cal');
+}
+$('#tabs').onclick=e=>{ const p=e.target.closest('.pill'); if(p){ curTab=+p.dataset.i; showCal(); } };
+$('#draftBtn').onclick=()=>toast(`연차 ${best[curTab].cost}일 신청 초안을 만들었어요 (데모)`);
+setN(8);
+</script>
+</body>
+</html>
