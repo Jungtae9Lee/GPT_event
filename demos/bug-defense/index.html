@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>타워 디펜스: 버그 막기</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+:root{
+  --g:#58cc02;--g-lip:#58a700;--g2:#89e219;--g-bg:#d7ffb8;
+  --b:#1cb0f6;--b-lip:#1899d6;--b-bg:#ddf4ff;--b-sel:#84d8ff;
+  --r:#ff4b4b;--r-lip:#ea2b2b;--r-bg:#ffdfe0;
+  --y:#ffc800;--y-lip:#e0a800;--o:#ff9600;--o-lip:#cd7900;--p:#ce82ff;--p-lip:#a568cc;--p-bg:#f3e1ff;
+  --ink:#3c3c3c;--title:#4b4b4b;--body:#777;--mute:#afafaf;--surf:#f7f7f7;--line:#e5e5e5;--dark:#100f3e;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#fff}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,system-ui,sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+.wrap{max-width:440px;margin:0 auto;padding:8px 16px 32px;min-height:100vh;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;justify-content:space-between;height:48px}
+.back{color:var(--b);font-weight:700;font-size:15px;text-decoration:none;padding:8px 4px 8px 0}
+.back:focus-visible,.btn:focus-visible,.tile:focus-visible,input:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:4px 10px;font-weight:700;font-size:13px;background:var(--p-bg);color:#9a4fd0;white-space:nowrap}
+.chip.blue{background:var(--b-bg);color:var(--b-lip)}.chip.green{background:var(--g-bg);color:var(--g-lip)}
+.chip.red{background:var(--r-bg);color:var(--r-lip)}.chip.orange{background:#ffefd6;color:var(--o-lip)}.chip.gray{background:var(--surf);color:var(--body)}
+h1{font-size:28px;font-weight:800;color:var(--title);letter-spacing:-.5px;line-height:1.25}
+h2{font-size:20px;font-weight:800;color:var(--title);letter-spacing:-.3px}
+p{color:var(--body);font-size:16px;line-height:1.55}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;padding:0 16px;border:0;border-radius:12px;background:var(--g);color:#fff;box-shadow:0 4px 0 var(--g-lip);font-family:inherit;font-weight:700;font-size:15px;letter-spacing:.8px;text-transform:uppercase;cursor:pointer;user-select:none;touch-action:manipulation}
+.btn:hover{filter:brightness(1.1)}
+.btn:active{transform:translateY(4px);box-shadow:none}
+.btn.sec{background:#fff;color:var(--b);border:2px solid var(--line);box-shadow:0 2px 0 var(--line)}
+.btn.sec:hover{filter:brightness(.9)}.btn.sec:active{transform:translateY(2px);box-shadow:none}
+.btn.blue{background:var(--b);box-shadow:0 4px 0 var(--b-lip)}
+.btn.red{background:var(--r);box-shadow:0 4px 0 var(--r-lip)}
+.btn.orange{background:var(--o);box-shadow:0 4px 0 var(--o-lip)}
+.btn.purple{background:var(--p);box-shadow:0 4px 0 var(--p-lip)}
+.btn.blue:active,.btn.red:active,.btn.orange:active,.btn.purple:active{box-shadow:none}
+.btn.sm{height:40px;font-size:14px}
+.btn:disabled,.btn:disabled:hover,.btn:disabled:active{background:var(--line);color:var(--mute);box-shadow:0 4px 0 var(--mute);transform:none;filter:none;cursor:default;border:0}
+.tile{background:#fff;border:2px solid var(--line);border-radius:16px;box-shadow:0 2px 0 var(--line);padding:16px}
+button.tile{font-family:inherit;color:inherit;text-align:left;cursor:pointer;touch-action:manipulation}
+button.tile:active{transform:translateY(2px);box-shadow:none}
+.tile.sel{border-color:var(--b-sel);box-shadow:0 2px 0 var(--b-sel);background:var(--b-bg)}
+.bar{position:relative;height:16px;border-radius:999px;background:var(--line);overflow:hidden}
+.bar>i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--g)}
+.bar>i::after{content:"";position:absolute;left:8px;right:8px;top:4px;height:4px;border-radius:4px;background:rgba(255,255,255,.35)}
+.screen{display:none;flex-direction:column;gap:16px;flex:1}
+.screen.on{display:flex}
+.hero{display:flex;flex-direction:column;gap:12px;padding-top:12px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:12px}
+.row>*{flex:1}
+.how{display:flex;flex-direction:column;gap:8px}
+.how li{list-style:none;display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--body);line-height:1.5}
+.how b{color:var(--ink)}
+.num{flex:none;width:24px;height:24px;border-radius:8px;background:var(--surf);border:2px solid var(--line);font-size:12px;font-weight:800;color:var(--title);display:flex;align-items:center;justify-content:center}
+.kbd{display:inline-block;min-width:22px;padding:0 6px;border:2px solid var(--line);border-bottom-width:4px;border-radius:8px;font-size:12px;font-weight:800;color:var(--title);text-align:center;line-height:18px;background:#fff}
+.result{align-items:stretch;text-align:center;padding-top:16px}
+.big{font-size:56px;font-weight:800;color:var(--title);letter-spacing:-1px;line-height:1}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{padding:12px 14px;text-align:left}
+.stat small{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-bottom:2px}
+.stat b{font-size:22px;font-weight:800;color:var(--title)}
+.newbest{align-self:center}
+.spacer{flex:1}
+.hud{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);padding:10px 16px;border-radius:12px;font-weight:800;font-size:15px;color:#fff;background:var(--ink);pointer-events:none;opacity:0;z-index:20;white-space:nowrap}
+.toast.show{opacity:1}
+
+.board{position:relative;border-radius:20px;overflow:hidden;border:2px solid var(--line);box-shadow:0 4px 0 var(--line);background:#d7ffb8}
+canvas{display:block;width:100%;touch-action:none}
+.towers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tw{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.tw .ico{flex:none;width:40px;height:40px;border-radius:12px}
+.tw b{display:block;font-size:15px;font-weight:800;color:var(--title)}
+.tw small{font-size:12px;font-weight:600;color:var(--body)}
+.banner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--dark);color:#fff;font-weight:800;font-size:20px;border-radius:16px;padding:14px 22px;pointer-events:none;white-space:nowrap}
+.ctl{display:flex;gap:10px}
+.ctl .btn:first-child{flex:1}
+.ctl .btn.sec{width:84px;flex:none}
+</style></head>
+<body><div class="wrap">
+<div class="topbar"><a class="back" href="../../index.html#gallery">← 참가작으로</a><span class="chip">B 트랙 · 게임</span></div>
+<section class="screen on" id="start">
+  <div class="hero">
+    <span class="chip orange" style="align-self:flex-start">타워 디펜스</span>
+    <h1>버그 막기: 배포 사수 작전</h1>
+    <p>금요일 배포 직전, 버그 떼가 서버로 몰려와요. 길 옆에 타워를 세워 세 번의 웨이브를 막아 내세요.</p>
+  </div>
+  <div class="towers">
+    <div class="tile tw"><span class="ico" style="background:#1cb0f6;box-shadow:0 3px 0 #1899d6"></span><span><b>커피 타워</b><small>30골드 · 빠르게 연사</small></span></div>
+    <div class="tile tw"><span class="ico" style="background:#ce82ff;box-shadow:0 3px 0 #a568cc"></span><span><b>코드 리뷰어</b><small>50골드 · 느리지만 광역</small></span></div>
+  </div>
+  <ul class="how">
+    <li><span class="num">1</span><span>타워를 고르고 풀밭 칸을 눌러 설치. <span class="kbd">1</span><span class="kbd">2</span>로 선택, <span class="kbd">←</span><span class="kbd">→</span><span class="kbd">↑</span><span class="kbd">↓</span> 이동 후 <span class="kbd">Enter</span></span></li>
+    <li><span class="num">2</span><span>준비되면 <b>웨이브 시작</b> <span class="kbd">Space</span>. 버그를 잡으면 골드가 들어와요.</span></li>
+    <li><span class="num">3</span><span>버그가 서버에 닿으면 체력이 깎여요. 체력 10이 다 닳으면 배포 실패.</span></li>
+  </ul>
+  <div class="spacer"></div>
+  <p id="bestStart" style="text-align:center;font-size:14px"></p>
+  <button class="btn orange" id="go">방어 시작</button>
+</section>
+
+<section class="screen" id="play">
+  <div class="hud">
+    <span class="chip blue" id="waveChip">웨이브 1/3</span>
+    <span class="chip orange" id="goldChip">골드 90</span>
+    <span class="chip red" id="lifeChip">서버 10</span>
+    <span class="spacer"></span>
+    <span class="chip green" id="killChip">잡은 버그 0</span>
+  </div>
+  <div class="board"><canvas id="cv"></canvas><div class="banner" id="banner" hidden></div></div>
+  <div class="towers" id="towerSel">
+    <button class="tile tw sel" data-t="0"><span class="ico" style="background:#1cb0f6;box-shadow:0 3px 0 #1899d6"></span><span><b>커피 타워 <span class="kbd">1</span></b><small>30골드 · 연사</small></span></button>
+    <button class="tile tw" data-t="1"><span class="ico" style="background:#ce82ff;box-shadow:0 3px 0 #a568cc"></span><span><b>리뷰어 <span class="kbd">2</span></b><small>50골드 · 광역</small></span></button>
+  </div>
+  <div class="ctl">
+    <button class="btn" id="waveBtn">웨이브 시작</button>
+    <button class="btn sec sm" id="speedBtn" style="height:50px">1배속</button>
+  </div>
+</section>
+
+<section class="screen result" id="result">
+  <span class="chip orange newbest" id="newBest" hidden>새 최고 기록</span>
+  <h1 id="rTitle"></h1>
+  <p id="rText"></p>
+  <div class="tile"><div class="big" id="rScore">0</div><p>점수</p></div>
+  <div class="stats">
+    <div class="tile stat"><small>잡은 버그</small><b id="rKills">0</b></div>
+    <div class="tile stat"><small>최고 점수</small><b id="rBest">0</b></div>
+  </div>
+  <div class="spacer"></div>
+  <button class="btn orange" id="again">다시 하기</button>
+  <button class="btn sec" id="home">처음으로</button>
+</section>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+function show(id){$$('.screen').forEach(e=>e.classList.toggle('on',e.id===id));window.scrollTo(0,0)}
+let AC=null;
+function audio(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){AC=null}return AC}
+function beep(f=440,d=.08,type='square',v=.04,when=0){const a=audio();if(!a)return;const t=a.currentTime+when;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02)}
+const sfx={good(){beep(660,.08,'square');beep(990,.1,'square',.04,.07)},bad(){beep(200,.18,'sawtooth',.04)},tap(){beep(520,.04,'triangle',.05)},win(){[523,659,784,1047].forEach((f,i)=>beep(f,.14,'square',.04,i*.1))},lose(){[392,330,262].forEach((f,i)=>beep(f,.2,'triangle',.06,i*.15))}};
+function saveBest(key,score,lowerIsBetter){const k='gpt-event:'+key+':best';const raw=localStorage.getItem(k);const b=raw===null?null:+raw;let isNew=false;if(b===null||(lowerIsBetter?score<b:score>b)){try{localStorage.setItem(k,score)}catch(e){}isNew=true;return{best:score,isNew}}return{best:b,isNew}}
+function loadBest(key){const raw=localStorage.getItem('gpt-event:'+key+':best');return raw===null?null:+raw}
+let toastT;function toast(msg,color){let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.appendChild(t)}t.textContent=msg;t.style.background=color||'#3c3c3c';t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1100)}
+const rnd=(a,b)=>a+Math.random()*(b-a);const ri=(a,b)=>Math.floor(rnd(a,b+1));const pick=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const KEY='bug-defense',COLS=9,ROWS=11;
+const WP=[[-1,1],[7,1],[7,4],[1,4],[1,7],[7,7],[7,11]];
+const TOWERS=[{name:'커피',cost:30,range:1.9,rate:.35,dmg:4,c:'#1cb0f6',lip:'#1899d6'},{name:'리뷰어',cost:50,range:2.6,rate:1.25,dmg:13,splash:.9,c:'#ce82ff',lip:'#a568cc'}];
+const WAVES=[
+  [{n:10,type:0,gap:.9}],
+  [{n:10,type:0,gap:.7},{n:5,type:1,gap:1.4}],
+  [{n:12,type:0,gap:.55},{n:7,type:1,gap:1.1},{n:1,type:2,gap:1}]];
+const BUGS=[{hp:16,spd:1.6,gold:5,r:.28,c:'#ff4b4b',lip:'#ea2b2b'},{hp:48,spd:1,gold:12,r:.36,c:'#ff9600',lip:'#cd7900'},{hp:320,spd:.6,gold:60,r:.46,c:'#4b4b4b',lip:'#000437'}];
+const cv=$('#cv'),ctx=cv.getContext('2d');let CS=40,G;
+const pathSet=new Set();
+(function(){for(let i=0;i<WP.length-1;i++){let [x,y]=WP[i];const [x2,y2]=WP[i+1];while(x!==x2||y!==y2){if(x>=0&&y<ROWS)pathSet.add(x+','+y);x+=Math.sign(x2-x);y+=Math.sign(y2-y)}if(y<ROWS&&x>=0)pathSet.add(x+','+y)}})();
+const segLen=[];let pathLen=0;for(let i=0;i<WP.length-1;i++){const l=Math.abs(WP[i+1][0]-WP[i][0])+Math.abs(WP[i+1][1]-WP[i][1]);segLen.push(l);pathLen+=l}
+function posAt(d){for(let i=0;i<segLen.length;i++){if(d<=segLen[i]){const [x,y]=WP[i],[x2,y2]=WP[i+1];const t=d/segLen[i];return[x+(x2-x)*t,y+(y2-y)*t]}d-=segLen[i]}return WP[WP.length-1]}
+function resize(){const w=cv.parentElement.clientWidth;const dpr=window.devicePixelRatio||1;CS=w/COLS;cv.style.height=(CS*ROWS)+'px';cv.width=w*dpr;cv.height=CS*ROWS*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);if(G)draw()}
+function startGame(){
+  G={wave:0,gold:90,lives:10,kills:0,towers:[],bugs:[],fx:[],sel:0,cur:[3,2],phase:'build',spawn:[],speed:1,last:performance.now(),over:false};
+  show('play');resize();setTower(0);updateHud();banner('웨이브 1 준비',1200);
+  cancelAnimationFrame(G.raf);G.raf=requestAnimationFrame(loop);
+}
+function banner(t,ms){const b=$('#banner');b.textContent=t;b.hidden=false;clearTimeout(G.bt);G.bt=setTimeout(()=>b.hidden=true,ms)}
+function setTower(i){G.sel=i;$$('#towerSel .tw').forEach(b=>b.classList.toggle('sel',+b.dataset.t===i));sfx.tap()}
+function updateHud(){
+  $('#waveChip').textContent=`웨이브 ${Math.min(G.wave+1,3)}/3`;$('#goldChip').textContent='골드 '+G.gold;$('#lifeChip').textContent='서버 '+G.lives;$('#killChip').textContent='잡은 버그 '+G.kills;
+  $('#waveBtn').disabled=G.phase!=='build';$('#waveBtn').textContent=G.phase==='build'?`웨이브 ${G.wave+1} 시작`:'방어 중...';
+}
+function place(cx,cy){
+  if(G.over)return;const key=cx+','+cy;
+  if(cx<0||cy<0||cx>=COLS||cy>=ROWS)return;
+  if(pathSet.has(key)){toast('길 위에는 못 세워요','#ff4b4b');return}
+  if(G.towers.some(t=>t.x===cx&&t.y===cy)){toast('이미 타워가 있어요','#ff4b4b');return}
+  const T=TOWERS[G.sel];if(G.gold<T.cost){toast('골드가 부족해요','#ff4b4b');sfx.bad();return}
+  G.gold-=T.cost;G.towers.push({x:cx,y:cy,t:G.sel,cd:0});sfx.good();updateHud();
+}
+function startWave(){
+  if(G.phase!=='build'||G.over)return;G.phase='wave';let t=.5;G.spawn=[];
+  for(const g of WAVES[G.wave]){for(let i=0;i<g.n;i++){G.spawn.push({at:t,type:g.type});t+=g.gap}}
+  G.wt=0;updateHud();banner(`웨이브 ${G.wave+1}!`,900);beep(330,.12,'square');beep(440,.12,'square',.04,.12);
+}
+function loop(now){
+  const raw=Math.min(.05,(now-G.last)/1000);G.last=now;
+  for(let s=0;s<G.speed;s++)step(raw);
+  draw();if(!G.over)G.raf=requestAnimationFrame(loop);
+}
+function step(dt){
+  if(G.over)return;
+  if(G.phase==='wave'){
+    G.wt+=dt;while(G.spawn.length&&G.spawn[0].at<=G.wt){const s=G.spawn.shift();const B=BUGS[s.type];const hp=B.hp*(1+G.wave*.25);G.bugs.push({d:0,hp,max:hp,type:s.type,wob:Math.random()*6})}
+    for(const b of G.bugs){b.d+=BUGS[b.type].spd*dt;b.wob+=dt*8;if(b.d>=pathLen){b.dead=true;b.leak=true;G.lives-=b.type===2?5:1;sfx.bad();updateHud()}}
+    for(const t of G.towers){t.cd-=dt;if(t.cd>0)continue;const T=TOWERS[t.t];let target=null,bd=-1;
+      for(const b of G.bugs){if(b.dead)continue;const [bx,by]=posAt(b.d);if(Math.hypot(bx-t.x,by-t.y)<=T.range&&b.d>bd){bd=b.d;target=b}}
+      if(target){t.cd=T.rate;const [bx,by]=posAt(target.d);
+        if(T.splash){for(const b of G.bugs){if(b.dead)continue;const [x,y]=posAt(b.d);if(Math.hypot(x-bx,y-by)<=T.splash)hurt(b,T.dmg)}G.fx.push({k:'boom',x:bx,y:by,r:T.splash,life:.25});beep(180,.08,'square',.03)}
+        else{hurt(target,T.dmg);beep(1200,.02,'triangle',.015)}
+        G.fx.push({k:'beam',x:t.x,y:t.y,x2:bx,y2:by,c:T.c,life:.08})}}
+    G.bugs=G.bugs.filter(b=>!b.dead);
+    if(G.lives<=0){G.lives=0;updateHud();return finish(false)}
+    if(!G.spawn.length&&!G.bugs.length){
+      G.wave++;G.phase='build';
+      if(G.wave>=WAVES.length)return finish(true);
+      G.gold+=25;sfx.win();banner(`웨이브 클리어! 보너스 +25`,1400);updateHud();
+    }
+  }
+  for(const f of G.fx)f.life-=dt;G.fx=G.fx.filter(f=>f.life>0);
+}
+function hurt(b,d){if(b.dead)return;b.hp-=d;if(b.hp<=0){b.dead=true;G.kills++;G.gold+=BUGS[b.type].gold;updateHud()}}
+function rr(x,y,w,h,r,fill){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h);ctx.fillStyle=fill;ctx.fill()}
+function draw(){
+  const W=CS*COLS,H=CS*ROWS;ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#d7ffb8';ctx.fillRect(0,0,W,H);
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){if(pathSet.has(x+','+y)){rr(x*CS+1,y*CS+1,CS-2,CS-2,8,'#f7f7f7')}else if((x+y)%2===0){ctx.fillStyle='#c8f5a0';ctx.fillRect(x*CS,y*CS,CS,CS)}}
+  // server at the exit
+  const [ex,ey]=[7,ROWS-1];rr(ex*CS+4,ey*CS+2,CS-8,CS-6,8,'#1899d6');rr(ex*CS+4,ey*CS+2,CS-8,CS-10,8,'#1cb0f6');ctx.fillStyle='#fff';ctx.fillRect(ex*CS+10,ey*CS+10,CS-20,4);ctx.fillRect(ex*CS+10,ey*CS+18,CS-20,4);
+  // cursor
+  const [cx,cy]=G.cur;const T=TOWERS[G.sel];
+  if(G.phase==='build'||true){ctx.strokeStyle='#1cb0f6';ctx.lineWidth=3;ctx.strokeRect(cx*CS+2,cy*CS+2,CS-4,CS-4);ctx.beginPath();ctx.arc((cx+.5)*CS,(cy+.5)*CS,T.range*CS,0,Math.PI*2);ctx.fillStyle='rgba(28,176,246,.10)';ctx.fill()}
+  for(const t of G.towers){const T=TOWERS[t.t];const x=t.x*CS,y=t.y*CS;rr(x+5,y+7,CS-10,CS-10,10,T.lip);rr(x+5,y+4,CS-10,CS-11,10,T.c);
+    ctx.fillStyle='#fff';if(t.t===0){rr(x+CS*.32,y+CS*.32,CS*.36,CS*.3,4,'#fff');ctx.fillRect(x+CS*.68,y+CS*.38,CS*.08,CS*.14)}else{ctx.beginPath();ctx.arc(x+CS*.42,y+CS*.44,CS*.14,0,Math.PI*2);ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.stroke();ctx.beginPath();ctx.moveTo(x+CS*.52,y+CS*.54);ctx.lineTo(x+CS*.66,y+CS*.68);ctx.stroke()}}
+  for(const b of G.bugs){const B=BUGS[b.type];const [bx,by]=posAt(b.d);const px=(bx+.5)*CS,py=(by+.5)*CS+Math.sin(b.wob)*1.5;const r=B.r*CS;
+    ctx.fillStyle=B.lip;ctx.beginPath();ctx.ellipse(px,py+3,r,r*.85,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=B.c;ctx.beginPath();ctx.ellipse(px,py,r,r*.85,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(px-r*.35,py-r*.2,r*.28,0,7);ctx.arc(px+r*.35,py-r*.2,r*.28,0,7);ctx.fill();
+    ctx.fillStyle='#000437';ctx.beginPath();ctx.arc(px-r*.3,py-r*.18,r*.13,0,7);ctx.arc(px+r*.4,py-r*.18,r*.13,0,7);ctx.fill();
+    const w=CS*.7;rr(px-w/2,py-r-9,w,5,3,'#e5e5e5');rr(px-w/2,py-r-9,w*Math.max(0,b.hp/b.max),5,3,'#58cc02')}
+  for(const f of G.fx){if(f.k==='beam'){ctx.strokeStyle=f.c;ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo((f.x+.5)*CS,(f.y+.5)*CS);ctx.lineTo((f.x2+.5)*CS,(f.y2+.5)*CS);ctx.stroke()}else{ctx.fillStyle='rgba(206,130,255,.35)';ctx.beginPath();ctx.arc((f.x+.5)*CS,(f.y+.5)*CS,f.r*CS*(1.2-f.life*2),0,7);ctx.fill()}}
+}
+function finish(won){
+  G.over=true;cancelAnimationFrame(G.raf);
+  const score=G.kills*10+G.lives*40+(won?G.gold+300:0);const b=saveBest(KEY,score);
+  setTimeout(()=>{
+    $('#rTitle').textContent=won?'배포 성공!':'서버 다운...';
+    $('#rText').textContent=won?`버그 떼를 모두 막고 서버 체력 ${G.lives}로 배포했어요.`:`웨이브 ${G.wave+1}에서 버그가 서버를 뚫었어요.`;
+    $('#rScore').textContent=score;$('#rKills').textContent=G.kills;$('#rBest').textContent=b.best;$('#newBest').hidden=!b.isNew;
+    won?sfx.win():sfx.lose();show('result');
+  },600);
+}
+function startScreen(){const b=loadBest(KEY);$('#bestStart').textContent=b===null?'':'최고 점수 '+b+'점';show('start')}
+$('#go').onclick=startGame;$('#again').onclick=startGame;$('#home').onclick=startScreen;
+$('#waveBtn').onclick=startWave;
+$('#speedBtn').onclick=()=>{G.speed=G.speed===1?2:1;$('#speedBtn').textContent=G.speed+'배속'};
+$('#towerSel').addEventListener('click',e=>{const b=e.target.closest('.tw');if(b)setTower(+b.dataset.t)});
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();const x=Math.floor((e.clientX-r.left)/CS),y=Math.floor((e.clientY-r.top)/CS);G.cur=[x,y];place(x,y)});
+document.addEventListener('keydown',e=>{
+  if(!$('#play').classList.contains('on')||!G)return;const k=e.key;let [x,y]=G.cur;
+  if(k==='1'||k==='2')setTower(+k-1);
+  else if(k==='ArrowLeft')x=Math.max(0,x-1);else if(k==='ArrowRight')x=Math.min(COLS-1,x+1);
+  else if(k==='ArrowUp')y=Math.max(0,y-1);else if(k==='ArrowDown')y=Math.min(ROWS-1,y+1);
+  else if(k==='Enter')place(x,y);else if(k===' ')startWave();else return;
+  G.cur=[x,y];e.preventDefault();
+});
+window.addEventListener('resize',resize);
+startScreen();
+</script>
+</body></html>

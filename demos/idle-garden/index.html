@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>방치형 키우기</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+:root{
+  --g:#58cc02;--g-lip:#58a700;--g2:#89e219;--g-bg:#d7ffb8;
+  --b:#1cb0f6;--b-lip:#1899d6;--b-bg:#ddf4ff;--b-sel:#84d8ff;
+  --r:#ff4b4b;--r-lip:#ea2b2b;--r-bg:#ffdfe0;
+  --y:#ffc800;--y-lip:#e0a800;--o:#ff9600;--o-lip:#cd7900;--p:#ce82ff;--p-lip:#a568cc;--p-bg:#f3e1ff;
+  --ink:#3c3c3c;--title:#4b4b4b;--body:#777;--mute:#afafaf;--surf:#f7f7f7;--line:#e5e5e5;--dark:#100f3e;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#fff}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,system-ui,sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+.wrap{max-width:440px;margin:0 auto;padding:8px 16px 32px;min-height:100vh;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;justify-content:space-between;height:48px}
+.back{color:var(--b);font-weight:700;font-size:15px;text-decoration:none;padding:8px 4px 8px 0}
+.back:focus-visible,.btn:focus-visible,.tile:focus-visible,input:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:4px 10px;font-weight:700;font-size:13px;background:var(--p-bg);color:#9a4fd0;white-space:nowrap}
+.chip.blue{background:var(--b-bg);color:var(--b-lip)}.chip.green{background:var(--g-bg);color:var(--g-lip)}
+.chip.red{background:var(--r-bg);color:var(--r-lip)}.chip.orange{background:#ffefd6;color:var(--o-lip)}.chip.gray{background:var(--surf);color:var(--body)}
+h1{font-size:28px;font-weight:800;color:var(--title);letter-spacing:-.5px;line-height:1.25}
+h2{font-size:20px;font-weight:800;color:var(--title);letter-spacing:-.3px}
+p{color:var(--body);font-size:16px;line-height:1.55}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;padding:0 16px;border:0;border-radius:12px;background:var(--g);color:#fff;box-shadow:0 4px 0 var(--g-lip);font-family:inherit;font-weight:700;font-size:15px;letter-spacing:.8px;text-transform:uppercase;cursor:pointer;user-select:none;touch-action:manipulation}
+.btn:hover{filter:brightness(1.1)}
+.btn:active{transform:translateY(4px);box-shadow:none}
+.btn.sec{background:#fff;color:var(--b);border:2px solid var(--line);box-shadow:0 2px 0 var(--line)}
+.btn.sec:hover{filter:brightness(.9)}.btn.sec:active{transform:translateY(2px);box-shadow:none}
+.btn.blue{background:var(--b);box-shadow:0 4px 0 var(--b-lip)}
+.btn.red{background:var(--r);box-shadow:0 4px 0 var(--r-lip)}
+.btn.orange{background:var(--o);box-shadow:0 4px 0 var(--o-lip)}
+.btn.purple{background:var(--p);box-shadow:0 4px 0 var(--p-lip)}
+.btn.blue:active,.btn.red:active,.btn.orange:active,.btn.purple:active{box-shadow:none}
+.btn.sm{height:40px;font-size:14px}
+.btn:disabled,.btn:disabled:hover,.btn:disabled:active{background:var(--line);color:var(--mute);box-shadow:0 4px 0 var(--mute);transform:none;filter:none;cursor:default;border:0}
+.tile{background:#fff;border:2px solid var(--line);border-radius:16px;box-shadow:0 2px 0 var(--line);padding:16px}
+button.tile{font-family:inherit;color:inherit;text-align:left;cursor:pointer;touch-action:manipulation}
+button.tile:active{transform:translateY(2px);box-shadow:none}
+.tile.sel{border-color:var(--b-sel);box-shadow:0 2px 0 var(--b-sel);background:var(--b-bg)}
+.bar{position:relative;height:16px;border-radius:999px;background:var(--line);overflow:hidden}
+.bar>i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--g)}
+.bar>i::after{content:"";position:absolute;left:8px;right:8px;top:4px;height:4px;border-radius:4px;background:rgba(255,255,255,.35)}
+.screen{display:none;flex-direction:column;gap:16px;flex:1}
+.screen.on{display:flex}
+.hero{display:flex;flex-direction:column;gap:12px;padding-top:12px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:12px}
+.row>*{flex:1}
+.how{display:flex;flex-direction:column;gap:8px}
+.how li{list-style:none;display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--body);line-height:1.5}
+.how b{color:var(--ink)}
+.num{flex:none;width:24px;height:24px;border-radius:8px;background:var(--surf);border:2px solid var(--line);font-size:12px;font-weight:800;color:var(--title);display:flex;align-items:center;justify-content:center}
+.kbd{display:inline-block;min-width:22px;padding:0 6px;border:2px solid var(--line);border-bottom-width:4px;border-radius:8px;font-size:12px;font-weight:800;color:var(--title);text-align:center;line-height:18px;background:#fff}
+.result{align-items:stretch;text-align:center;padding-top:16px}
+.big{font-size:56px;font-weight:800;color:var(--title);letter-spacing:-1px;line-height:1}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{padding:12px 14px;text-align:left}
+.stat small{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-bottom:2px}
+.stat b{font-size:22px;font-weight:800;color:var(--title)}
+.newbest{align-self:center}
+.spacer{flex:1}
+.hud{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);padding:10px 16px;border-radius:12px;font-weight:800;font-size:15px;color:#fff;background:var(--ink);pointer-events:none;opacity:0;z-index:20;white-space:nowrap}
+.toast.show{opacity:1}
+
+.stage{position:relative;background:var(--b-bg);border:2px solid var(--b-sel);border-radius:20px;height:300px;overflow:hidden;cursor:pointer;touch-action:manipulation;user-select:none}
+.stage svg{position:absolute;left:0;top:0;width:100%;height:100%}
+.stage .tip{position:absolute;left:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap}
+.drop{position:absolute;width:10px;height:14px;border-radius:5px 5px 6px 6px;background:var(--b);pointer-events:none;animation:fall .5s linear forwards}
+@keyframes fall{from{transform:translateY(0);opacity:1}to{transform:translateY(90px);opacity:0}}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.meter{padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.meter small{font-size:13px;font-weight:700;color:var(--mute);display:flex;justify-content:space-between}
+.meter small b{color:var(--title)}
+.water>i{background:var(--b)}
+.water.over>i{background:var(--r)}
+.ups{display:flex;flex-direction:column;gap:10px}
+.up{display:flex;align-items:center;gap:12px;padding:12px 14px;width:100%}
+.up .ico{flex:none;width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center}
+.up .txt{flex:1;display:flex;flex-direction:column;gap:2px}
+.up b{font-size:15px;font-weight:800;color:var(--title)}
+.up small{font-size:12px;font-weight:600;color:var(--body)}
+.up .cost{flex:none;font-weight:800;font-size:14px;color:var(--g-lip);background:var(--g-bg);border-radius:999px;padding:4px 10px}
+.up[disabled]{cursor:default}.up[disabled] .cost{background:var(--surf);color:var(--mute)}
+.up[disabled]:active{transform:none;box-shadow:0 2px 0 var(--line)}
+.goal .bar>i{background:var(--o)}
+</style></head>
+<body><div class="wrap">
+<div class="topbar"><a class="back" href="../../index.html#gallery">← 참가작으로</a><span class="chip">B 트랙 · 게임</span></div>
+<section class="screen on" id="start">
+  <div class="hero">
+    <span class="chip green" style="align-self:flex-start">방치형 · 키우기</span>
+    <h1>방치형 키우기: 사무실 화분</h1>
+    <p>모니터 옆 시든 화분을 살려 보세요. 물을 주면 자라고, 자랄수록 잎을 모아 장비를 살 수 있어요. 100cm까지 키우면 꽃이 펴요.</p>
+  </div>
+  <ul class="how">
+    <li><span class="num">1</span><span>화분을 누르거나 <span class="kbd">Space</span> 로 물 주기. 흙이 촉촉해야 자라요.</span></li>
+    <li><span class="num">2</span><span>물을 <b>너무 많이</b> 주면 뿌리가 썩어 성장이 멈춰요. 게이지가 빨개지면 잠깐 쉬세요.</span></li>
+    <li><span class="num">3</span><span>잎으로 업그레이드를 사세요. <span class="kbd">1</span><span class="kbd">2</span><span class="kbd">3</span></span></li>
+    <li><span class="num">4</span><span>꽃 피우기까지 걸린 시간이 기록이에요. 빠를수록 좋아요.</span></li>
+  </ul>
+  <div class="spacer"></div>
+  <p id="bestStart" style="text-align:center;font-size:14px"></p>
+  <button class="btn" id="go">화분 키우기</button>
+</section>
+
+<section class="screen" id="play">
+  <div class="hud">
+    <span class="chip blue" id="timeChip">0:00</span>
+    <span class="chip green" id="leafChip">잎 0</span>
+    <span class="spacer"></span>
+    <span class="chip orange" id="stageChip">새싹</span>
+  </div>
+  <div class="goal"><div class="bar"><i id="goal" style="width:0%"></i></div></div>
+  <div class="stage" id="stage" role="button" tabindex="0" aria-label="화분에 물 주기">
+    <svg viewBox="0 0 360 300" id="plant" preserveAspectRatio="xMidYMax meet"></svg>
+    <div class="tip"><span class="chip blue" id="tip">눌러서 물 주기</span></div>
+  </div>
+  <div class="meters">
+    <div class="tile meter"><small>흙 수분 <b id="wTxt">0%</b></small><div class="bar water" id="wBar"><i id="w" style="width:0%"></i></div></div>
+    <div class="tile meter"><small>키 <b id="hTxt">0cm</b></small><small>초당 <b id="rate">0cm</b></small></div>
+  </div>
+  <div class="ups" id="ups"></div>
+</section>
+
+<section class="screen result" id="result">
+  <span class="chip orange newbest" id="newBest" hidden>새 최고 기록</span>
+  <h1>꽃이 폈어요!</h1>
+  <p id="rText"></p>
+  <svg viewBox="0 0 360 260" id="rPlant" style="width:100%;height:220px"></svg>
+  <div class="tile"><div class="big" id="rTime">0:00</div><p>꽃 피우기까지 걸린 시간</p></div>
+  <div class="stats">
+    <div class="tile stat"><small>최고 기록</small><b id="rBest">-</b></div>
+    <div class="tile stat"><small>물 준 횟수</small><b id="rTaps">0</b></div>
+  </div>
+  <div class="spacer"></div>
+  <button class="btn" id="again">다시 하기</button>
+  <button class="btn sec" id="home">처음으로</button>
+</section>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+function show(id){$$('.screen').forEach(e=>e.classList.toggle('on',e.id===id));window.scrollTo(0,0)}
+let AC=null;
+function audio(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){AC=null}return AC}
+function beep(f=440,d=.08,type='square',v=.04,when=0){const a=audio();if(!a)return;const t=a.currentTime+when;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02)}
+const sfx={good(){beep(660,.08,'square');beep(990,.1,'square',.04,.07)},bad(){beep(200,.18,'sawtooth',.04)},tap(){beep(520,.04,'triangle',.05)},win(){[523,659,784,1047].forEach((f,i)=>beep(f,.14,'square',.04,i*.1))},lose(){[392,330,262].forEach((f,i)=>beep(f,.2,'triangle',.06,i*.15))}};
+function saveBest(key,score,lowerIsBetter){const k='gpt-event:'+key+':best';const raw=localStorage.getItem(k);const b=raw===null?null:+raw;let isNew=false;if(b===null||(lowerIsBetter?score<b:score>b)){try{localStorage.setItem(k,score)}catch(e){}isNew=true;return{best:score,isNew}}return{best:b,isNew}}
+function loadBest(key){const raw=localStorage.getItem('gpt-event:'+key+':best');return raw===null?null:+raw}
+let toastT;function toast(msg,color){let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.appendChild(t)}t.textContent=msg;t.style.background=color||'#3c3c3c';t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1100)}
+const rnd=(a,b)=>a+Math.random()*(b-a);const ri=(a,b)=>Math.floor(rnd(a,b+1));const pick=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const KEY='idle-garden',GOAL=100;
+const UPS=[
+  {id:'can',name:'큰 물뿌리개',desc:lv=>`한 번에 물 +${8+lv*4}%`,base:8,mul:1.9,max:4,c:'#1cb0f6',bg:'#ddf4ff',path:'M8 14 H22 V26 H8 Z M22 16 L30 10 M4 14 H8'},
+  {id:'sprinkler',name:'자동 스프링클러',desc:lv=>`초당 물 +${(lv+1)*2}%, 넘치지 않게`,base:15,mul:2,max:4,c:'#58cc02',bg:'#d7ffb8',path:'M17 28 V14 M10 14 H24 M8 8 L11 11 M17 5 V9 M26 8 L23 11'},
+  {id:'food',name:'영양제',desc:lv=>`성장 속도 ×${(1+(lv+1)*.5).toFixed(1)}`,base:12,mul:2.1,max:4,c:'#ff9600',bg:'#ffefd6',path:'M13 6 H21 V10 L24 14 V28 H10 V14 L13 10 Z M10 18 H24'}];
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+let G;
+function startGame(){G={t:0,h:2,water:30,leaves:0,leafAcc:0,lv:{can:0,sprinkler:0,food:0},taps:0,last:performance.now(),done:false};show('play');renderUps();cancelAnimationFrame(G.raf);G.raf=requestAnimationFrame(tick)}
+function cost(u){return Math.floor(u.base*Math.pow(u.mul,G.lv[u.id]))}
+function growRate(){
+  const w=G.water;if(w<=0)return 0;
+  let r=w>90?.05:w<15?.35:1; // 과습·건조 패널티
+  return r*(0.55+G.h*.012)*(1+G.lv.food*.5);
+}
+function tick(now){
+  const dt=Math.min(.1,(now-G.last)/1000);G.last=now;G.t+=dt;
+  G.water=Math.max(0,G.water-dt*(4+G.h*.06));
+  if(G.lv.sprinkler&&G.water<70)G.water=Math.min(70,G.water+dt*G.lv.sprinkler*2);
+  const gr=growRate();G.h+=gr*dt;G.leafAcc+=gr*dt*1.1;
+  if(G.leafAcc>=1){const n=Math.floor(G.leafAcc);G.leaves+=n;G.leafAcc-=n;updateUps()}
+  draw(gr);
+  if(G.h>=GOAL){finish();return}
+  G.raf=requestAnimationFrame(tick);
+}
+function stageName(h){return h>=GOAL?'꽃':h>=70?'꽃봉오리':h>=40?'무럭무럭':h>=15?'어린 잎':'새싹'}
+function plantSvg(h,water,bloom,W=360,H=300){
+  const base=H-30,pw=96,ph=70,px=W/2-pw/2;
+  const stemH=Math.min(H-110,20+h*1.6);const top=base-ph+6-stemH;
+  const dry=water<15,wet=water>90;const leafC=wet?'#afafaf':dry?'#89e219':'#58cc02';
+  let s=`<rect x="0" y="${base}" width="${W}" height="30" fill="#e5e5e5"/>`;
+  s+=`<rect x="${W/2-4}" y="${top}" width="8" height="${stemH+8}" rx="4" fill="${leafC}"/>`;
+  const n=Math.min(8,Math.floor(h/12)+1);
+  for(let i=0;i<n;i++){const y=base-ph-10-(i+.6)*(stemH/(n+.5));const left=i%2===0;const lw=20+Math.min(14,h/6);
+    s+=`<ellipse cx="${W/2+(left?-lw/2-4:lw/2+4)}" cy="${y}" rx="${lw/2+2}" ry="${8+Math.min(5,h/20)}" fill="${leafC}" transform="rotate(${left?-20:20} ${W/2} ${y})"/>`}
+  if(h>=70&&!bloom)s+=`<ellipse cx="${W/2}" cy="${top}" rx="12" ry="16" fill="#ce82ff"/><rect x="${W/2-10}" y="${top+4}" width="20" height="10" rx="5" fill="${leafC}"/>`;
+  if(bloom){for(let a=0;a<6;a++){const ang=a*Math.PI/3;s+=`<ellipse cx="${W/2+Math.cos(ang)*18}" cy="${top+Math.sin(ang)*18}" rx="14" ry="10" fill="#ff4b4b" transform="rotate(${a*60} ${W/2+Math.cos(ang)*18} ${top+Math.sin(ang)*18})"/>`}s+=`<circle cx="${W/2}" cy="${top}" r="12" fill="#ffc800"/>`}
+  s+=`<rect x="${px-6}" y="${base-ph}" width="${pw+12}" height="18" rx="9" fill="#cd7900"/><path d="M${px} ${base-ph+14} H${px+pw} L${px+pw-10} ${base} H${px+10} Z" fill="#ff9600"/>`;
+  s+=`<rect x="${px+4}" y="${base-ph+2}" width="${pw-8}" height="8" rx="4" fill="${water>0?'#8a5a00':'#c9a46a'}"/>`;
+  return s;
+}
+function draw(gr){
+  $('#plant').innerHTML=plantSvg(G.h,G.water,false);
+  $('#timeChip').textContent=fmt(G.t);$('#leafChip').textContent='잎 '+G.leaves;
+  $('#stageChip').textContent=stageName(G.h);$('#goal').style.width=Math.min(100,G.h)+'%';
+  $('#w').style.width=Math.min(100,G.water)+'%';$('#wTxt').textContent=Math.round(G.water)+'%';
+  $('#wBar').classList.toggle('over',G.water>90);
+  $('#hTxt').textContent=G.h.toFixed(1)+'cm';$('#rate').textContent=gr.toFixed(2)+'cm';
+  const tip=G.water>90?['뿌리가 숨막혀요! 잠깐 쉬어요','red']:G.water<15?['목말라요! 물 주세요','orange']:['쑥쑥 자라는 중','green'];
+  $('#tip').textContent=tip[0];$('#tip').className='chip '+tip[1];
+}
+function water(x,y){
+  if(!G||G.done)return;G.taps++;G.water=Math.min(110,G.water+8+G.lv.can*4);beep(880+Math.random()*200,.05,'sine',.05);
+  const st=$('#stage');const r=st.getBoundingClientRect();const d=document.createElement('span');d.className='drop';
+  d.style.left=((x??r.left+r.width/2)-r.left-5+rnd(-30,30))+'px';d.style.top=Math.max(10,(y??r.top+r.height/2)-r.top-60)+'px';st.appendChild(d);setTimeout(()=>d.remove(),520);
+}
+function renderUps(){
+  $('#ups').innerHTML=UPS.map((u,i)=>{const lv=G.lv[u.id];const maxed=lv>=u.max;const c=cost(u);return `<button class="tile up" data-i="${i}" ${maxed||G.leaves<c?'disabled':''}><span class="ico" style="background:${u.bg}"><svg viewBox="0 0 34 34" width="26" height="26"><path d="${u.path}" fill="none" stroke="${u.c}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="txt"><b>${u.name} <span class="chip gray" style="padding:1px 8px;font-size:12px">Lv.${lv}</span></b><small>${maxed?'최대 레벨':u.desc(lv)}</small></span><span class="cost">${maxed?'완료':'잎 '+c}</span></button>`}).join('');
+}
+function updateUps(){$$('#ups .up').forEach((b,i)=>{const u=UPS[i];b.disabled=G.lv[u.id]>=u.max||G.leaves<cost(u)})}
+function buy(i){const u=UPS[i];if(!u||!G||G.done)return;const c=cost(u);if(G.lv[u.id]>=u.max||G.leaves<c)return;G.leaves-=c;G.lv[u.id]++;sfx.good();toast(u.name+' Lv.'+G.lv[u.id],'#58cc02');renderUps()}
+function finish(){
+  G.done=true;cancelAnimationFrame(G.raf);const secs=Math.round(G.t);
+  const b=saveBest(KEY,secs,true);
+  $('#rTime').textContent=fmt(secs);$('#rBest').textContent=fmt(b.best);$('#rTaps').textContent=G.taps+'번';$('#newBest').hidden=!b.isNew;
+  $('#rText').textContent='시든 화분이 사무실 명물이 됐어요.';
+  $('#rPlant').innerHTML=plantSvg(GOAL,50,true,360,260);sfx.win();show('result');
+}
+function startScreen(){const b=loadBest(KEY);$('#bestStart').textContent=b===null?'':'최고 기록 '+fmt(b);show('start')}
+$('#go').onclick=startGame;$('#again').onclick=startGame;$('#home').onclick=startScreen;
+$('#stage').addEventListener('pointerdown',e=>{e.preventDefault();water(e.clientX,e.clientY)});
+$('#ups').addEventListener('click',e=>{const t=e.target.closest('.up');if(t)buy(+t.dataset.i)});
+document.addEventListener('keydown',e=>{
+  if(!$('#play').classList.contains('on'))return;
+  if(e.key===' '||e.key==='Enter'){if(!e.repeat)water();e.preventDefault()}
+  else if(e.key>='1'&&e.key<='3'){buy(+e.key-1);e.preventDefault()}
+});
+startScreen();
+</script>
+</body></html>
