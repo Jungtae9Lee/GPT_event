@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>데모데이 투표 · GPT Pro 3주 메이커 챌린지</title>
+<script>
+/* =====================================================================
+ * CONFIG — 운영자가 수정하는 곳은 여기뿐입니다.
+ *  - 금액 단위는 모두 "만 원"입니다. (10000 = 1억 원, 1000 = 1천만 원)
+ *  - 투표가 시작된 뒤에는 participants / awards 의 id와 순서를 바꾸지 마세요.
+ *    (투표 코드가 이 구성을 기준으로 만들어집니다. 이름·작품명·소개·링크는 바꿔도 됩니다.)
+ * ===================================================================== */
+const CONFIG = {
+  title: 'GPT Pro 3주 메이커 챌린지',
+  subtitle: '데모데이 투표',
+  // 행사 식별자. 다른 행사(또는 다음 기수)를 열 때 바꾸면 저장소·투표 코드가 분리됩니다.
+  eventId: 'gpt-pro-maker-2026',
+  // 결과·발표·관리 탭 잠금 PIN. ''이면 잠금 없음. (진행자 노트북 한 대로 돌릴 때 권장)
+  hostPin: '',
+
+  tracks: {
+    A: { name: '서비스 트랙', short: '서비스', emoji: '🧩' },
+    B: { name: '게임 트랙',   short: '게임',   emoji: '🎮' },
+  },
+
+  invest: {
+    budget: 10000,        // 1인 가상 투자금: 1억 원
+    unit: 1000,           // 1천만 원 단위
+    minTargets: 3,        // 최소 3명 이상 분산
+    maxPerTarget: 5000,   // 한 사람 최대 5천만 원
+    requireFullBudget: true, // 투자금을 전부 배분해야 제출 가능
+  },
+
+  // 참가자 15명 (id는 고정, 나머지는 자유롭게 수정). track: 'A' 서비스 / 'B' 게임
+  participants: [
+    { id: 'p01', name: '참가자01', track: 'A', title: '경조사 장부',       oneLiner: '받은 만큼, 낸 만큼. 축의금·조의금 기록과 답례 알림을 한곳에서.', link: '' },
+    { id: 'p02', name: '참가자02', track: 'A', title: '가정통신문 비서',   oneLiner: '가정통신문 사진 한 장이면 준비물·일정·회신 마감을 정리해 알려줘요.', link: '' },
+    { id: 'p03', name: '참가자03', track: 'A', title: '전세 안전 진단',     oneLiner: '계약 전 체크리스트와 위험 신호를 단계별로 진단하는 전세 지킴이.', link: '' },
+    { id: 'p04', name: '참가자04', track: 'A', title: '연차 최적화 플래너', oneLiner: '공휴일 사이사이 연차를 끼워 최장 연휴를 찾아주는 플래너.', link: '' },
+    { id: 'p05', name: '참가자05', track: 'A', title: '모임 총무 앱',       oneLiner: '회비 걷기부터 정산·미납 알림까지, 총무의 한숨을 줄여주는 앱.', link: '' },
+    { id: 'p06', name: '참가자06', track: 'A', title: '부모님 케어 공유',   oneLiner: '형제자매가 함께 보는 부모님 병원·약·안부 일정 공유 보드.', link: '' },
+    { id: 'p07', name: '참가자07', track: 'A', title: '가전 수명 관리',     oneLiner: '우리 집 가전의 보증기간·필터 교체·수명을 한눈에.', link: '' },
+    { id: 'p08', name: '참가자08', track: 'A', title: 'AI 옷장',            oneLiner: '내 옷 사진으로 오늘 날씨에 맞는 코디를 골라주는 옷장.', link: '' },
+    { id: 'p09', name: '참가자09', track: 'B', title: '출근길 지하철 생존', oneLiner: '빈자리를 사수하라! 8시 42분 2호선 생존 시뮬레이션.', link: '' },
+    { id: 'p10', name: '참가자10', track: 'B', title: '결재 받기 퍼즐',     oneLiner: '부장님 기분과 결재 라인을 읽어 서류를 통과시키는 퍼즐.', link: '' },
+    { id: 'p11', name: '참가자11', track: 'B', title: '로그라이크 카드',     oneLiner: '한 판 10분, 덱을 쌓아 탑을 오르는 로그라이크 카드 게임.', link: '' },
+    { id: 'p12', name: '참가자12', track: 'B', title: '방치형 키우기',       oneLiner: '켜두기만 해도 자라는 작은 화분, 3주 뒤엔 정원이 됩니다.', link: '' },
+    { id: 'p13', name: '참가자13', track: 'B', title: '텍스트 방탈출',       oneLiner: '단서는 문장 속에. 키보드 하나로 푸는 텍스트 방탈출.', link: '' },
+    { id: 'p14', name: '참가자14', track: 'B', title: '타워 디펜스',         oneLiner: '몰려오는 버그 떼를 막아라! 개발자 테마 타워 디펜스.', link: '' },
+    { id: 'p15', name: '참가자15', track: 'B', title: '리듬 게임',           oneLiner: '키보드 타건음으로 즐기는 사무실 리듬 게임.', link: '' },
+  ],
+
+  // 투표만 하는 사람(수상 대상 아님). enabled:false면 숨김.
+  // budget / maxPerTarget 을 생략하면 기본값(1억 / 5천만)을 쓰고,
+  // budget만 지정하면 한 작품 최대 금액은 같은 비율(50%)로 자동 계산됩니다.
+  guests: [
+    { id: 'g01', name: '그룹장님 (특별 투자자)', budget: 20000, enabled: true },
+  ],
+  guestsVoteAwards: true, // false면 게스트는 투자만 하고 부문상 투표는 건너뜀
+
+  // 부문상 15개 (참가자 수와 같아야 전원 1상이 됩니다)
+  awards: [
+    { id: 'useful',   emoji: '🛠', name: '진짜 쓸모상',     desc: '당장 쓰고 싶은 작품' },
+    { id: 'addict',   emoji: '🎮', name: '중독상',          desc: '손을 뗄 수 없던 작품' },
+    { id: 'launch',   emoji: '🚀', name: '출시각상',        desc: '이대로 출시해도 될 완성도' },
+    { id: 'design',   emoji: '🎨', name: '디자인상',        desc: '화면이 가장 예쁜 작품' },
+    { id: 'detail',   emoji: '🔍', name: '디테일상',        desc: '작은 부분까지 챙긴 작품' },
+    { id: 'novel',    emoji: '💡', name: '기발상',          desc: '가장 신선한 아이디어' },
+    { id: 'empathy',  emoji: '🙋', name: '공감상',          desc: '「이거 내 얘기다」 싶은 작품' },
+    { id: 'story',    emoji: '📖', name: '스토리상',        desc: '사연·세계관이 와닿은 작품' },
+    { id: 'talk',     emoji: '🎤', name: '발표상',          desc: '가장 재밌었던 발표' },
+    { id: 'twist',    emoji: '😲', name: '반전상',          desc: '시연 중 가장 놀라운 순간' },
+    { id: 'prompt',   emoji: '✍️', name: '프롬프트 장인상', desc: '가장 배울 만한 프롬프트' },
+    { id: 'fullai',   emoji: '🧠', name: 'AI 풀가동상',     desc: 'Pro 기능을 가장 다양하게 활용' },
+    { id: 'struggle', emoji: '⛏', name: '최다 삽질상',      desc: 'GPT와 가장 오래 씨름' },
+    { id: 'growth',   emoji: '📈', name: '성장상',          desc: '1주차 대비 변화가 가장 큼' },
+    { id: 'helper',   emoji: '🤝', name: '꿀팁 나눔상',     desc: '다른 참가자를 가장 많이 도움' },
+  ],
+};
+</script>
+<style>
+:root{
+  --bg:#f3f0e8; --card:#fffdf8; --ink:#17161b; --muted:#6d6a72; --line:#e2ddd1; --soft:#ebe6da;
+  --svc:#f0532d; --svc-soft:#fde5dc; --game:#5a43f0; --game-soft:#e6e2ff;
+  --gold:#e3a008; --gold-soft:#fff2cc; --ok:#13965f; --ok-soft:#dcf4e8; --err:#d7322f; --err-soft:#fde2e1;
+  --r:16px; --shadow:0 1px 0 rgba(23,22,27,.04),0 6px 20px -12px rgba(23,22,27,.25);
+  --font:"Pretendard","Pretendard Variable","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);letter-spacing:-.01em;-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+
+/* header */
+.top{position:sticky;top:0;z-index:20;background:rgba(243,240,232,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1100px;margin:0 auto;padding:10px 16px 0}
+.brand{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.brand b{font-size:18px;font-weight:800;letter-spacing:-.03em}
+.brand span{font-size:12px;color:var(--muted)}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin:6px -4px 0}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;border:0;background:none;padding:10px 12px 11px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;font-size:15px}
+.tab[aria-current="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+.tab .lock{font-size:11px;margin-left:2px;opacity:.6}
+
+main{max-width:1100px;margin:0 auto;padding:16px 16px 120px}
+.narrow{max-width:600px;margin:0 auto}
+h2.h{font-size:22px;letter-spacing:-.03em;margin:6px 0 4px}
+.lead{color:var(--muted);margin:0 0 16px}
+.sec-title{font-size:13px;font-weight:800;color:var(--muted);letter-spacing:.02em;margin:22px 0 8px}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.pad{padding:16px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px 16px;font-weight:700;min-height:44px;text-decoration:none;white-space:nowrap}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.danger{color:var(--err);border-color:#efc3c2}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#1d1600}
+.btn.sm{min-height:34px;padding:6px 11px;font-size:13px;border-radius:10px}
+.btn.block{width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;font-weight:700;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.badge{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:800;padding:3px 8px;border-radius:999px}
+.t-A .badge,.badge.t-A{background:var(--svc-soft);color:#b5361a}
+.t-B .badge,.badge.t-B{background:var(--game-soft);color:#3f2bc4}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:0 0 auto}
+.dot.t-A{background:var(--svc)} .dot.t-B{background:var(--game)}
+
+/* gallery */
+.filters{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:960px){.grid{grid-template-columns:repeat(3,1fr)}}
+.work{position:relative;padding:16px 16px 14px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.work::before{content:"";position:absolute;inset:0 auto 0 0;width:5px}
+.work.t-A::before{background:var(--svc)} .work.t-B::before{background:var(--game)}
+.work-top{display:flex;justify-content:space-between;align-items:center}
+.work .no{font-size:12px;color:var(--muted);font-weight:700}
+.work h3{margin:2px 0 0;font-size:19px;letter-spacing:-.03em}
+.work p{margin:0;color:#3d3b42;font-size:14px;flex:1}
+.work-foot{display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:8px}
+.maker{font-weight:700;font-size:14px}
+
+/* vote */
+.steps{display:flex;gap:6px;margin:4px 0 14px}
+.steps i{flex:1;height:4px;border-radius:4px;background:var(--soft)}
+.steps i.on{background:var(--ink)}
+.who-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:520px){.who-grid{grid-template-columns:repeat(3,1fr)}}
+.who{position:relative;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px;min-height:64px;display:flex;flex-direction:column;gap:2px}
+.who b{font-size:15px}
+.who small{color:var(--muted);font-size:12px;line-height:1.3}
+.who .voted{position:absolute;top:8px;right:8px;font-size:11px;font-weight:800;color:var(--ok);background:var(--ok-soft);border-radius:999px;padding:1px 7px}
+
+.wallet{position:sticky;top:96px;z-index:5;padding:14px 16px;margin-bottom:12px}
+.wallet-top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.wallet .lbl{font-size:12px;color:var(--muted);font-weight:700}
+.wallet .big{font-size:26px;font-weight:800;letter-spacing:-.04em;line-height:1.1}
+.bar{height:8px;background:var(--soft);border-radius:8px;overflow:hidden;margin:10px 0 10px}
+.bar>i{display:block;height:100%;background:var(--ink);border-radius:8px;transition:width .2s}
+.rules{display:flex;gap:6px;flex-wrap:wrap}
+.rule{font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--soft);color:var(--muted)}
+.rule.ok{background:var(--ok-soft);color:var(--ok)}
+.inv-list{display:flex;flex-direction:column;gap:8px}
+.inv{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 14px;border:1px solid var(--line);background:var(--card);border-radius:14px}
+.inv.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.inv .info{flex:1;min-width:0}
+.inv .info b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inv .info small{color:var(--muted);font-size:12px}
+.stepper{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.stepper button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:20px;font-weight:700;line-height:1}
+.stepper button:disabled{opacity:.3}
+.stepper .amt{min-width:62px;text-align:center;font-weight:800;font-size:14px}
+
+.award-list{display:flex;flex-direction:column;gap:8px}
+.award{display:flex;align-items:center;gap:12px;text-align:left;width:100%;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px}
+.award .em{font-size:26px;width:36px;text-align:center;flex:0 0 auto}
+.award .info{flex:1;min-width:0}
+.award .info b{display:block}
+.award .info small{color:var(--muted);font-size:12px}
+.award .pick{font-size:13px;font-weight:800;max-width:42%;text-align:right;color:var(--muted)}
+.award.done{border-color:var(--ink)}
+.award.done .pick{color:var(--ink)}
+
+.actionbar{position:fixed;left:0;right:0;bottom:0;z-index:15;background:rgba(255,253,248,.95);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.actionbar .in{max-width:600px;margin:0 auto;display:flex;gap:8px;align-items:center}
+.actionbar .hint{font-size:12px;color:var(--muted);font-weight:700;max-width:600px;margin:0 auto 6px}
+.actionbar .btn.primary{flex:1}
+
+.sum-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.sum-row:last-child{border-bottom:0}
+.codebox{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;word-break:break-all;background:#17161b;color:#e8ffe9;border-radius:12px;padding:14px;user-select:all;-webkit-user-select:all}
+.done-hero{text-align:center;padding:24px 8px 8px}
+.done-hero .em{font-size:52px}
+
+/* sheet & modal */
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(15,14,20,.45);display:flex;align-items:flex-end;justify-content:center;animation:fade .15s}
+.sheet{background:var(--card);width:100%;max-width:600px;max-height:82vh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;animation:up .2s ease-out}
+.sheet-h{padding:16px 16px 10px;border-bottom:1px solid var(--line)}
+.sheet-b{overflow:auto;padding:8px 10px calc(16px + env(safe-area-inset-bottom))}
+.opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;padding:12px 10px;border-radius:12px}
+.opt:hover{background:var(--soft)}
+.opt.sel{background:var(--ink);color:#fff}
+.opt.sel small{color:#cfcdd6}
+.opt small{color:var(--muted);font-size:12px}
+.modal-wrap{align-items:center;padding:16px}
+.modal{background:var(--card);border-radius:18px;max-width:440px;width:100%;padding:20px;animation:up .2s ease-out}
+.modal h3{margin:0 0 8px;font-size:18px}
+.modal .row{justify-content:flex-end;margin-top:16px}
+@keyframes fade{from{opacity:0}}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+
+/* results */
+.podium{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:760px){.podium{grid-template-columns:2fr 1fr 1fr}}
+.hero{padding:18px;background:linear-gradient(135deg,#1c1a22,#2c2734);color:#fff;border:0}
+.hero .k{font-size:12px;font-weight:800;color:var(--gold);letter-spacing:.04em}
+.hero h3{font-size:24px;margin:4px 0 2px;letter-spacing:-.03em}
+.hero .m{color:#cfcbd8;font-size:14px}
+.tk{padding:16px}
+.tk .k{font-size:12px;font-weight:800;color:var(--muted)}
+.tk h3{font-size:18px;margin:4px 0 2px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:middle}
+th{font-size:12px;color:var(--muted);font-weight:800}
+td.r,th.r{text-align:right}
+.tbl-wrap{overflow-x:auto}
+.mini-bar{height:6px;background:var(--soft);border-radius:6px;overflow:hidden;min-width:60px}
+.mini-bar>i{display:block;height:100%}
+.mini-bar>i.t-A{background:var(--svc)} .mini-bar>i.t-B{background:var(--game)}
+.rank{font-weight:800;width:34px}
+td.r{white-space:nowrap}
+@media(max-width:560px){th.barcol,td.barcol{display:none} th,td{padding:10px 6px} td.money{font-size:13px}}
+.aw-grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:760px){.aw-grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1040px){.aw-grid{grid-template-columns:repeat(3,1fr)}}
+.aw{padding:14px}
+.aw-h{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.aw-h .em{font-size:24px}
+.aw-h b{display:block}
+.aw-h small{color:var(--muted);font-size:12px}
+.aw-win{background:var(--gold-soft);border-radius:10px;padding:8px 10px;font-weight:800;display:flex;justify-content:space-between;gap:8px}
+.aw-top{list-style:none;margin:8px 0 0;padding:0;font-size:13px}
+.aw-top li{display:flex;justify-content:space-between;gap:8px;padding:4px 2px;color:#3d3b42}
+.aw-top li .note{color:var(--muted);font-size:12px}
+.notice{border-radius:12px;padding:10px 12px;font-size:13px;font-weight:600}
+.notice.warn{background:var(--gold-soft);color:#7a5600}
+.notice.err{background:var(--err-soft);color:#8f1f1d}
+.notice.ok{background:var(--ok-soft);color:#0c6a43}
+
+/* admin */
+textarea{width:100%;min-height:130px;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;resize:vertical;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px}
+input[type=password],input[type=text]{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;font-size:16px}
+.vlist{display:flex;flex-direction:column}
+.vrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.vrow:last-child{border-bottom:0}
+.vrow .st{width:22px;text-align:center}
+.vrow .nm{flex:1;min-width:0}
+.vrow small{color:var(--muted)}
+.prev-item{font-size:13px;padding:7px 0;border-bottom:1px dashed var(--line);display:flex;gap:8px}
+.prev-item:last-child{border-bottom:0}
+.admin-grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:900px){.admin-grid{grid-template-columns:1fr 1fr}}
+
+/* show mode */
+#show{position:fixed;inset:0;z-index:100;background:radial-gradient(1200px 700px at 50% 35%,#2b2540 0%,#121018 70%);color:#fff;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;cursor:pointer}
+#show[hidden]{display:none}
+#confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.show-stage{flex:1;display:flex;align-items:center;justify-content:center;padding:4vh 6vw;text-align:center;position:relative;z-index:2}
+.show-foot{display:flex;justify-content:space-between;gap:12px;padding:12px 20px;font-size:13px;color:#9a95aa;position:relative;z-index:2}
+.show-close{position:absolute;top:14px;right:16px;z-index:4;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#ddd;border-radius:10px;padding:6px 12px;font-size:13px}
+.s-kicker{font-size:clamp(14px,1.8vw,22px);font-weight:800;letter-spacing:.12em;color:var(--gold);text-transform:uppercase}
+.s-title{font-size:clamp(34px,6vw,84px);font-weight:900;letter-spacing:-.04em;line-height:1.1;margin:.2em 0}
+.s-desc{font-size:clamp(16px,2.2vw,28px);color:#c8c3d6}
+.s-emoji{font-size:clamp(56px,10vw,140px);line-height:1}
+.s-mystery{margin:4vh auto 0;width:min(560px,80vw);border:2px dashed rgba(255,255,255,.25);border-radius:24px;padding:4vh 2vw;font-size:clamp(40px,6vw,80px);font-weight:900;color:rgba(255,255,255,.55);animation:pulse 1.6s ease-in-out infinite}
+.s-mystery small{display:block;font-size:clamp(13px,1.5vw,18px);font-weight:700;letter-spacing:.06em;color:#9a95aa;margin-top:8px}
+.s-winner{margin:4vh auto 0;width:min(820px,88vw);background:linear-gradient(135deg,#fff7db,#ffe08a);color:#1d1600;border-radius:28px;padding:4vh 3vw;animation:pop .5s cubic-bezier(.2,1.4,.4,1);box-shadow:0 30px 80px -30px rgba(255,200,60,.6)}
+.s-winner .nm{font-size:clamp(40px,7vw,96px);font-weight:900;letter-spacing:-.04em;line-height:1.05}
+.s-winner .wk{font-size:clamp(18px,2.6vw,34px);font-weight:800;margin-top:.3em}
+.s-winner .meta{font-size:clamp(14px,1.8vw,22px);font-weight:700;opacity:.7;margin-top:.5em}
+.s-grand .s-title{font-size:clamp(44px,8vw,120px);background:linear-gradient(90deg,#ffe28a,#ffb800,#fff1c1);-webkit-background-clip:text;background-clip:text;color:transparent}
+.s-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:2vw;width:min(1000px,90vw);margin:4vh auto 0}
+.s-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:3vh 2vw}
+.s-card .k{font-weight:800;color:var(--gold);font-size:clamp(13px,1.5vw,18px)}
+.s-card .nm{font-size:clamp(26px,3.6vw,48px);font-weight:900;margin:.2em 0}
+.s-card .wk{color:#c8c3d6;font-size:clamp(14px,1.6vw,20px)}
+.s-all{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;width:min(1200px,92vw);margin:3vh auto 0;text-align:left}
+.s-all div{background:rgba(255,255,255,.06);border-radius:12px;padding:8px 12px;font-size:clamp(12px,1.2vw,15px)}
+.s-all b{display:block;font-size:clamp(14px,1.4vw,18px)}
+@keyframes pulse{50%{opacity:.6;transform:scale(.985)}}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in" id="top"></div></header>
+<main id="app"></main>
+<div id="sheet-root"></div>
+<div id="modal-root"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="show" hidden>
+  <canvas id="confetti"></canvas>
+  <button class="show-close" data-show="close" type="button">Esc 종료</button>
+  <div class="show-stage" id="showStage"></div>
+  <div class="show-foot"><span id="showProg"></span><span>→ / Space 다음 · ← 이전 · F 전체화면 · Esc 종료</span></div>
+</div>
+
+<script>
+/* =====================================================================
+ * CORE — 순수 계산 로직 (DOM 없음). 검증 스크립트가 이 구간만 떼어 테스트합니다.
+ * ===================================================================== */
+/* CORE-START */
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+// 금액(만 원 단위) → "1억 2,000만 원"
+function fmtMoney(v){
+  v=Math.round(v||0); if(!v) return '0원';
+  const eok=Math.floor(v/10000), man=v%10000; let s='';
+  if(eok) s+=eok+'억';
+  if(man) s+=(s?' ':'')+man.toLocaleString('ko-KR')+'만';
+  return s+' 원';
+}
+function fmtShort(v){ return fmtMoney(v).replace(/ 원$/,'').replace(/^0원$/,'0'); }
+
+function getVoters(){
+  return [
+    ...CONFIG.participants.map(p=>Object.assign({},p,{kind:'participant'})),
+    ...(CONFIG.guests||[]).filter(g=>g.enabled!==false).map(g=>Object.assign({},g,{kind:'guest'})),
+  ];
+}
+function findVoter(id){ return getVoters().find(v=>v.id===id)||null; }
+function findParticipant(id){ return CONFIG.participants.find(p=>p.id===id)||null; }
+function participantIndex(id){ return CONFIG.participants.findIndex(p=>p.id===id); }
+
+function rulesFor(voter){
+  const r=CONFIG.invest;
+  const budget = voter && voter.budget!=null ? voter.budget : r.budget;
+  let maxPerTarget = voter && voter.maxPerTarget!=null ? voter.maxPerTarget
+    : Math.max(r.unit, Math.round(r.maxPerTarget*budget/r.budget/r.unit)*r.unit);
+  return { budget, unit:r.unit, minTargets:r.minTargets, maxPerTarget, requireFull:r.requireFullBudget!==false };
+}
+
+function checkInvest(voter, invest){
+  const R=rulesFor(voter), errors=[]; let total=0, count=0;
+  for(const pid of Object.keys(invest||{})){
+    const amt=invest[pid]; if(!amt) continue;
+    if(!findParticipant(pid)){ errors.push('명단에 없는 작품에 투자했어요'); continue; }
+    if(voter && pid===voter.id) errors.push('본인 작품에는 투자할 수 없어요');
+    if(!Number.isInteger(amt) || amt<0 || amt%R.unit) errors.push(`${fmtMoney(R.unit)} 단위로만 투자할 수 있어요`);
+    if(amt>R.maxPerTarget) errors.push(`한 작품에 최대 ${fmtMoney(R.maxPerTarget)}까지 투자할 수 있어요`);
+    total+=amt; count++;
+  }
+  if(total>R.budget) errors.push(`투자금 ${fmtMoney(R.budget)}을 초과했어요`);
+  else if(R.requireFull && total<R.budget) errors.push(`남은 ${fmtMoney(R.budget-total)}을 모두 배분해 주세요`);
+  if(count<R.minTargets) errors.push(`최소 ${R.minTargets}개 작품에 나눠 투자해 주세요 (현재 ${count}개)`);
+  return { errors:[...new Set(errors)], total, count, remaining:R.budget-total, rules:R };
+}
+
+function votesAwards(voter){ return !(voter && voter.kind==='guest' && CONFIG.guestsVoteAwards===false); }
+
+function checkAwards(voter, awards){
+  const errors=[]; let count=0;
+  if(!votesAwards(voter)) return {errors, count:CONFIG.awards.length};
+  for(const a of CONFIG.awards){
+    const pid=awards&&awards[a.id]; if(!pid) continue;
+    if(!findParticipant(pid)) errors.push(`${a.name}: 명단에 없는 작품이에요`);
+    else if(voter && pid===voter.id) errors.push(`${a.name}: 본인은 뽑을 수 없어요`);
+    else count++;
+  }
+  const missing=CONFIG.awards.length-count;
+  if(missing>0 && !errors.length) errors.push(`부문상 ${missing}개를 더 골라 주세요`);
+  return {errors, count};
+}
+
+function validateBallot(b){
+  const voter=b&&findVoter(b.voterId);
+  if(!voter) return ['명단에 없는 투표자예요'];
+  return [...checkInvest(voter,b.invest||{}).errors, ...checkAwards(voter,b.awards||{}).errors];
+}
+
+/* 가상 투자 순위: 총액 ↓ → 투자자 수 ↓ (둘 다 같으면 공동 순위) */
+function cmpRank(a,b){ return b.total-a.total || b.investors-a.investors || a.idx-b.idx; }
+
+/* 부문상 배정 (스펙): 모든 (상, 사람) 조합을 득표 내림차순 정렬 → 차례로 확정.
+ * 이미 상을 받은 사람 / 주인이 정해진 상은 건너뜀. 득표 같으면 가상 투자금 많은 사람 우선.
+ * (그래도 같으면 투자자 수 → 상 순서 → 참가자 순서로 결정해 항상 같은 결과가 나오게 함)
+ * 0표 조합까지 이어서 진행하므로 전원이 배정됨. */
+function assignAwards(votes, totals, investors){
+  const P=CONFIG.participants, A=CONFIG.awards, pairs=[];
+  A.forEach((a,ai)=>P.forEach((p,pi)=>pairs.push({aid:a.id,pid:p.id,ai,pi,v:(votes[a.id]&&votes[a.id][p.id])||0})));
+  pairs.sort((x,y)=> y.v-x.v || (totals[y.pid]||0)-(totals[x.pid]||0) || (investors[y.pid]||0)-(investors[x.pid]||0) || x.ai-y.ai || x.pi-y.pi);
+  const byAward={}, byPerson={}; let order=0;
+  for(const x of pairs){
+    if(byAward[x.aid] || byPerson[x.pid]) continue;
+    byAward[x.aid]={pid:x.pid, votes:x.v, order:++order};
+    byPerson[x.pid]=x.aid;
+  }
+  return {byAward, byPerson};
+}
+
+function computeResults(ballots){
+  const P=CONFIG.participants, A=CONFIG.awards, valid=[], invalid=[];
+  (ballots||[]).forEach(b=>{ const e=validateBallot(b); if(e.length) invalid.push({ballot:b,errors:e}); else valid.push(b); });
+  const totals={}, investors={}, votes={};
+  P.forEach(p=>{ totals[p.id]=0; investors[p.id]=0; });
+  A.forEach(a=>{ votes[a.id]={}; P.forEach(p=>votes[a.id][p.id]=0); });
+  valid.forEach(b=>{
+    for(const pid of Object.keys(b.invest||{})){ const amt=b.invest[pid]; if(amt>0 && pid in totals){ totals[pid]+=amt; investors[pid]++; } }
+    const voter=findVoter(b.voterId);
+    if(votesAwards(voter)) for(const a of A){ const pid=b.awards&&b.awards[a.id]; if(pid && pid in votes[a.id]) votes[a.id][pid]++; }
+  });
+  const ranking=P.map((p,idx)=>({p,idx,total:totals[p.id],investors:investors[p.id]})).sort(cmpRank);
+  ranking.forEach((r,i)=>{ const pv=ranking[i-1]; r.rank = pv && pv.total===r.total && pv.investors===r.investors ? pv.rank : i+1; });
+  ranking.forEach(r=>{ r.tied = ranking.some(o=>o!==r && o.rank===r.rank); });
+  const trackTop={};
+  for(const t of Object.keys(CONFIG.tracks)){
+    const list=ranking.filter(r=>r.p.track===t);
+    if(list.length) trackTop[t]=Object.assign({}, list[0], {tied: !!(list[1] && list[1].total===list[0].total && list[1].investors===list[0].investors)});
+  }
+  const assign=assignAwards(votes,totals,investors);
+  // 상별 득표 순위 (투명성 표시용)
+  const awardBoards={};
+  A.forEach(a=>{
+    awardBoards[a.id]=P.map((p,idx)=>({p,idx,v:votes[a.id][p.id],total:totals[p.id],investors:investors[p.id]}))
+      .sort((x,y)=> y.v-x.v || y.total-x.total || y.investors-x.investors || x.idx-y.idx);
+  });
+  const totalInvested=valid.reduce((s,b)=>s+Object.values(b.invest||{}).reduce((a,c)=>a+(c||0),0),0);
+  return {valid,invalid,totals,investors,votes,ranking,trackTop,assign,awardBoards,totalInvested};
+}
+
+/* ---------- 투표 코드 ---------- */
+const CODE_PREFIX='GPV1';
+function hashStr(s){ let h=0x811c9dc5; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,0x01000193)>>>0; } return h>>>0; }
+function configFingerprint(){
+  return hashStr(CONFIG.participants.map(p=>p.id).join(',')+'|'+CONFIG.awards.map(a=>a.id).join(',')+'|'+CONFIG.invest.unit).toString(36);
+}
+function b64uEncode(str){
+  const bytes=new TextEncoder().encode(str); let bin='';
+  bytes.forEach(b=>bin+=String.fromCharCode(b));
+  return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function b64uDecode(s){
+  s=s.replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='=';
+  const bin=atob(s); const bytes=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+function encodeBallot(b){
+  const P=CONFIG.participants, u=CONFIG.invest.unit;
+  const payload={
+    e:CONFIG.eventId, f:configFingerprint(), v:b.voterId,
+    i:P.map(p=>Math.round(((b.invest||{})[p.id]||0)/u)),
+    a:CONFIG.awards.map(a=>{ const pid=(b.awards||{})[a.id]; return pid?participantIndex(pid):-1; }),
+    t:Math.floor((b.ts||Date.now())/1000),
+  };
+  const body=b64uEncode(JSON.stringify(payload));
+  return `${CODE_PREFIX}.${body}.${hashStr(body).toString(36)}`;
+}
+function decodeBallot(raw){
+  const code=String(raw||'').trim();
+  const parts=code.split('.');
+  if(parts.length!==3 || parts[0]!==CODE_PREFIX) return {ok:false,error:'투표 코드 형식이 아니에요'};
+  const [,body,sum]=parts;
+  if(hashStr(body).toString(36)!==sum) return {ok:false,error:'코드가 잘렸거나 바뀌었어요 (검증값 불일치)'};
+  let d; try{ d=JSON.parse(b64uDecode(body)); }catch(e){ return {ok:false,error:'코드를 읽을 수 없어요'}; }
+  if(d.e!==CONFIG.eventId) return {ok:false,error:'다른 행사의 투표 코드예요'};
+  if(d.f!==configFingerprint()) return {ok:false,error:'참가자·상 구성이 바뀌기 전에 만든 코드예요'};
+  const voter=findVoter(d.v);
+  if(!voter) return {ok:false,error:`명단에 없는 투표자예요 (${esc(d.v)})`};
+  const P=CONFIG.participants, u=CONFIG.invest.unit;
+  if(!Array.isArray(d.i)||d.i.length!==P.length||!Array.isArray(d.a)||d.a.length!==CONFIG.awards.length) return {ok:false,error:'코드 내용이 올바르지 않아요'};
+  const invest={}, awards={};
+  P.forEach((p,k)=>{ const n=d.i[k]; if(n) invest[p.id]=n*u; });
+  CONFIG.awards.forEach((a,k)=>{ const idx=d.a[k]; if(idx>=0 && P[idx]) awards[a.id]=P[idx].id; });
+  const ballot={voterId:d.v, invest, awards, ts:(d.t||0)*1000, source:'code'};
+  const errors=validateBallot(ballot);
+  if(errors.length) return {ok:false,error:'규칙 위반: '+errors.join(', '), voter};
+  return {ok:true, ballot, voter};
+}
+// 단톡방 대화 전체에서 GPV1 토큰을 골라냄 (앞뒤 문장부호·이름 등은 잘라냄, 깨진 토큰은 그대로 넘겨 오류 표시)
+function extractCodes(text){ return (String(text||'').match(/GPV1\S*/g)||[]).map(t=>{ const m=t.match(/^GPV1\.[A-Za-z0-9_-]+\.[0-9a-z]+/); return m?m[0]:t; }); }
+
+/* ---------- 리허설·검증용 가짜 투표 ---------- */
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function makeDemoBallots(seed){
+  const rng=mulberry32(seed==null?Date.now():seed), P=CONFIG.participants;
+  const pop={}; P.forEach(p=>pop[p.id]=0.2+rng()*rng()*3);
+  const awPop={}; CONFIG.awards.forEach(a=>{ awPop[a.id]={}; P.forEach(p=>awPop[a.id][p.id]=0.05+Math.pow(rng(),3)*4+pop[p.id]*0.3); });
+  const pick=(cands,w)=>{ const tot=cands.reduce((s,c)=>s+w(c),0); let r=rng()*tot; for(const c of cands){ r-=w(c); if(r<=0) return c; } return cands[cands.length-1]; };
+  return getVoters().map((v,vi)=>{
+    const R=rulesFor(v), cands=P.filter(p=>p.id!==v.id);
+    const totalU=Math.round(R.budget/R.unit), maxU=Math.round(R.maxPerTarget/R.unit);
+    const minK=Math.max(R.minTargets, Math.ceil(totalU/maxU)), maxK=Math.min(cands.length,totalU);
+    const k=minK+Math.floor(Math.pow(rng(),1.6)*(maxK-minK+1));
+    const pool=[...cands], chosen=[];
+    while(chosen.length<k){ const c=pick(pool,c=>pop[c.id]); chosen.push(c); pool.splice(pool.indexOf(c),1); }
+    const units={}; chosen.forEach(c=>units[c.id]=1); let left=totalU-k;
+    while(left>0){ const open=chosen.filter(c=>units[c.id]<maxU); const c=pick(open,c=>pop[c.id]); units[c.id]++; left--; }
+    const invest={}; Object.keys(units).forEach(id=>invest[id]=units[id]*R.unit);
+    const awards={}; if(votesAwards(v)) CONFIG.awards.forEach(a=>{ awards[a.id]=pick(cands,c=>awPop[a.id][c.id]).id; });
+    return {voterId:v.id, invest, awards, ts:Date.now()-(getVoters().length-vi)*60000, source:'demo'};
+  });
+}
+/* CORE-END */
+</script>
+
+<script>
+/* =====================================================================
+ * UI
+ * ===================================================================== */
+const $=(s,r=document)=>r.querySelector(s);
+const LS=`gpv:${CONFIG.eventId}`;
+const store={
+  all(){ try{ return JSON.parse(localStorage.getItem(LS+':ballots')||'{}')||{}; }catch(e){ return {}; } },
+  save(o){ localStorage.setItem(LS+':ballots',JSON.stringify(o)); },
+  list(){ return Object.values(this.all()); },
+  put(b){ const o=this.all(); o[b.voterId]=b; this.save(o); },
+  del(id){ const o=this.all(); delete o[id]; this.save(o); },
+  clear(){ localStorage.removeItem(LS+':ballots'); localStorage.removeItem(LS+':draft'); },
+  draft(){ try{ return JSON.parse(localStorage.getItem(LS+':draft')||'null'); }catch(e){ return null; } },
+  setDraft(v){ if(v) localStorage.setItem(LS+':draft',JSON.stringify(v)); else localStorage.removeItem(LS+':draft'); },
+};
+const freshVote=()=>({step:'who',voterId:null,invest:{},awards:{}});
+const S={
+  tab:'gallery', filter:'all',
+  vote: (()=>{ const d=store.draft(); return d && d.step && d.step!=='done' && (d.step==='who' || findVoter(d.voterId)) ? d : freshVote(); })(),
+  lastCode:null, preview:null,
+  unlocked: !CONFIG.hostPin || sessionStorage.getItem(LS+':unlocked')==='1',
+};
+const LOCKED_TABS=['results','show','admin'];
+const TABS=[['gallery','참가작'],['vote','투표하기'],['results','결과'],['show','발표 모드'],['admin','관리']];
+const trackOf=t=>CONFIG.tracks[t]||{name:t,short:t,emoji:''};
+const pName=id=>{ const p=findParticipant(id)||findVoter(id); return p?p.name:id; };
+const pLabel=id=>{ const p=findParticipant(id); return p?`${p.title} · ${p.name}`:id; };
+const awardById=id=>CONFIG.awards.find(a=>a.id===id);
+
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('on'),1800); }
+function modal({title,body,actions}){
+  const root=$('#modal-root');
+  root.innerHTML=`<div class="overlay modal-wrap" data-modal-bg><div class="modal" role="dialog" aria-modal="true"><h3>${title}</h3><div>${body||''}</div><div class="row">${
+    (actions||[{label:'확인'}]).map((a,i)=>`<button type="button" class="btn ${a.cls||''}" data-mi="${i}">${a.label}</button>`).join('')}</div></div></div>`;
+  const close=()=>{ root.innerHTML=''; };
+  root.querySelectorAll('[data-mi]').forEach(b=>b.onclick=()=>{ const a=(actions||[])[+b.dataset.mi]; const keep=a&&a.onClick&&a.onClick(root)===false; if(!keep) close(); });
+  root.querySelector('[data-modal-bg]').onclick=e=>{ if(e.target.hasAttribute('data-modal-bg')) close(); };
+  const f=root.querySelector('input'); if(f) setTimeout(()=>f.focus(),50);
+  return close;
+}
+async function copyText(text){
+  try{ await navigator.clipboard.writeText(text); return true; }
+  catch(e){ const ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); let ok=false; try{ ok=document.execCommand('copy'); }catch(_){} ta.remove(); return ok; }
+}
+function download(name, text){
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:'application/json'})); a.download=name;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500);
+}
+
+/* ---------- render ---------- */
+function render(){
+  $('#top').innerHTML=`<div class="brand"><b>${esc(CONFIG.title)}</b><span>${esc(CONFIG.subtitle)}</span></div>
+    <nav class="tabs" role="tablist">${TABS.map(([id,l])=>`<button type="button" class="tab" role="tab" data-act="tab" data-tab="${id}" aria-current="${S.tab===id}">${l}${LOCKED_TABS.includes(id)&&!S.unlocked?'<span class="lock">🔒</span>':''}</button>`).join('')}</nav>`;
+  const view={gallery:renderGallery,vote:renderVote,results:renderResults,show:renderShowTab,admin:renderAdmin}[S.tab];
+  $('#app').innerHTML=view();
+  renderActionbar();
+}
+
+function renderGallery(){
+  const P=CONFIG.participants.filter(p=>S.filter==='all'||p.track===S.filter);
+  const count=t=>CONFIG.participants.filter(p=>p.track===t).length;
+  return `<h2 class="h">참가작 갤러리</h2><p class="lead">15명의 개인전. 작품을 둘러보고 마음에 드는 곳에 투자하세요.</p>
+  <div class="filters">
+    <button type="button" class="chip" data-act="filter" data-f="all" aria-pressed="${S.filter==='all'}">전체 ${CONFIG.participants.length}</button>
+    ${Object.entries(CONFIG.tracks).map(([k,t])=>`<button type="button" class="chip" data-act="filter" data-f="${k}" aria-pressed="${S.filter===k}">${t.emoji} ${esc(t.name)} ${count(k)}</button>`).join('')}
+  </div>
+  <div class="grid">${P.map(p=>{ const n=participantIndex(p.id)+1; return `<article class="card work t-${p.track}">
+    <div class="work-top"><span class="badge">${trackOf(p.track).emoji} ${esc(trackOf(p.track).short)}</span><span class="no num">#${String(n).padStart(2,'0')}</span></div>
+    <h3>${esc(p.title)}</h3><p>${esc(p.oneLiner)}</p>
+    <div class="work-foot"><span class="maker">${esc(p.name)}</span>${p.link?`<a class="btn sm" href="${esc(p.link)}" target="_blank" rel="noopener">작품 열기 ↗</a>`:'<span class="muted" style="font-size:13px">링크 준비 중</span>'}</div>
+  </article>`;}).join('')}</div>`;
+}
+
+/* ----- vote ----- */
+const STEP_ORDER=['who','invest','awards','review','done'];
+function saveDraft(){ store.setDraft(S.vote.step==='done'?null:S.vote); }
+function voterOf(){ return findVoter(S.vote.voterId); }
+function stepsBar(){ const i=STEP_ORDER.indexOf(S.vote.step); return `<div class="steps">${STEP_ORDER.slice(0,4).map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div>`; }
+
+function renderVote(){
+  const v=S.vote, voter=voterOf();
+  if(v.step!=='who' && !voter){ S.vote=freshVote(); return renderVote(); }
+  if(v.step==='who'){
+    const done=store.all();
+    const card=x=>`<button type="button" class="who" data-act="pickVoter" data-id="${esc(x.id)}">${done[x.id]?'<span class="voted">투표함</span>':''}<b>${esc(x.name)}</b><small>${x.kind==='participant'?esc(x.title):`게스트 · 투자금 ${fmtShort(rulesFor(x).budget)}`}</small></button>`;
+    const guests=getVoters().filter(x=>x.kind==='guest');
+    return `<div class="narrow">${stepsBar()}<h2 class="h">누구세요?</h2><p class="lead">본인 이름을 고르면 투표가 시작돼요. 본인 작품에는 투자·투표할 수 없어요.</p>
+      <div class="who-grid">${CONFIG.participants.map(p=>card(Object.assign({kind:'participant'},p))).join('')}</div>
+      ${guests.length?`<div class="sec-title">투표만 하는 분</div><div class="who-grid">${guests.map(card).join('')}</div>`:''}
+      ${Object.keys(done).length?`<p class="muted" style="font-size:13px;margin-top:14px">이 기기에 저장된 투표 ${Object.keys(done).length}건</p>`:''}</div>`;
+  }
+  if(v.step==='invest'){
+    const c=checkInvest(voter,v.invest), R=c.rules;
+    const pct=Math.min(100,c.total/R.budget*100);
+    const cands=CONFIG.participants.filter(p=>p.id!==voter.id);
+    const maxHit=Object.values(v.invest).some(a=>a>R.maxPerTarget);
+    return `<div class="narrow">${stepsBar()}<h2 class="h">가상 투자</h2>
+      <p class="lead">${esc(voter.name)}님의 투자금 <b>${fmtMoney(R.budget)}</b>을 ${fmtMoney(R.unit)} 단위로 나눠 주세요.${voter.kind==='participant'?' 본인 작품은 목록에서 빠져 있어요.':''}</p>
+      <div class="card wallet"><div class="wallet-top"><div><div class="lbl">남은 투자금</div><div class="big num">${fmtMoney(c.remaining)}</div></div>
+        <div style="text-align:right"><div class="lbl">투자한 작품</div><div class="big num">${c.count}<span style="font-size:15px">개</span></div></div></div>
+        <div class="bar"><i style="width:${pct}%"></i></div>
+        <div class="rules"><span class="rule ${c.count>=R.minTargets?'ok':''}">${c.count>=R.minTargets?'✓':'·'} ${R.minTargets}개 이상 분산</span>
+          <span class="rule ${!maxHit?'ok':''}">✓ 한 작품 최대 ${fmtShort(R.maxPerTarget)}</span>
+          <span class="rule ${R.requireFull?(c.remaining===0?'ok':''):'ok'}">${(!R.requireFull||c.remaining===0)?'✓':'·'} ${R.requireFull?'전액 배분':'남겨도 됨'}</span></div></div>
+      <div class="inv-list">${cands.map(p=>{ const amt=v.invest[p.id]||0; return `<div class="inv ${amt?'on':''}">
+        <span class="dot t-${p.track}"></span><div class="info"><b>${esc(p.title)}</b><small>${esc(p.name)} · ${esc(trackOf(p.track).short)}</small></div>
+        <div class="stepper"><button type="button" data-act="inv" data-id="${p.id}" data-d="-1" ${amt<=0?'disabled':''} aria-label="${esc(p.title)} 투자 줄이기">−</button>
+        <span class="amt num">${amt?fmtShort(amt):'0'}</span>
+        <button type="button" data-act="inv" data-id="${p.id}" data-d="1" ${amt>=R.maxPerTarget||c.remaining<R.unit?'disabled':''} aria-label="${esc(p.title)} 투자 늘리기">+</button></div></div>`; }).join('')}</div></div>`;
+  }
+  if(v.step==='awards'){
+    if(!votesAwards(voter)){ v.step='review'; return renderVote(); }
+    const c=checkAwards(voter,v.awards);
+    return `<div class="narrow">${stepsBar()}<h2 class="h">부문상 투표 <span class="num muted" style="font-size:16px">${c.count}/${CONFIG.awards.length}</span></h2>
+      <p class="lead">상마다 1명씩 골라 주세요. 같은 사람을 여러 상에 뽑아도 돼요.</p>
+      <div class="award-list">${CONFIG.awards.map(a=>{ const pid=v.awards[a.id]; const p=pid&&findParticipant(pid); return `<button type="button" class="award ${p?'done':''}" data-act="openSheet" data-aid="${a.id}">
+        <span class="em">${a.emoji}</span><span class="info"><b>${esc(a.name)}</b><small>${esc(a.desc)}</small></span><span class="pick">${p?esc(p.name)+'<br><small style="font-weight:600">'+esc(p.title)+'</small>':'선택 ›'}</span></button>`; }).join('')}</div></div>`;
+  }
+  if(v.step==='review'){
+    const inv=Object.entries(v.invest).filter(([,a])=>a>0).sort((a,b)=>b[1]-a[1]);
+    return `<div class="narrow">${stepsBar()}<h2 class="h">마지막 확인</h2><p class="lead">${esc(voter.name)}님의 투표예요. 제출하면 이 기기에 저장되고 투표 코드가 나와요.</p>
+      <div class="card pad"><div class="sec-title" style="margin-top:0">💰 가상 투자</div>${inv.map(([pid,a])=>`<div class="sum-row"><span>${esc(pLabel(pid))}</span><b class="num">${fmtMoney(a)}</b></div>`).join('')}</div>
+      ${votesAwards(voter)?`<div class="card pad" style="margin-top:12px"><div class="sec-title" style="margin-top:0">🏅 부문상</div>${CONFIG.awards.map(a=>`<div class="sum-row"><span>${a.emoji} ${esc(a.name)}</span><b>${esc(pName(v.awards[a.id]))}</b></div>`).join('')}</div>`:''}</div>`;
+  }
+  if(v.step==='done'){
+    return `<div class="narrow"><div class="done-hero"><div class="em">🎉</div><h2 class="h">${esc(voter.name)}님, 투표 완료!</h2><p class="lead">이 기기에 저장됐어요.</p></div>
+      <div class="card pad"><b>📱 각자 폰에서 투표했다면</b><p class="muted" style="margin:4px 0 10px;font-size:14px">아래 투표 코드를 복사해서 단톡방에 붙여 넣어 주세요. 진행자가 한꺼번에 가져옵니다.</p>
+      <div class="codebox" id="codebox">${esc(S.lastCode)}</div>
+      <button type="button" class="btn primary block" style="margin-top:10px" data-act="copyCode">투표 코드 복사</button></div>
+      <p class="muted" style="font-size:13px;text-align:center;margin-top:14px">진행자 노트북 한 대로 돌아가며 투표 중이라면 아래 버튼을 누르고 다음 분께 넘겨 주세요.</p>
+      <button type="button" class="btn block" data-act="nextVoter">다음 사람 투표하기 →</button></div>`;
+  }
+  return '';
+}
+
+function renderActionbar(){
+  let root=$('#actionbar'); if(!root){ root=document.createElement('div'); root.id='actionbar'; document.body.appendChild(root); }
+  const v=S.vote, voter=voterOf();
+  if(S.tab!=='vote' || !voter || v.step==='who' || v.step==='done'){ root.innerHTML=''; return; }
+  let hint='', next='', nextAct='', ok=false;
+  if(v.step==='invest'){ const c=checkInvest(voter,v.invest); ok=!c.errors.length; hint=c.errors[0]||''; next=votesAwards(voter)?'다음: 부문상 →':'다음: 확인 →'; nextAct=votesAwards(voter)?'awards':'review'; }
+  if(v.step==='awards'){ const c=checkAwards(voter,v.awards); ok=!c.errors.length; hint=c.errors[0]||''; next='다음: 확인 →'; nextAct='review'; }
+  if(v.step==='review'){ const e=validateBallot({voterId:voter.id,invest:v.invest,awards:v.awards}); ok=!e.length; hint=e[0]||''; next='투표 제출'; nextAct='submit'; }
+  const back={invest:'who',awards:'invest',review:votesAwards(voter)?'awards':'invest'}[v.step];
+  root.innerHTML=`<div class="actionbar">${hint?`<div class="hint">${esc(hint)}</div>`:''}<div class="in">
+    <button type="button" class="btn" data-act="goStep" data-step="${back}">← 이전</button>
+    <button type="button" class="btn primary" ${ok?'':'disabled'} data-act="${nextAct==='submit'?'submitVote':'goStep'}" data-step="${nextAct}">${next}</button></div></div>`;
+}
+
+function openSheet(aid){
+  const a=awardById(aid), voter=voterOf(); if(!a||!voter) return;
+  const cur=S.vote.awards[aid];
+  const cands=CONFIG.participants.filter(p=>p.id!==voter.id);
+  $('#sheet-root').innerHTML=`<div class="overlay" data-act="closeSheet" data-bg="1"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(a.name)}">
+    <div class="sheet-h"><div class="row" style="justify-content:space-between"><b style="font-size:17px">${a.emoji} ${esc(a.name)}</b><button type="button" class="btn sm" data-act="closeSheet">닫기</button></div><small class="muted">${esc(a.desc)}</small></div>
+    <div class="sheet-b">${cands.map(p=>`<button type="button" class="opt ${cur===p.id?'sel':''}" data-act="chooseAward" data-aid="${aid}" data-id="${p.id}"><span class="dot t-${p.track}"></span><span style="flex:1"><b>${esc(p.name)}</b><br><small>${esc(p.title)}</small></span>${cur===p.id?'✓':''}</button>`).join('')}</div></div></div>`;
+}
+function closeSheet(){ $('#sheet-root').innerHTML=''; }
+
+/* ----- results ----- */
+function resultsText(R){
+  const L=[`[${CONFIG.title}] 데모데이 결과`,''];
+  const g=R.ranking[0];
+  L.push(`🏆 종합 대상(가상 투자 1위): ${g.p.name} 「${g.p.title}」 ${fmtMoney(g.total)} · 투자자 ${g.investors}명${g.tied?' (공동)':''}`);
+  Object.entries(R.trackTop).forEach(([t,r])=>L.push(`${trackOf(t).emoji} ${trackOf(t).name} 1위: ${r.p.name} 「${r.p.title}」 ${fmtMoney(r.total)}`));
+  L.push('','[부문상]');
+  CONFIG.awards.forEach(a=>{ const w=R.assign.byAward[a.id]; if(w) L.push(`${a.emoji} ${a.name}: ${pName(w.pid)} 「${findParticipant(w.pid).title}」 (${w.votes}표)`); });
+  L.push('','[가상 투자 순위]');
+  R.ranking.forEach(r=>L.push(`${r.rank}. ${r.p.name} 「${r.p.title}」 ${fmtMoney(r.total)} (${r.investors}명)`));
+  return L.join('\n');
+}
+function voteStatus(){
+  const all=store.all(), voters=getVoters();
+  const done=voters.filter(v=>all[v.id]), missing=voters.filter(v=>!all[v.id]);
+  return {done, missing, voters};
+}
+function renderResults(){
+  if(!S.unlocked) return lockView();
+  const R=computeResults(store.list()), st=voteStatus();
+  if(!R.valid.length) return `<h2 class="h">결과</h2><div class="card pad"><p>아직 저장된 투표가 없어요.</p><p class="muted" style="font-size:14px">「투표하기」 탭에서 투표하거나, 「관리」 탭에서 투표 코드를 가져오세요.</p><button type="button" class="btn" data-act="tab" data-tab="admin">관리 탭으로</button></div>`;
+  const g=R.ranking[0], max=Math.max(1,...R.ranking.map(r=>r.total));
+  const assignedCount=Object.keys(R.assign.byPerson).length;
+  return `<div class="row" style="justify-content:space-between"><h2 class="h">결과</h2><div class="row"><button type="button" class="btn sm" data-act="copyResults">결과 텍스트 복사</button><button type="button" class="btn sm primary" data-act="startShow">발표 모드 ▶</button></div></div>
+  <div class="notice ${st.missing.length?'warn':'ok'}" style="margin:8px 0 14px">투표 ${st.done.length} / ${st.voters.length}명 완료${st.missing.length?` · 미투표: ${st.missing.map(v=>esc(v.name)).join(', ')}`:' · 전원 투표 완료'}</div>
+  ${R.invalid.length?`<div class="notice err" style="margin-bottom:14px">규칙에 맞지 않아 집계에서 뺀 투표 ${R.invalid.length}건: ${R.invalid.map(x=>esc(pName(x.ballot.voterId))+' – '+esc(x.errors[0])).join(' / ')}</div>`:''}
+  <div class="podium">
+    <div class="card hero"><div class="k">🏆 종합 대상 · 가상 투자 1위${g.tied?' (공동 — 진행자 결정 필요)':''}</div><h3>${esc(g.p.title)}</h3><div class="m">${esc(g.p.name)} · ${fmtMoney(g.total)} · 투자자 ${g.investors}명</div></div>
+    ${Object.entries(R.trackTop).map(([t,r])=>`<div class="card tk"><div class="k">${trackOf(t).emoji} ${esc(trackOf(t).name)} 1위${r.tied?' (공동)':''}</div><h3>${esc(r.p.title)}</h3><div class="muted" style="font-size:14px">${esc(r.p.name)} · ${fmtMoney(r.total)}</div></div>`).join('')}
+  </div>
+  <div class="sec-title">💰 가상 투자 순위 <span style="font-weight:600">(총액 → 동점이면 투자자 수)</span></div>
+  <div class="card tbl-wrap"><table><thead><tr><th>순위</th><th>작품</th><th class="r">총 투자금</th><th class="r">투자자</th><th class="barcol" style="width:22%"></th></tr></thead><tbody>
+  ${R.ranking.map(r=>`<tr><td class="rank num">${r.rank}${r.tied?'<small class="muted">=</small>':''}</td><td><span class="dot t-${r.p.track}"></span> <b>${esc(r.p.title)}</b><br><small class="muted">${esc(r.p.name)} · ${esc(trackOf(r.p.track).short)}</small></td><td class="r num money"><b>${fmtMoney(r.total)}</b></td><td class="r num">${r.investors}명</td><td class="barcol"><div class="mini-bar"><i class="t-${r.p.track}" style="width:${r.total/max*100}%"></i></div></td></tr>`).join('')}
+  </tbody></table></div>
+  <div class="sec-title">🏅 부문상 자동 배정 — ${assignedCount}/${CONFIG.participants.length}명 배정${assignedCount===CONFIG.participants.length?' ✓ 전원 1상':''}</div>
+  <p class="muted" style="font-size:13px;margin:-2px 0 10px">모든 (상, 사람) 조합을 득표 많은 순으로 줄 세워 차례로 확정합니다. 이미 상을 받은 사람과 주인이 정해진 상은 건너뛰고, 득표가 같으면 가상 투자금이 많은 사람이 먼저입니다. 0표 조합까지 이어 가서 전원이 정확히 1개씩 받습니다. (#숫자 = 확정 순서)</p>
+  <div class="aw-grid">${CONFIG.awards.map(a=>{
+    const w=R.assign.byAward[a.id], board=R.awardBoards[a.id];
+    const top=board.filter(x=>x.v>0).slice(0,4);
+    return `<div class="card aw"><div class="aw-h"><span class="em">${a.emoji}</span><div><b>${esc(a.name)}</b><small>${esc(a.desc)}</small></div></div>
+      ${w?`<div class="aw-win"><span>🏆 ${esc(pName(w.pid))} · ${esc(findParticipant(w.pid).title)}</span><span class="num">${w.votes}표 <small class="muted">#${w.order}</small></span></div>`:'<div class="notice warn">배정 안 됨</div>'}
+      <ul class="aw-top">${top.length?top.map(x=>{ const other=R.assign.byPerson[x.p.id]; const isW=w&&w.pid===x.p.id;
+        return `<li><span>${isW?'🏆':'·'} ${esc(x.p.name)} <small class="muted">${esc(x.p.title)}</small></span><span class="num">${x.v}표${!isW&&other?` <span class="note">→ ${esc(awardById(other).name)}</span>`:''}</span></li>`; }).join(''):'<li class="muted">득표 없음 (0표 조합에서 배정)</li>'}</ul></div>`; }).join('')}</div>`;
+}
+
+/* ----- show tab ----- */
+function renderShowTab(){
+  if(!S.unlocked) return lockView();
+  const R=computeResults(store.list());
+  return `<div class="narrow"><h2 class="h">발표 모드</h2><p class="lead">시상식용 전체 화면. 부문상 15개를 하나씩 공개하고, 가상 투자 3위 → 2위 → 종합 대상 순으로 마무리합니다.</p>
+  <div class="card pad"><div class="sum-row"><span>집계된 투표</span><b>${R.valid.length}건</b></div>
+  <div class="sum-row"><span>→ · Space · Enter · PageDown · 클릭</span><b>다음 / 공개</b></div>
+  <div class="sum-row"><span>← · PageUp · Backspace</span><b>이전</b></div>
+  <div class="sum-row"><span>F</span><b>전체 화면 켜기/끄기</b></div>
+  <div class="sum-row"><span>Esc</span><b>종료</b></div>
+  <div class="sum-row"><span>Home</span><b>처음으로</b></div></div>
+  <button type="button" class="btn gold block" style="margin-top:14px;min-height:54px;font-size:17px" data-act="startShow" ${R.valid.length?'':'disabled'}>🎬 발표 시작</button>
+  ${R.valid.length?'':'<p class="muted" style="text-align:center">투표 데이터가 있어야 시작할 수 있어요.</p>'}
+  <p class="muted" style="font-size:13px;margin-top:12px">발표 리모컨(포인터)은 보통 PageDown/PageUp 키를 보내므로 그대로 쓸 수 있어요.</p></div>`;
+}
+
+/* ----- admin ----- */
+function renderAdmin(){
+  if(!S.unlocked) return lockView();
+  const all=store.all(), st=voteStatus();
+  const fmtT=ts=>ts?new Date(ts).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}):'';
+  const src={local:'이 기기',code:'코드',demo:'가짜',backup:'백업'};
+  const pv=S.preview;
+  return `<h2 class="h">관리</h2><p class="lead">진행자 전용. 저장은 이 브라우저(localStorage)에만 됩니다. 행사 전후로 백업을 꼭 내려받으세요.</p>
+  <div class="admin-grid">
+  <div class="card pad"><div class="row" style="justify-content:space-between"><b>투표 현황 ${st.done.length}/${st.voters.length}</b></div>
+    <div class="vlist" style="margin-top:6px">${st.voters.map(v=>{ const b=all[v.id]; return `<div class="vrow"><span class="st">${b?'✅':'⬜'}</span><span class="nm"><b>${esc(v.name)}</b> ${v.kind==='guest'?'<small>(게스트)</small>':''}<br><small>${b?`${src[b.source]||b.source||''} · ${fmtT(b.ts)}`:'미투표'}</small></span>${b?`<button type="button" class="btn sm danger" data-act="delBallot" data-id="${esc(v.id)}">삭제</button>`:''}</div>`; }).join('')}</div></div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+  <div class="card pad"><b>📥 투표 코드 가져오기</b><p class="muted" style="font-size:13px;margin:4px 0 8px">단톡방 대화를 통째로 복사해 붙여 넣어도 돼요. GPV1로 시작하는 코드만 골라 검증합니다. 같은 사람이 다시 보낸 코드는 최신 것으로 덮어씁니다.</p>
+    <textarea id="codeInput" placeholder="예) [참가자03] [오후 3:12] GPV1.eyJlIjoi...">${esc(S.codeInput||'')}</textarea>
+    <div class="row" style="margin-top:8px"><button type="button" class="btn" data-act="parseCodes">코드 확인</button>${pv&&pv.okCount?`<button type="button" class="btn primary" data-act="importCodes">${pv.okCount}건 가져오기</button>`:''}</div>
+    ${pv?`<div style="margin-top:10px">${pv.items.length?pv.items.map(x=>`<div class="prev-item"><span>${x.ok?(x.dup?'🔁':'✅'):'❌'}</span><span><b>${x.voter?esc(x.voter.name):'알 수 없음'}</b> — ${x.ok?(x.dup?'이미 투표함 → 덮어쓰기':(x.sameTwice?'같은 사람 코드 중 마지막 것만 반영':'새 투표')):esc(x.error)}</span></div>`).join(''):'<div class="notice warn">GPV1 코드를 찾지 못했어요.</div>'}</div>`:''}
+  </div>
+  <div class="card pad"><b>💾 백업</b><p class="muted" style="font-size:13px;margin:4px 0 8px">JSON 파일로 내보내고, 다른 노트북에서 가져올 수 있어요.</p>
+    <div class="row"><button type="button" class="btn" data-act="exportBackup">백업 내보내기</button><label class="btn">백업 가져오기<input type="file" accept="application/json,.json" id="backupFile" hidden></label></div></div>
+  <div class="card pad"><b>🧪 리허설</b><p class="muted" style="font-size:13px;margin:4px 0 8px">전원 분량의 가짜 투표를 채워 결과·발표 화면을 미리 확인합니다. 기존 투표는 모두 덮어씁니다.</p>
+    <button type="button" class="btn" data-act="demo">가짜 투표 채우기</button></div>
+  <div class="card pad"><b>🧹 초기화</b><p class="muted" style="font-size:13px;margin:4px 0 8px">이 기기에 저장된 모든 투표를 지웁니다. 되돌릴 수 없어요.</p>
+    <button type="button" class="btn danger" data-act="reset">모든 투표 삭제</button></div>
+  <p class="muted" style="font-size:12px">행사 ID <code>${esc(CONFIG.eventId)}</code> · 구성 지문 <code>${configFingerprint()}</code></p>
+  </div></div>`;
+}
+function lockView(){
+  return `<div class="narrow"><div class="card pad" style="text-align:center;margin-top:20px"><div style="font-size:40px">🔒</div><h2 class="h">진행자 전용</h2><p class="lead">결과가 미리 보이지 않도록 잠겨 있어요.</p>
+  <input type="password" id="pinInput" inputmode="numeric" placeholder="PIN" style="max-width:220px;text-align:center"><div style="margin-top:10px"><button type="button" class="btn primary" data-act="unlock">열기</button></div></div></div>`;
+}
+
+/* ---------- actions ---------- */
+const ACT={
+  tab(el){ S.tab=el.dataset.tab; closeSheet(); render(); window.scrollTo(0,0); },
+  filter(el){ S.filter=el.dataset.f; render(); },
+  unlock(){ if($('#pinInput').value===String(CONFIG.hostPin)){ S.unlocked=true; sessionStorage.setItem(LS+':unlocked','1'); render(); } else toast('PIN이 맞지 않아요'); },
+  pickVoter(el){
+    const id=el.dataset.id, voter=findVoter(id);
+    const go=()=>{ S.vote={step:'invest',voterId:id,invest:{},awards:{}}; saveDraft(); render(); window.scrollTo(0,0); };
+    if(store.all()[id]) modal({title:`${esc(voter.name)}님은 이미 투표했어요`,body:'<p>다시 투표하면 이전 투표를 덮어씁니다. 본인이 맞나요?</p>',actions:[{label:'취소'},{label:'다시 투표',cls:'primary',onClick:go}]});
+    else go();
+  },
+  inv(el){
+    const voter=voterOf(), R=rulesFor(voter), id=el.dataset.id, d=+el.dataset.d;
+    const cur=S.vote.invest[id]||0, c=checkInvest(voter,S.vote.invest);
+    let n=cur+d*R.unit;
+    if(n<0||n>R.maxPerTarget) return;
+    if(d>0 && c.remaining<R.unit) return;
+    if(n) S.vote.invest[id]=n; else delete S.vote.invest[id];
+    saveDraft(); render();
+  },
+  goStep(el){ S.vote.step=el.dataset.step; if(S.vote.step==='who') S.vote=freshVote(); saveDraft(); closeSheet(); render(); window.scrollTo(0,0); },
+  openSheet(el){ openSheet(el.dataset.aid); },
+  closeSheet(el,e){ if(el.dataset.bg && e.target!==el) return; closeSheet(); },
+  chooseAward(el){ S.vote.awards[el.dataset.aid]=el.dataset.id; saveDraft(); closeSheet(); render(); },
+  submitVote(){
+    const v=S.vote, b={voterId:v.voterId,invest:Object.assign({},v.invest),awards:votesAwards(voterOf())?Object.assign({},v.awards):{},ts:Date.now(),source:'local'};
+    const e=validateBallot(b); if(e.length){ toast(e[0]); return; }
+    store.put(b); S.lastCode=encodeBallot(b); S.vote.step='done'; store.setDraft(null); render(); window.scrollTo(0,0);
+  },
+  async copyCode(){ toast(await copyText(S.lastCode)?'복사했어요! 단톡방에 붙여 넣어 주세요':'복사 실패 — 코드를 길게 눌러 복사해 주세요'); },
+  nextVoter(){ S.vote=freshVote(); S.lastCode=null; store.setDraft(null); render(); window.scrollTo(0,0); },
+  async copyResults(){ toast(await copyText(resultsText(computeResults(store.list())))?'결과를 복사했어요':'복사 실패'); },
+  startShow(){ startShow(); },
+  delBallot(el){ const id=el.dataset.id; modal({title:'투표 삭제',body:`<p><b>${esc(pName(id))}</b>님의 투표를 삭제할까요?</p>`,actions:[{label:'취소'},{label:'삭제',cls:'danger',onClick:()=>{ store.del(id); render(); toast('삭제했어요'); }}]}); },
+  parseCodes(){
+    S.codeInput=$('#codeInput').value;
+    const codes=extractCodes(S.codeInput), existing=store.all();
+    const items=codes.map(c=>{ const r=decodeBallot(c); return {code:c, ok:r.ok, ballot:r.ballot, voter:r.voter, error:r.error, dup:r.ok&&!!existing[r.ballot.voterId]}; });
+    // 같은 사람의 코드가 여러 개면 마지막(가장 최근 timestamp) 것만 반영
+    const lastIdx={}; items.forEach((x,i)=>{ if(x.ok){ const p=lastIdx[x.ballot.voterId]; if(p==null || items[p].ballot.ts<=x.ballot.ts) lastIdx[x.ballot.voterId]=i; } });
+    items.forEach((x,i)=>{ if(x.ok && lastIdx[x.ballot.voterId]!==i){ x.ok=false; x.error='같은 사람이 보낸 더 최신 코드가 있어 건너뜀'; } });
+    S.preview={items, okCount:items.filter(x=>x.ok).length};
+    render();
+  },
+  importCodes(){
+    const pv=S.preview; if(!pv) return; let n=0;
+    pv.items.forEach(x=>{ if(x.ok){ store.put(Object.assign({},x.ballot,{source:'code'})); n++; } });
+    S.preview=null; S.codeInput=''; render(); toast(`${n}건을 가져왔어요`);
+  },
+  exportBackup(){
+    const data={app:'gpt-pro-demo-day-vote',version:1,eventId:CONFIG.eventId,fingerprint:configFingerprint(),exportedAt:new Date().toISOString(),ballots:store.all()};
+    const d=new Date(), p=n=>String(n).padStart(2,'0');
+    download(`demo-day-votes-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.json`, JSON.stringify(data,null,2));
+    toast('백업 파일을 내려받았어요');
+  },
+  demo(){ modal({title:'가짜 투표 채우기',body:'<p>현재 저장된 투표를 <b>모두 지우고</b> 가짜 투표로 채웁니다. 리허설용이에요.</p>',actions:[{label:'취소'},{label:'채우기',cls:'primary',onClick:()=>{ const o={}; makeDemoBallots().forEach(b=>o[b.voterId]=b); store.save(o); render(); toast(`가짜 투표 ${Object.keys(o).length}건`); }}]}); },
+  reset(){ modal({title:'모든 투표 삭제',body:`<p>이 기기의 투표 ${Object.keys(store.all()).length}건을 모두 지웁니다. 먼저 백업을 내려받는 걸 권장해요.</p><p>계속하려면 <b>삭제</b>라고 입력하세요.</p><input type="text" id="resetConfirm" autocomplete="off">`,
+    actions:[{label:'취소'},{label:'백업 후 삭제',onClick:r=>{ if($('#resetConfirm',r).value.trim()!=='삭제'){ toast('「삭제」를 입력해 주세요'); return false; } ACT.exportBackup(); store.clear(); S.vote=freshVote(); S.preview=null; render(); toast('초기화했어요'); }},
+      {label:'바로 삭제',cls:'danger',onClick:r=>{ if($('#resetConfirm',r).value.trim()!=='삭제'){ toast('「삭제」를 입력해 주세요'); return false; } store.clear(); S.vote=freshVote(); S.preview=null; render(); toast('초기화했어요'); }}]}); },
+};
+document.addEventListener('click',e=>{
+  if(!$('#show').hidden) return;
+  const el=e.target.closest('[data-act]'); if(!el) return;
+  const f=ACT[el.dataset.act]; if(f) f(el,e);
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Enter' && e.target.id==='pinInput') ACT.unlock(); if(e.key==='Escape' && $('#sheet-root').innerHTML) closeSheet(); });
+document.addEventListener('change',e=>{
+  if(e.target.id!=='backupFile') return;
+  const file=e.target.files[0]; if(!file) return;
+  file.text().then(txt=>{
+    let data; try{ data=JSON.parse(txt); }catch(_){ toast('JSON 파일이 아니에요'); return; }
+    const ballots=data&&data.ballots; if(!ballots||typeof ballots!=='object'){ toast('투표 백업 파일이 아니에요'); return; }
+    if(data.eventId && data.eventId!==CONFIG.eventId){ toast('다른 행사의 백업이에요'); return; }
+    const list=Object.values(ballots), good=list.filter(b=>!validateBallot(b).length), bad=list.length-good.length;
+    const apply=replace=>{ const o=replace?{}:store.all(); good.forEach(b=>o[b.voterId]=Object.assign({},b,{source:b.source||'backup'})); store.save(o); render(); toast(`${good.length}건을 불러왔어요`); };
+    modal({title:'백업 가져오기',body:`<p>유효한 투표 <b>${good.length}건</b>${bad?`, 규칙에 맞지 않아 제외 ${bad}건`:''}.</p><p class="muted" style="font-size:14px">병합: 같은 사람은 백업 것으로 덮어쓰고 나머지는 유지<br>교체: 현재 투표를 지우고 백업으로 바꿈</p>`,
+      actions:[{label:'취소'},{label:'병합',onClick:()=>apply(false)},{label:'교체',cls:'primary',onClick:()=>apply(true)}]});
+  });
+  e.target.value='';
+});
+
+/* ---------- show mode ---------- */
+const SHOW={steps:[],i:0,R:null};
+function buildSteps(R){
+  const st=[{type:'intro'}];
+  CONFIG.awards.forEach((a,k)=>{ st.push({type:'award',a,k,rev:false}); st.push({type:'award',a,k,rev:true}); });
+  st.push({type:'investIntro'});
+  const top=R.ranking.slice(0,3);
+  [2,1].forEach(i=>{ if(top[i]){ st.push({type:'rank',i,rev:false}); st.push({type:'rank',i,rev:true}); } });
+  st.push({type:'grand',rev:false}); st.push({type:'grand',rev:true});
+  st.push({type:'tracks'}); st.push({type:'outro'});
+  return st;
+}
+function startShow(){
+  const R=computeResults(store.list());
+  if(!R.valid.length){ toast('투표 데이터가 없어요'); return; }
+  SHOW.R=R; SHOW.steps=buildSteps(R); SHOW.i=0;
+  $('#show').hidden=false; document.body.style.overflow='hidden';
+  const de=document.documentElement; if(de.requestFullscreen) de.requestFullscreen().catch(()=>{});
+  drawShow();
+}
+function endShow(){ $('#show').hidden=true; document.body.style.overflow=''; stopConfetti(); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); }
+function showMove(d){ const n=Math.max(0,Math.min(SHOW.steps.length-1,SHOW.i+d)); if(n===SHOW.i) return; SHOW.i=n; drawShow(); }
+function drawShow(){
+  const s=SHOW.steps[SHOW.i], R=SHOW.R, A=CONFIG.awards.length; let h='';
+  const winnerCard=(r,meta)=>`<div class="s-winner"><div class="nm">${esc(r.p.name)}</div><div class="wk">「${esc(r.p.title)}」</div><div class="meta">${meta}</div></div>`;
+  if(s.type==='intro') h=`<div><div class="s-kicker">${esc(CONFIG.title)}</div><div class="s-title">데모데이 시상식</div><div class="s-desc">부문상 ${A}개 → 가상 투자 순위 → 종합 대상</div><div class="s-desc" style="margin-top:3vh;font-size:clamp(13px,1.4vw,18px);color:#8e89a0">투표 ${R.valid.length}건 집계 · 클릭하거나 → 키를 눌러 시작</div></div>`;
+  if(s.type==='award'){
+    const w=R.assign.byAward[s.a.id], p=w&&findParticipant(w.pid);
+    h=`<div><div class="s-kicker">부문상 ${s.k+1} / ${A}</div><div class="s-emoji">${s.a.emoji}</div><div class="s-title">${esc(s.a.name)}</div><div class="s-desc">${esc(s.a.desc)}</div>
+      ${s.rev&&p?`<div class="s-winner"><div class="nm">${esc(p.name)}</div><div class="wk">「${esc(p.title)}」</div><div class="meta">${trackOf(p.track).emoji} ${esc(trackOf(p.track).short)} · ${w.votes}표</div></div>`:'<div class="s-mystery">?<small>눌러서 수상자 공개</small></div>'}</div>`;
+  }
+  if(s.type==='investIntro'){
+    const investorsN=R.valid.length;
+    h=`<div><div class="s-kicker">Virtual Investment</div><div class="s-emoji">💰</div><div class="s-title">가상 투자 결과</div><div class="s-desc">투자자 ${investorsN}명 · 총 ${fmtMoney(R.totalInvested)}</div><div class="s-desc" style="margin-top:2vh">3위부터 공개합니다</div></div>`;
+  }
+  if(s.type==='rank'){
+    const r=R.ranking[s.i];
+    h=`<div><div class="s-kicker">가상 투자 ${s.i+1}위${r.tied&&s.rev?' (공동)':''}</div><div class="s-title">${s.i+1}위</div>${s.rev?winnerCard(r,`${fmtMoney(r.total)} · 투자자 ${r.investors}명`):'<div class="s-mystery">?<small>눌러서 공개</small></div>'}</div>`;
+  }
+  if(s.type==='grand'){
+    const r=R.ranking[0];
+    h=`<div class="s-grand"><div class="s-kicker">가상 투자 1위</div><div class="s-emoji">🏆</div><div class="s-title">종합 대상</div>${s.rev?winnerCard(r,`${fmtMoney(r.total)} · 투자자 ${r.investors}명${r.tied?' · 공동 1위':''}`):'<div class="s-mystery">?<small>두구두구… 눌러서 공개</small></div>'}</div>`;
+  }
+  if(s.type==='tracks'){
+    h=`<div><div class="s-kicker">Track Winners</div><div class="s-title">트랙별 1위</div><div class="s-cards">${Object.entries(R.trackTop).map(([t,r])=>`<div class="s-card"><div class="k">${trackOf(t).emoji} ${esc(trackOf(t).name)}${r.tied?' (공동)':''}</div><div class="nm">${esc(r.p.name)}</div><div class="wk">「${esc(r.p.title)}」 · ${fmtMoney(r.total)}</div></div>`).join('')}</div></div>`;
+  }
+  if(s.type==='outro'){
+    h=`<div><div class="s-title" style="font-size:clamp(30px,4.6vw,64px)">3주 동안 모두 수고하셨습니다 🎉</div><div class="s-all">${CONFIG.awards.map(a=>{ const w=R.assign.byAward[a.id]; return `<div>${a.emoji} ${esc(a.name)}<b>${w?esc(pName(w.pid)):'-'}</b></div>`; }).join('')}</div></div>`;
+  }
+  $('#showStage').innerHTML=h;
+  $('#showProg').textContent=`${SHOW.i+1} / ${SHOW.steps.length}`;
+  if(s.type==='grand'&&s.rev) runConfetti(); else stopConfetti();
+}
+$('#show').addEventListener('click',e=>{ if(e.target.closest('[data-show="close"]')){ endShow(); return; } showMove(1); });
+document.addEventListener('keydown',e=>{
+  if($('#show').hidden) return;
+  const k=e.key;
+  if(['ArrowRight',' ','Enter','PageDown','ArrowDown'].includes(k)){ e.preventDefault(); showMove(1); }
+  else if(['ArrowLeft','PageUp','Backspace','ArrowUp'].includes(k)){ e.preventDefault(); showMove(-1); }
+  else if(k==='Home'){ SHOW.i=0; drawShow(); }
+  else if(k==='End'){ SHOW.i=SHOW.steps.length-1; drawShow(); }
+  else if(k==='Escape'){ endShow(); }
+  else if(k==='f'||k==='F'){ if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{}); }
+});
+
+/* ---------- confetti ---------- */
+const CF={raf:0,parts:[]};
+function runConfetti(){
+  stopConfetti();
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c=$('#confetti'), ctx=c.getContext('2d'), dpr=window.devicePixelRatio||1;
+  c.width=innerWidth*dpr; c.height=innerHeight*dpr; ctx.scale(dpr,dpr);
+  const colors=['#ffd54a','#ff6b4a','#6c5cff','#3ddc97','#ff9ad5','#ffffff','#4ac8ff'];
+  const W=innerWidth,H=innerHeight; CF.parts=[];
+  const burst=(x,y,n,dir)=>{ for(let i=0;i<n;i++){ const ang=(dir==null?Math.random()*Math.PI*2:dir+(Math.random()-.5)*1.1), sp=6+Math.random()*12;
+    CF.parts.push({x,y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp-4,w:6+Math.random()*7,h:8+Math.random()*10,r:Math.random()*6,vr:(Math.random()-.5)*.35,c:colors[i%colors.length],life:0}); } };
+  burst(0,H,140,-Math.PI/3); burst(W,H,140,-Math.PI*2/3); burst(W/2,H*0.35,120,null);
+  let t0=performance.now(), extra=0;
+  const tick=now=>{
+    const el=now-t0; ctx.clearRect(0,0,W,H);
+    if(el<2600 && el>extra){ extra+=500; for(let i=0;i<24;i++) CF.parts.push({x:Math.random()*W,y:-20,vx:(Math.random()-.5)*2,vy:2+Math.random()*3,w:6+Math.random()*7,h:8+Math.random()*10,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:colors[i%colors.length],life:0}); }
+    CF.parts.forEach(p=>{ p.vy+=0.22; p.vx*=0.99; p.vy*=0.99; p.x+=p.vx; p.y+=p.vy; p.r+=p.vr; p.life++;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.fillStyle=p.c; ctx.fillRect(-p.w/2,-p.h/2*Math.abs(Math.cos(p.life*0.1)),p.w,p.h*Math.abs(Math.cos(p.life*0.1))+1); ctx.restore(); });
+    CF.parts=CF.parts.filter(p=>p.y<H+40);
+    if(CF.parts.length || el<2600) CF.raf=requestAnimationFrame(tick); else ctx.clearRect(0,0,W,H);
+  };
+  CF.raf=requestAnimationFrame(tick);
+}
+function stopConfetti(){ cancelAnimationFrame(CF.raf); CF.parts=[]; const c=$('#confetti'); c.getContext('2d').setTransform(1,0,0,1,0,0); c.getContext('2d').clearRect(0,0,c.width,c.height); }
+
+render();
+</script>
+</body>
+</html>
