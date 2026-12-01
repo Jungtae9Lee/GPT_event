@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>출근길 지하철 생존</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+:root{
+  --g:#58cc02;--g-lip:#58a700;--g2:#89e219;--g-bg:#d7ffb8;
+  --b:#1cb0f6;--b-lip:#1899d6;--b-bg:#ddf4ff;--b-sel:#84d8ff;
+  --r:#ff4b4b;--r-lip:#ea2b2b;--r-bg:#ffdfe0;
+  --y:#ffc800;--y-lip:#e0a800;--o:#ff9600;--o-lip:#cd7900;--p:#ce82ff;--p-lip:#a568cc;--p-bg:#f3e1ff;
+  --ink:#3c3c3c;--title:#4b4b4b;--body:#777;--mute:#afafaf;--surf:#f7f7f7;--line:#e5e5e5;--dark:#100f3e;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#fff}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,system-ui,sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+.wrap{max-width:440px;margin:0 auto;padding:8px 16px 32px;min-height:100vh;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;justify-content:space-between;height:48px}
+.back{color:var(--b);font-weight:700;font-size:15px;text-decoration:none;padding:8px 4px 8px 0}
+.back:focus-visible,.btn:focus-visible,.tile:focus-visible,input:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:4px 10px;font-weight:700;font-size:13px;background:var(--p-bg);color:#9a4fd0;white-space:nowrap}
+.chip.blue{background:var(--b-bg);color:var(--b-lip)}.chip.green{background:var(--g-bg);color:var(--g-lip)}
+.chip.red{background:var(--r-bg);color:var(--r-lip)}.chip.orange{background:#ffefd6;color:var(--o-lip)}.chip.gray{background:var(--surf);color:var(--body)}
+h1{font-size:28px;font-weight:800;color:var(--title);letter-spacing:-.5px;line-height:1.25}
+h2{font-size:20px;font-weight:800;color:var(--title);letter-spacing:-.3px}
+p{color:var(--body);font-size:16px;line-height:1.55}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;padding:0 16px;border:0;border-radius:12px;background:var(--g);color:#fff;box-shadow:0 4px 0 var(--g-lip);font-family:inherit;font-weight:700;font-size:15px;letter-spacing:.8px;text-transform:uppercase;cursor:pointer;user-select:none;touch-action:manipulation}
+.btn:hover{filter:brightness(1.1)}
+.btn:active{transform:translateY(4px);box-shadow:none}
+.btn.sec{background:#fff;color:var(--b);border:2px solid var(--line);box-shadow:0 2px 0 var(--line)}
+.btn.sec:hover{filter:brightness(.9)}.btn.sec:active{transform:translateY(2px);box-shadow:none}
+.btn.blue{background:var(--b);box-shadow:0 4px 0 var(--b-lip)}
+.btn.red{background:var(--r);box-shadow:0 4px 0 var(--r-lip)}
+.btn.orange{background:var(--o);box-shadow:0 4px 0 var(--o-lip)}
+.btn.purple{background:var(--p);box-shadow:0 4px 0 var(--p-lip)}
+.btn.blue:active,.btn.red:active,.btn.orange:active,.btn.purple:active{box-shadow:none}
+.btn.sm{height:40px;font-size:14px}
+.btn:disabled,.btn:disabled:hover,.btn:disabled:active{background:var(--line);color:var(--mute);box-shadow:0 4px 0 var(--mute);transform:none;filter:none;cursor:default;border:0}
+.tile{background:#fff;border:2px solid var(--line);border-radius:16px;box-shadow:0 2px 0 var(--line);padding:16px}
+button.tile{font-family:inherit;color:inherit;text-align:left;cursor:pointer;touch-action:manipulation}
+button.tile:active{transform:translateY(2px);box-shadow:none}
+.tile.sel{border-color:var(--b-sel);box-shadow:0 2px 0 var(--b-sel);background:var(--b-bg)}
+.bar{position:relative;height:16px;border-radius:999px;background:var(--line);overflow:hidden}
+.bar>i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--g)}
+.bar>i::after{content:"";position:absolute;left:8px;right:8px;top:4px;height:4px;border-radius:4px;background:rgba(255,255,255,.35)}
+.screen{display:none;flex-direction:column;gap:16px;flex:1}
+.screen.on{display:flex}
+.hero{display:flex;flex-direction:column;gap:12px;padding-top:12px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:12px}
+.row>*{flex:1}
+.how{display:flex;flex-direction:column;gap:8px}
+.how li{list-style:none;display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--body);line-height:1.5}
+.how b{color:var(--ink)}
+.num{flex:none;width:24px;height:24px;border-radius:8px;background:var(--surf);border:2px solid var(--line);font-size:12px;font-weight:800;color:var(--title);display:flex;align-items:center;justify-content:center}
+.kbd{display:inline-block;min-width:22px;padding:0 6px;border:2px solid var(--line);border-bottom-width:4px;border-radius:8px;font-size:12px;font-weight:800;color:var(--title);text-align:center;line-height:18px;background:#fff}
+.result{align-items:stretch;text-align:center;padding-top:16px}
+.big{font-size:56px;font-weight:800;color:var(--title);letter-spacing:-1px;line-height:1}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{padding:12px 14px;text-align:left}
+.stat small{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-bottom:2px}
+.stat b{font-size:22px;font-weight:800;color:var(--title)}
+.newbest{align-self:center}
+.spacer{flex:1}
+.hud{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);padding:10px 16px;border-radius:12px;font-weight:800;font-size:15px;color:#fff;background:var(--ink);pointer-events:none;opacity:0;z-index:20;white-space:nowrap}
+.toast.show{opacity:1}
+
+.line{display:flex;align-items:center;gap:6px;overflow:hidden}
+.stop{flex:none;width:12px;height:12px;border-radius:6px;background:var(--line)}
+.stop.done{background:var(--g)}.stop.now{background:var(--y);box-shadow:0 0 0 3px #fff3c2}.stop.end{background:var(--b)}
+.seg{flex:1;height:4px;border-radius:2px;background:var(--line)}.seg.done{background:var(--g)}
+.car{background:var(--surf);border:2px solid var(--line);border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.bench{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.aisle{height:22px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--mute);letter-spacing:2px}
+.seat{padding:8px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:132px;position:relative}
+.seat svg{width:52px;height:56px}
+.seat .hint{font-size:12px;font-weight:700;color:var(--title);text-align:center;line-height:1.3;min-height:32px;display:flex;align-items:center}
+.seat .me{position:absolute;left:50%;transform:translateX(-50%);font-size:12px;font-weight:800;color:#fff;background:var(--g);border-radius:999px;padding:2px 8px;box-shadow:0 2px 0 var(--g-lip);white-space:nowrap}
+.bench.top .me{bottom:-12px}.bench.bot .me{top:-12px}
+.seat.leaving{background:#fff7d6;border-color:var(--y);box-shadow:0 2px 0 var(--y)}
+.seat.empty .hint{color:var(--g-lip)}
+.timer>i{background:var(--b);transition:none}
+.legend{font-size:13px;color:var(--body);line-height:1.5}
+.dayres{display:flex;flex-direction:column;gap:8px}
+.dayres .tile{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;font-weight:700}
+</style></head>
+<body><div class="wrap">
+<div class="topbar"><a class="back" href="../../index.html#gallery">← 참가작으로</a><span class="chip">B 트랙 · 게임</span></div>
+
+<section class="screen on" id="start">
+  <div class="hero">
+    <span class="chip blue" style="align-self:flex-start">2호선 · 신도림 → 시청</span>
+    <h1>출근길 지하철 생존</h1>
+    <p>10정거장 서서 가면 출근 전에 지쳐요. 누가 다음 역에서 내릴지 눈치껏 보고, 그 사람 앞에 먼저 서세요.</p>
+  </div>
+  <svg viewBox="0 0 340 120" style="width:100%;height:auto" aria-hidden="true">
+    <rect x="6" y="14" width="328" height="92" rx="22" fill="#ddf4ff" stroke="#84d8ff" stroke-width="3"/>
+    <rect x="22" y="30" width="62" height="44" rx="10" fill="#fff" stroke="#84d8ff" stroke-width="3"/>
+    <rect x="98" y="30" width="62" height="44" rx="10" fill="#fff" stroke="#84d8ff" stroke-width="3"/>
+    <rect x="174" y="30" width="62" height="44" rx="10" fill="#fff" stroke="#84d8ff" stroke-width="3"/>
+    <rect x="250" y="30" width="62" height="44" rx="10" fill="#fff" stroke="#84d8ff" stroke-width="3"/>
+    <rect x="6" y="84" width="328" height="10" fill="#58cc02"/>
+    <circle cx="53" cy="48" r="9" fill="#ffc800"/><rect x="42" y="58" width="22" height="16" rx="7" fill="#ff9600"/>
+    <circle cx="205" cy="48" r="9" fill="#ffc800"/><rect x="194" y="58" width="22" height="16" rx="7" fill="#ce82ff"/>
+    <circle cx="281" cy="48" r="9" fill="#ffc800"/><rect x="270" y="58" width="22" height="16" rx="7" fill="#58cc02"/>
+    <rect x="50" y="102" width="40" height="12" rx="6" fill="#4b4b4b"/><rect x="250" y="102" width="40" height="12" rx="6" fill="#4b4b4b"/>
+  </svg>
+  <ul class="how">
+    <li><span class="num">1</span><span>좌석 칸을 눌러 그 앞에 서요. <span class="kbd">←</span><span class="kbd">→</span><span class="kbd">↑</span><span class="kbd">↓</span> 또는 <span class="kbd">1</span>~<span class="kbd">6</span></span></li>
+    <li><span class="num">2</span><span><b>가방 챙기기, 노선도 확인</b>은 곧 내린다는 신호. <b>꿀잠, 노트북</b>은 한참 가요. 가끔 낚시도 있어요.</span></li>
+    <li><span class="num">3</span><span>역마다 5초. 빨리 정했으면 <span class="kbd">Space</span>로 바로 다음 역.</span></li>
+    <li><span class="num">4</span><span>월·수·금 사흘 출근. 일찍 앉을수록 점수가 커요.</span></li>
+  </ul>
+  <div class="spacer"></div>
+  <p id="bestStart" class="legend" style="text-align:center"></p>
+  <button class="btn" id="go">출근 시작</button>
+</section>
+
+<section class="screen" id="play">
+  <div class="hud">
+    <span class="chip blue" id="dayChip">월요일</span>
+    <span class="chip green" id="scoreChip">0점</span>
+    <span class="spacer"></span>
+    <b id="nextName" style="font-size:15px;color:var(--title)"></b>
+  </div>
+  <div class="line" id="line"></div>
+  <div class="bar timer"><i id="timer" style="width:100%"></i></div>
+  <div class="car">
+    <div class="bench top" id="benchTop"></div>
+    <div class="aisle">통로</div>
+    <div class="bench bot" id="benchBot"></div>
+  </div>
+  <p class="legend" id="msg">누가 먼저 내릴까요?</p>
+  <div class="spacer"></div>
+  <button class="btn blue" id="next">다음 역으로 <span class="kbd" style="border-color:rgba(255,255,255,.5);background:transparent;color:#fff">Space</span></button>
+</section>
+
+<section class="screen" id="dayEnd">
+  <div class="hero" style="text-align:center;align-items:center">
+    <span class="chip" id="deChip">월요일 결과</span>
+    <h1 id="deTitle">앉았다!</h1>
+    <p id="deText"></p>
+  </div>
+  <div class="tile" style="text-align:center"><div class="big" id="dePts">0</div><p>이번 출근 점수</p></div>
+  <div class="spacer"></div>
+  <button class="btn" id="deNext">다음 출근</button>
+</section>
+
+<section class="screen result" id="result">
+  <span class="chip orange newbest" id="newBest" hidden>새 최고 기록</span>
+  <h1 id="rTitle">일주일 출근 끝</h1>
+  <div class="tile"><div class="big" id="rScore">0</div><p>총점</p></div>
+  <div class="dayres" id="rDays"></div>
+  <div class="stats">
+    <div class="tile stat"><small>최고 점수</small><b id="rBest">0</b></div>
+    <div class="tile stat"><small>앉은 날</small><b id="rSat">0/3</b></div>
+  </div>
+  <div class="spacer"></div>
+  <button class="btn" id="again">다시 하기</button>
+  <button class="btn sec" id="home">처음으로</button>
+</section>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+function show(id){$$('.screen').forEach(e=>e.classList.toggle('on',e.id===id));window.scrollTo(0,0)}
+let AC=null;
+function audio(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){AC=null}return AC}
+function beep(f=440,d=.08,type='square',v=.04,when=0){const a=audio();if(!a)return;const t=a.currentTime+when;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02)}
+const sfx={good(){beep(660,.08,'square');beep(990,.1,'square',.04,.07)},bad(){beep(200,.18,'sawtooth',.04)},tap(){beep(520,.04,'triangle',.05)},win(){[523,659,784,1047].forEach((f,i)=>beep(f,.14,'square',.04,i*.1))},lose(){[392,330,262].forEach((f,i)=>beep(f,.2,'triangle',.06,i*.15))}};
+function saveBest(key,score,lowerIsBetter){const k='gpt-event:'+key+':best';const raw=localStorage.getItem(k);const b=raw===null?null:+raw;let isNew=false;if(b===null||(lowerIsBetter?score<b:score>b)){try{localStorage.setItem(k,score)}catch(e){}isNew=true;return{best:score,isNew}}return{best:b,isNew}}
+function loadBest(key){const raw=localStorage.getItem('gpt-event:'+key+':best');return raw===null?null:+raw}
+let toastT;function toast(msg,color){let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.appendChild(t)}t.textContent=msg;t.style.background=color||'#3c3c3c';t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1100)}
+const rnd=(a,b)=>a+Math.random()*(b-a);const ri=(a,b)=>Math.floor(rnd(a,b+1));const pick=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const KEY='subway-survival';
+const STATIONS=['신도림','문래','영등포구청','당산','합정','홍대입구','신촌','이대','아현','충정로','시청'];
+const LAST=STATIONS.length-1;
+const DAYS=['월요일','수요일','금요일'];
+const HINTS={
+  1:['가방 지퍼 닫는 중','엉덩이 들썩들썩','이어폰 빼는 중'],
+  2:['노선도 보는 중','창밖 역 이름 확인'],
+  3:['폰 게임 중','유튜브 보는 중','카톡 하는 중'],
+  5:['꿀잠 중','노트북 펼침','두꺼운 책 읽는 중']
+};
+const COLORS=['#ff9600','#ce82ff','#1cb0f6','#ff4b4b','#89e219','#ffc800','#4b4b4b'];
+const DECIDE=5000;
+let G;
+function bucket(r){return r<=1?1:r===2?2:r<=4?3:5}
+function newPassenger(now){
+  const dest=now+ri(1,LAST+3-now>9?9:LAST+3-now);
+  return{dest,color:pick(COLORS),noisy:Math.random()<.2,seed:Math.random()};
+}
+function hintOf(p){
+  let b=bucket(p.dest-G.stop);
+  if(p.noisy){const opts=[1,2,3,5].filter(x=>x!==b);b=opts[Math.floor(p.seed*opts.length)]}
+  const list=HINTS[b];return list[Math.floor(p.seed*97)%list.length];
+}
+function startGame(){G={day:0,total:0,days:[]};startDay();}
+function startDay(){
+  G.stop=0;G.pos=ri(0,5);G.seated=false;G.leaving=[];
+  G.seats=Array.from({length:6},()=>newPassenger(0));
+  // 하루에 최소 한 명은 1~2역 안에 내리게
+  G.seats[ri(0,5)].dest=ri(1,2);
+  show('play');$('#dayChip').textContent=DAYS[G.day]+' 출근';
+  $('#msg').textContent='누가 먼저 내릴까요? 그 사람 앞에 서세요.';
+  render();startTimer();
+}
+function startTimer(){G.t0=performance.now();cancelAnimationFrame(G.raf);const loop=()=>{const left=Math.max(0,1-(performance.now()-G.t0)/DECIDE);$('#timer').style.width=(left*100)+'%';if(left<=0){arrive();return}G.raf=requestAnimationFrame(loop)};G.raf=requestAnimationFrame(loop)}
+function person(p,empty){
+  if(empty)return `<svg viewBox="0 0 52 56"><rect x="6" y="30" width="40" height="20" rx="8" fill="#d7ffb8" stroke="#58cc02" stroke-width="3"/><text x="26" y="44" text-anchor="middle" font-size="11" font-weight="800" fill="#58a700">빈자리</text></svg>`;
+  const sleepy=hintOf(p)==='꿀잠 중';
+  return `<svg viewBox="0 0 52 56"><rect x="10" y="30" width="32" height="24" rx="11" fill="${p.color}"/><circle cx="26" cy="18" r="13" fill="#ffc800"/>${sleepy?'<rect x="18" y="17" width="6" height="3" rx="1.5" fill="#4b4b4b"/><rect x="28" y="17" width="6" height="3" rx="1.5" fill="#4b4b4b"/>':'<circle cx="21" cy="17" r="2.6" fill="#4b4b4b"/><circle cx="31" cy="17" r="2.6" fill="#4b4b4b"/>'}<rect x="22" y="23" width="8" height="3" rx="1.5" fill="#4b4b4b"/></svg>`;
+}
+function render(){
+  const lineEl=$('#line');let h='';
+  for(let i=0;i<=LAST;i++){h+=`<span class="stop ${i<G.stop+1&&i<=G.stop?'done':''} ${i===G.stop+1?'now':''} ${i===LAST?'end':''}" title="${STATIONS[i]}"></span>`;if(i<LAST)h+=`<span class="seg ${i<G.stop?'done':''}"></span>`}
+  lineEl.innerHTML=h;
+  $('#nextName').textContent='다음 역 · '+STATIONS[G.stop+1]+(G.stop+1===LAST?' (회사)':'');
+  $('#scoreChip').textContent=G.total+'점';
+  const mk=i=>{const p=G.seats[i];const lv=G.leaving.includes(i);return `<button class="tile seat ${G.pos===i?'sel':''} ${lv?'leaving':''}" data-i="${i}" aria-label="${i+1}번 좌석 앞에 서기">${person(p,lv)}<span class="hint">${lv?'곧 비어요':esc(hintOf(p))}</span>${G.pos===i?'<span class="me">나</span>':''}</button>`};
+  $('#benchTop').innerHTML=[0,1,2].map(mk).join('');
+  $('#benchBot').innerHTML=[3,4,5].map(mk).join('');
+}
+function moveTo(i){if(G.busy||i<0||i>5)return;G.pos=i;sfx.tap();render()}
+function arrive(){
+  if(G.busy)return;G.busy=true;cancelAnimationFrame(G.raf);
+  G.stop++;
+  const leavers=G.seats.map((p,i)=>p.dest<=G.stop?i:-1).filter(i=>i>=0);
+  G.leaving=leavers;render();
+  const name=STATIONS[G.stop];
+  if(leavers.includes(G.pos)){
+    G.seated=true;const pts=(LAST-G.stop)*10+10;sfx.win();
+    $('#msg').textContent=name+'역. 내 앞자리가 비었어요!';
+    setTimeout(()=>endDay(pts),900);return;
+  }
+  if(leavers.length){sfx.bad();$('#msg').textContent=`${name}역. ${leavers.length}명 내렸는데 옆 사람이 먼저 앉았어요.`}
+  else{beep(440,.06,'triangle');$('#msg').textContent=name+'역. 아무도 안 내렸어요.'}
+  if(G.stop>=LAST){setTimeout(()=>endDay(0),900);return}
+  setTimeout(()=>{leavers.forEach(i=>G.seats[i]=newPassenger(G.stop));G.leaving=[];G.busy=false;render();startTimer()},800);
+}
+function endDay(pts){
+  G.busy=false;G.total+=pts;G.days.push({pts,stop:G.seated?STATIONS[G.stop]:null});
+  $('#deChip').textContent=DAYS[G.day]+' 결과';
+  if(G.seated){$('#deTitle').textContent='앉았다!';$('#deText').textContent=`${STATIONS[G.stop]}역부터 ${LAST-G.stop}정거장 앉아서 갔어요.`}
+  else{$('#deTitle').textContent='끝까지 서서 왔어요';$('#deText').textContent='다리가 후들후들. 내일은 눈치를 더 보세요.'}
+  $('#dePts').textContent='+'+pts;
+  G.day++;$('#deNext').textContent=G.day<DAYS.length?DAYS[G.day]+' 출근':'결과 보기';
+  show('dayEnd');
+}
+function finish(){
+  const b=saveBest(KEY,G.total);
+  $('#rScore').textContent=G.total;$('#rBest').textContent=b.best;$('#newBest').hidden=!b.isNew;
+  const sat=G.days.filter(d=>d.stop).length;$('#rSat').textContent=sat+'/3';
+  $('#rTitle').textContent=sat===3?'출근길 고수':sat>=1?'일주일 출근 끝':'다리가 남아나질 않아요';
+  $('#rDays').innerHTML=G.days.map((d,i)=>`<div class="tile"><span>${DAYS[i]}</span><span class="chip ${d.stop?'green':'gray'}">${d.stop?d.stop+'역 착석':'서서 감'}</span><span>+${d.pts}</span></div>`).join('');
+  (G.total>0?sfx.win:sfx.lose)();show('result');
+}
+function startScreen(){const b=loadBest(KEY);$('#bestStart').textContent=b===null?'':'최고 점수 '+b+'점';show('start')}
+$('#go').onclick=startGame;$('#again').onclick=startGame;$('#home').onclick=startScreen;
+$('#next').onclick=arrive;
+$('#deNext').onclick=()=>G.day<DAYS.length?startDay():finish();
+document.addEventListener('click',e=>{const s=e.target.closest('.seat');if(s)moveTo(+s.dataset.i)});
+document.addEventListener('keydown',e=>{
+  if(!$('#play').classList.contains('on')||!G)return;
+  const k=e.key;
+  if(k>='1'&&k<='6'){moveTo(+k-1);e.preventDefault()}
+  else if(k==='ArrowLeft'){moveTo(G.pos%3===0?G.pos:G.pos-1);e.preventDefault()}
+  else if(k==='ArrowRight'){moveTo(G.pos%3===2?G.pos:G.pos+1);e.preventDefault()}
+  else if(k==='ArrowUp'){moveTo(G.pos>=3?G.pos-3:G.pos);e.preventDefault()}
+  else if(k==='ArrowDown'){moveTo(G.pos<3?G.pos+3:G.pos);e.preventDefault()}
+  else if(k===' '||k==='Enter'){arrive();e.preventDefault()}
+});
+startScreen();
+</script>
+</body></html>

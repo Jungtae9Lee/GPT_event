@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>결재 받기 퍼즐</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+:root{
+  --g:#58cc02;--g-lip:#58a700;--g2:#89e219;--g-bg:#d7ffb8;
+  --b:#1cb0f6;--b-lip:#1899d6;--b-bg:#ddf4ff;--b-sel:#84d8ff;
+  --r:#ff4b4b;--r-lip:#ea2b2b;--r-bg:#ffdfe0;
+  --y:#ffc800;--y-lip:#e0a800;--o:#ff9600;--o-lip:#cd7900;--p:#ce82ff;--p-lip:#a568cc;--p-bg:#f3e1ff;
+  --ink:#3c3c3c;--title:#4b4b4b;--body:#777;--mute:#afafaf;--surf:#f7f7f7;--line:#e5e5e5;--dark:#100f3e;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#fff}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,system-ui,sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+.wrap{max-width:440px;margin:0 auto;padding:8px 16px 32px;min-height:100vh;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;justify-content:space-between;height:48px}
+.back{color:var(--b);font-weight:700;font-size:15px;text-decoration:none;padding:8px 4px 8px 0}
+.back:focus-visible,.btn:focus-visible,.tile:focus-visible,input:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:4px 10px;font-weight:700;font-size:13px;background:var(--p-bg);color:#9a4fd0;white-space:nowrap}
+.chip.blue{background:var(--b-bg);color:var(--b-lip)}.chip.green{background:var(--g-bg);color:var(--g-lip)}
+.chip.red{background:var(--r-bg);color:var(--r-lip)}.chip.orange{background:#ffefd6;color:var(--o-lip)}.chip.gray{background:var(--surf);color:var(--body)}
+h1{font-size:28px;font-weight:800;color:var(--title);letter-spacing:-.5px;line-height:1.25}
+h2{font-size:20px;font-weight:800;color:var(--title);letter-spacing:-.3px}
+p{color:var(--body);font-size:16px;line-height:1.55}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;padding:0 16px;border:0;border-radius:12px;background:var(--g);color:#fff;box-shadow:0 4px 0 var(--g-lip);font-family:inherit;font-weight:700;font-size:15px;letter-spacing:.8px;text-transform:uppercase;cursor:pointer;user-select:none;touch-action:manipulation}
+.btn:hover{filter:brightness(1.1)}
+.btn:active{transform:translateY(4px);box-shadow:none}
+.btn.sec{background:#fff;color:var(--b);border:2px solid var(--line);box-shadow:0 2px 0 var(--line)}
+.btn.sec:hover{filter:brightness(.9)}.btn.sec:active{transform:translateY(2px);box-shadow:none}
+.btn.blue{background:var(--b);box-shadow:0 4px 0 var(--b-lip)}
+.btn.red{background:var(--r);box-shadow:0 4px 0 var(--r-lip)}
+.btn.orange{background:var(--o);box-shadow:0 4px 0 var(--o-lip)}
+.btn.purple{background:var(--p);box-shadow:0 4px 0 var(--p-lip)}
+.btn.blue:active,.btn.red:active,.btn.orange:active,.btn.purple:active{box-shadow:none}
+.btn.sm{height:40px;font-size:14px}
+.btn:disabled,.btn:disabled:hover,.btn:disabled:active{background:var(--line);color:var(--mute);box-shadow:0 4px 0 var(--mute);transform:none;filter:none;cursor:default;border:0}
+.tile{background:#fff;border:2px solid var(--line);border-radius:16px;box-shadow:0 2px 0 var(--line);padding:16px}
+button.tile{font-family:inherit;color:inherit;text-align:left;cursor:pointer;touch-action:manipulation}
+button.tile:active{transform:translateY(2px);box-shadow:none}
+.tile.sel{border-color:var(--b-sel);box-shadow:0 2px 0 var(--b-sel);background:var(--b-bg)}
+.bar{position:relative;height:16px;border-radius:999px;background:var(--line);overflow:hidden}
+.bar>i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--g)}
+.bar>i::after{content:"";position:absolute;left:8px;right:8px;top:4px;height:4px;border-radius:4px;background:rgba(255,255,255,.35)}
+.screen{display:none;flex-direction:column;gap:16px;flex:1}
+.screen.on{display:flex}
+.hero{display:flex;flex-direction:column;gap:12px;padding-top:12px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:12px}
+.row>*{flex:1}
+.how{display:flex;flex-direction:column;gap:8px}
+.how li{list-style:none;display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--body);line-height:1.5}
+.how b{color:var(--ink)}
+.num{flex:none;width:24px;height:24px;border-radius:8px;background:var(--surf);border:2px solid var(--line);font-size:12px;font-weight:800;color:var(--title);display:flex;align-items:center;justify-content:center}
+.kbd{display:inline-block;min-width:22px;padding:0 6px;border:2px solid var(--line);border-bottom-width:4px;border-radius:8px;font-size:12px;font-weight:800;color:var(--title);text-align:center;line-height:18px;background:#fff}
+.result{align-items:stretch;text-align:center;padding-top:16px}
+.big{font-size:56px;font-weight:800;color:var(--title);letter-spacing:-1px;line-height:1}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{padding:12px 14px;text-align:left}
+.stat small{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-bottom:2px}
+.stat b{font-size:22px;font-weight:800;color:var(--title)}
+.newbest{align-self:center}
+.spacer{flex:1}
+.hud{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);padding:10px 16px;border-radius:12px;font-weight:800;font-size:15px;color:#fff;background:var(--ink);pointer-events:none;opacity:0;z-index:20;white-space:nowrap}
+.toast.show{opacity:1}
+
+.boss{display:flex;gap:14px;align-items:center;padding:14px}
+.boss svg{width:92px;height:92px;flex:none}
+.boss .who{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
+.moodword{font-size:22px;font-weight:800;color:var(--title)}
+.gauge{position:relative;height:24px;border-radius:12px;background:var(--line);overflow:visible}
+.gauge>i{position:absolute;left:0;top:0;bottom:0;border-radius:12px;background:var(--g)}
+.gauge>i::after{content:"";position:absolute;left:8px;right:8px;top:5px;height:5px;border-radius:4px;background:rgba(255,255,255,.35)}
+.need{position:absolute;top:-6px;bottom:-6px;width:4px;border-radius:2px;background:var(--title);transform:translateX(-2px)}
+.need span{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:800;color:var(--title);white-space:nowrap}
+.event{min-height:24px;font-weight:700;font-size:14px;color:var(--body)}
+.docs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.doc{padding:12px 10px;display:flex;flex-direction:column;gap:8px;min-height:138px}
+.doc svg{width:34px;height:40px}
+.doc b{font-size:15px;font-weight:800;color:var(--title);line-height:1.25}
+.doc small{font-size:12px;font-weight:700;color:var(--body)}
+.doc .k{position:absolute}
+.doc.gone{visibility:hidden}
+.verdict{display:flex;align-items:center;justify-content:center;height:46px;border-radius:12px;font-weight:800;font-size:17px}
+.verdict.ok{background:var(--g-bg);color:var(--g-lip)}.verdict.no{background:var(--r-bg);color:var(--r-lip)}.verdict.wait{background:var(--surf);color:var(--mute)}
+.log{display:flex;flex-direction:column;gap:6px}
+.log .tile{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font-weight:700;font-size:14px}
+</style></head>
+<body><div class="wrap">
+<div class="topbar"><a class="back" href="../../index.html#gallery">← 참가작으로</a><span class="chip">B 트랙 · 게임</span></div>
+<section class="screen on" id="start">
+  <div class="hero">
+    <span class="chip orange" style="align-self:flex-start">퍼즐 · 타이밍</span>
+    <h1>결재 받기 퍼즐</h1>
+    <p>부장님 기분은 시시각각 변해요. 서류마다 필요한 기분이 다르니, 기분이 올라온 순간을 노려 제출하세요.</p>
+  </div>
+  <ul class="how">
+    <li><span class="num">1</span><span>책상 위 서류 3장 중 하나를 고르세요. <span class="kbd">1</span><span class="kbd">2</span><span class="kbd">3</span></span></li>
+    <li><span class="num">2</span><span>게이지의 검은 선이 그 서류의 <b>통과 기준</b>이에요. 기분이 선을 넘었을 때 <b>제출</b>. <span class="kbd">Enter</span></span></li>
+    <li><span class="num">3</span><span>승인되면 기분이 조금 오르고 연속 승인 보너스. 반려되면 기분이 뚝 떨어지고 서류는 파쇄.</span></li>
+    <li><span class="num">4</span><span>75초 안에 서류 8장을 처리하세요.</span></li>
+  </ul>
+  <div class="spacer"></div>
+  <p id="bestStart" style="text-align:center;font-size:14px"></p>
+  <button class="btn" id="go">결재판 들고 가기</button>
+</section>
+
+<section class="screen" id="play">
+  <div class="hud">
+    <span class="chip blue" id="timeChip">75초</span>
+    <span class="chip green" id="scoreChip">0점</span>
+    <span class="chip orange" id="comboChip" hidden>연속 0</span>
+    <span class="spacer"></span>
+    <span class="chip gray" id="leftChip">남은 서류 8</span>
+  </div>
+  <div class="tile boss">
+    <svg viewBox="0 0 92 92" id="face"></svg>
+    <div class="who">
+      <small style="font-size:13px;font-weight:700;color:var(--mute)">김 부장님 기분</small>
+      <span class="moodword" id="moodWord">보통</span>
+      <div class="event" id="event">모니터를 보고 계세요.</div>
+    </div>
+  </div>
+  <div style="padding-top:18px"><div class="gauge" id="gauge"><i id="mood" style="width:50%"></i><div class="need" id="need" hidden><span id="needTxt"></span></div></div></div>
+  <div class="verdict wait" id="verdict">서류를 고르세요</div>
+  <div class="docs" id="docs"></div>
+  <div class="spacer"></div>
+  <button class="btn" id="submit" disabled>제출하기</button>
+</section>
+
+<section class="screen result" id="result">
+  <span class="chip orange newbest" id="newBest" hidden>새 최고 기록</span>
+  <h1 id="rTitle">퇴근 시간</h1>
+  <p id="rText"></p>
+  <div class="tile"><div class="big" id="rScore">0</div><p>결재 점수</p></div>
+  <div class="stats">
+    <div class="tile stat"><small>승인</small><b id="rOk">0</b></div>
+    <div class="tile stat"><small>최고 점수</small><b id="rBest">0</b></div>
+  </div>
+  <div class="log" id="rLog"></div>
+  <div class="spacer"></div>
+  <button class="btn" id="again">다시 하기</button>
+  <button class="btn sec" id="home">처음으로</button>
+</section>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+function show(id){$$('.screen').forEach(e=>e.classList.toggle('on',e.id===id));window.scrollTo(0,0)}
+let AC=null;
+function audio(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){AC=null}return AC}
+function beep(f=440,d=.08,type='square',v=.04,when=0){const a=audio();if(!a)return;const t=a.currentTime+when;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02)}
+const sfx={good(){beep(660,.08,'square');beep(990,.1,'square',.04,.07)},bad(){beep(200,.18,'sawtooth',.04)},tap(){beep(520,.04,'triangle',.05)},win(){[523,659,784,1047].forEach((f,i)=>beep(f,.14,'square',.04,i*.1))},lose(){[392,330,262].forEach((f,i)=>beep(f,.2,'triangle',.06,i*.15))}};
+function saveBest(key,score,lowerIsBetter){const k='gpt-event:'+key+':best';const raw=localStorage.getItem(k);const b=raw===null?null:+raw;let isNew=false;if(b===null||(lowerIsBetter?score<b:score>b)){try{localStorage.setItem(k,score)}catch(e){}isNew=true;return{best:score,isNew}}return{best:b,isNew}}
+function loadBest(key){const raw=localStorage.getItem('gpt-event:'+key+':best');return raw===null?null:+raw}
+let toastT;function toast(msg,color){let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.appendChild(t)}t.textContent=msg;t.style.background=color||'#3c3c3c';t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1100)}
+const rnd=(a,b)=>a+Math.random()*(b-a);const ri=(a,b)=>Math.floor(rnd(a,b+1));const pick=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const KEY='approval-puzzle',TIME=75,TOTAL=8;
+const TYPES=[
+  {name:'야근 식대',need:30,pts:100,c:'#89e219'},
+  {name:'비품 구매',need:45,pts:150,c:'#1cb0f6'},
+  {name:'주간 보고서',need:55,pts:200,c:'#ffc800'},
+  {name:'출장 신청',need:65,pts:250,c:'#ff9600'},
+  {name:'휴가 신청',need:75,pts:300,c:'#ce82ff'},
+  {name:'예산 증액',need:85,pts:400,c:'#ff4b4b'}];
+const EVENTS=[
+  ['커피를 한 모금 드셨어요',18],['점심이 맛있었대요',15],['칭찬 메일을 받으셨어요',22],['주식이 올랐대요',16],
+  ['임원 회의에 불려가셨어요',-24],['전화로 한 소리 들으셨어요',-20],['프린터가 또 고장',-14],['허리가 쑤신대요',-12]];
+let G;
+function startGame(){
+  const pool=[];for(let i=0;i<TOTAL;i++)pool.push(TYPES[i<2?ri(0,2):ri(0,5)]);
+  G={mood:50,target:60,nextT:2,nextEv:5,left:TIME,score:0,combo:0,queue:shuffle(pool).map((t,i)=>({...t,id:i})),hand:[],sel:-1,busy:false,log:[],last:performance.now()};
+  G.hand=G.queue.splice(0,3);
+  show('play');$('#event').textContent='모니터를 보고 계세요.';setVerdict('wait','서류를 고르세요');
+  renderDocs();cancelAnimationFrame(G.raf);G.raf=requestAnimationFrame(tick);
+}
+function moodWord(m){return m>=85?'싱글벙글':m>=70?'기분 좋음':m>=50?'보통':m>=30?'예민함':'폭발 직전'}
+function moodColor(m){return m>=70?'#58cc02':m>=50?'#ffc800':m>=30?'#ff9600':'#ff4b4b'}
+function face(m){
+  const c=moodColor(m);const brow=(50-m)/50*6;const curve=(m-50)/50*10;
+  return `<rect x="10" y="10" width="72" height="74" rx="30" fill="#ffc800"/><rect x="14" y="6" width="64" height="18" rx="9" fill="#4b4b4b"/>
+  <rect x="24" y="${34-brow}" width="16" height="5" rx="2.5" fill="#4b4b4b" transform="rotate(${brow*2} 32 36)"/><rect x="52" y="${34-brow}" width="16" height="5" rx="2.5" fill="#4b4b4b" transform="rotate(${-brow*2} 60 36)"/>
+  <circle cx="32" cy="46" r="4.5" fill="#4b4b4b"/><circle cx="60" cy="46" r="4.5" fill="#4b4b4b"/>
+  <path d="M32 ${64-curve/2} Q46 ${64+curve} 60 ${64-curve/2}" stroke="#4b4b4b" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <rect x="6" y="80" width="80" height="10" rx="5" fill="${c}"/>`;
+}
+function tick(now){
+  const dt=Math.min(.1,(now-G.last)/1000);G.last=now;
+  G.left-=dt;G.nextT-=dt;G.nextEv-=dt;
+  if(G.nextT<=0){G.target=rnd(12,98);G.nextT=rnd(1.8,3.6)}
+  if(G.nextEv<=0){const e=pick(EVENTS);G.mood=Math.max(0,Math.min(100,G.mood+e[1]));G.target=Math.max(5,Math.min(100,G.target+e[1]));$('#event').textContent=e[0]+(e[1]>0?' · 기분 ↑':' · 기분 ↓');G.nextEv=rnd(5,9)}
+  const d=G.target-G.mood;G.mood+=Math.sign(d)*Math.min(Math.abs(d),22*dt);
+  draw();
+  if(G.left<=0){finish(false);return}
+  G.raf=requestAnimationFrame(tick);
+}
+function draw(){
+  const m=G.mood;$('#mood').style.width=m+'%';$('#mood').style.background=moodColor(m);
+  $('#moodWord').textContent=moodWord(m);$('#face').innerHTML=face(m);
+  $('#timeChip').textContent=Math.ceil(Math.max(0,G.left))+'초';
+  const d=G.hand[G.sel];
+  if(d&&!G.busy){const ok=m>=d.need;$('#verdict').className='verdict '+(ok?'ok':'wait');$('#verdict').textContent=ok?'지금이에요!':'기분이 '+(d.need-Math.floor(m))+' 모자라요'}
+}
+function setVerdict(c,t){$('#verdict').className='verdict '+c;$('#verdict').textContent=t}
+function docSvg(c){return `<svg viewBox="0 0 34 40"><rect x="2" y="2" width="30" height="36" rx="6" fill="#fff" stroke="${c}" stroke-width="3"/><rect x="8" y="10" width="18" height="3" rx="1.5" fill="${c}"/><rect x="8" y="17" width="14" height="3" rx="1.5" fill="#e5e5e5"/><rect x="8" y="24" width="18" height="3" rx="1.5" fill="#e5e5e5"/></svg>`}
+function renderDocs(){
+  $('#docs').innerHTML=[0,1,2].map(i=>{const d=G.hand[i];if(!d)return `<div class="tile doc gone"></div>`;return `<button class="tile doc ${G.sel===i?'sel':''}" data-i="${i}">${docSvg(d.c)}<b>${d.name}</b><small>기준 ${d.need} · ${d.pts}점</small></button>`}).join('');
+  const d=G.hand[G.sel];
+  $('#need').hidden=!d;if(d){$('#need').style.left=d.need+'%';$('#needTxt').textContent='기준 '+d.need}
+  $('#submit').disabled=!d||G.busy;
+  $('#scoreChip').textContent=G.score+'점';
+  $('#leftChip').textContent='남은 서류 '+(G.hand.filter(Boolean).length+G.queue.length);
+  $('#comboChip').hidden=G.combo<2;$('#comboChip').textContent='연속 '+G.combo;
+  if(!d&&!G.busy)setVerdict('wait','서류를 고르세요');
+}
+function select(i){if(G.busy||!G.hand[i])return;G.sel=i;sfx.tap();renderDocs();draw()}
+function submit(){
+  const d=G.hand[G.sel];if(!d||G.busy)return;
+  G.busy=true;const ok=G.mood>=d.need;
+  if(ok){G.combo++;const bonus=G.combo>=2?(G.combo-1)*50:0;G.score+=d.pts+bonus;G.mood=Math.min(100,G.mood+6);G.target=Math.min(100,G.target+6);sfx.good();setVerdict('ok',`승인! +${d.pts}${bonus?' (연속 +'+bonus+')':''}`)}
+  else{G.combo=0;G.score=Math.max(0,G.score-50);G.mood=Math.max(0,G.mood-15);G.target=Math.max(5,G.target-15);sfx.bad();setVerdict('no','반려... −50')}
+  G.log.push({name:d.name,ok});
+  G.hand[G.sel]=null;G.sel=-1;renderDocs();
+  setTimeout(()=>{
+    if(!$('#play').classList.contains('on'))return;
+    G.busy=false;
+    for(let i=0;i<3;i++)if(!G.hand[i]&&G.queue.length)G.hand[i]=G.queue.shift();
+    if(!G.hand.some(Boolean)){finish(true);return}
+    renderDocs();
+  },900);
+}
+function finish(done){
+  cancelAnimationFrame(G.raf);
+  const okN=G.log.filter(l=>l.ok).length;
+  const timeBonus=done?Math.floor(Math.max(0,G.left))*5:0;G.score+=timeBonus;
+  const b=saveBest(KEY,G.score);
+  $('#rScore').textContent=G.score;$('#rOk').textContent=okN+'/'+TOTAL;$('#rBest').textContent=b.best;$('#newBest').hidden=!b.isNew;
+  $('#rTitle').textContent=okN>=7?'결재의 달인':okN>=4?'무난한 하루':'내일 다시 올게요...';
+  $('#rText').textContent=done?`서류를 다 처리했어요. 남은 시간 보너스 +${timeBonus}`:'시간이 다 됐어요. 부장님이 퇴근하셨어요.';
+  $('#rLog').innerHTML=G.log.map(l=>`<div class="tile"><span>${l.name}</span><span class="chip ${l.ok?'green':'red'}">${l.ok?'승인':'반려'}</span></div>`).join('');
+  (okN>=4?sfx.win:sfx.lose)();show('result');
+}
+function startScreen(){const b=loadBest(KEY);$('#bestStart').textContent=b===null?'':'최고 점수 '+b+'점';show('start')}
+$('#go').onclick=startGame;$('#again').onclick=startGame;$('#home').onclick=startScreen;$('#submit').onclick=submit;
+$('#docs').addEventListener('click',e=>{const t=e.target.closest('.doc[data-i]');if(t)select(+t.dataset.i)});
+document.addEventListener('keydown',e=>{
+  if(!$('#play').classList.contains('on'))return;
+  if(e.key>='1'&&e.key<='3'){select(+e.key-1);e.preventDefault()}
+  else if(e.key==='Enter'||e.key===' '){submit();e.preventDefault()}
+});
+startScreen();
+</script>
+</body></html>

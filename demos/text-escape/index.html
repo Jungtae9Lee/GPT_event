@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>텍스트 방탈출</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+:root{
+  --g:#58cc02;--g-lip:#58a700;--g2:#89e219;--g-bg:#d7ffb8;
+  --b:#1cb0f6;--b-lip:#1899d6;--b-bg:#ddf4ff;--b-sel:#84d8ff;
+  --r:#ff4b4b;--r-lip:#ea2b2b;--r-bg:#ffdfe0;
+  --y:#ffc800;--y-lip:#e0a800;--o:#ff9600;--o-lip:#cd7900;--p:#ce82ff;--p-lip:#a568cc;--p-bg:#f3e1ff;
+  --ink:#3c3c3c;--title:#4b4b4b;--body:#777;--mute:#afafaf;--surf:#f7f7f7;--line:#e5e5e5;--dark:#100f3e;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#fff}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,system-ui,sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+.wrap{max-width:440px;margin:0 auto;padding:8px 16px 32px;min-height:100vh;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;justify-content:space-between;height:48px}
+.back{color:var(--b);font-weight:700;font-size:15px;text-decoration:none;padding:8px 4px 8px 0}
+.back:focus-visible,.btn:focus-visible,.tile:focus-visible,input:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:4px 10px;font-weight:700;font-size:13px;background:var(--p-bg);color:#9a4fd0;white-space:nowrap}
+.chip.blue{background:var(--b-bg);color:var(--b-lip)}.chip.green{background:var(--g-bg);color:var(--g-lip)}
+.chip.red{background:var(--r-bg);color:var(--r-lip)}.chip.orange{background:#ffefd6;color:var(--o-lip)}.chip.gray{background:var(--surf);color:var(--body)}
+h1{font-size:28px;font-weight:800;color:var(--title);letter-spacing:-.5px;line-height:1.25}
+h2{font-size:20px;font-weight:800;color:var(--title);letter-spacing:-.3px}
+p{color:var(--body);font-size:16px;line-height:1.55}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;padding:0 16px;border:0;border-radius:12px;background:var(--g);color:#fff;box-shadow:0 4px 0 var(--g-lip);font-family:inherit;font-weight:700;font-size:15px;letter-spacing:.8px;text-transform:uppercase;cursor:pointer;user-select:none;touch-action:manipulation}
+.btn:hover{filter:brightness(1.1)}
+.btn:active{transform:translateY(4px);box-shadow:none}
+.btn.sec{background:#fff;color:var(--b);border:2px solid var(--line);box-shadow:0 2px 0 var(--line)}
+.btn.sec:hover{filter:brightness(.9)}.btn.sec:active{transform:translateY(2px);box-shadow:none}
+.btn.blue{background:var(--b);box-shadow:0 4px 0 var(--b-lip)}
+.btn.red{background:var(--r);box-shadow:0 4px 0 var(--r-lip)}
+.btn.orange{background:var(--o);box-shadow:0 4px 0 var(--o-lip)}
+.btn.purple{background:var(--p);box-shadow:0 4px 0 var(--p-lip)}
+.btn.blue:active,.btn.red:active,.btn.orange:active,.btn.purple:active{box-shadow:none}
+.btn.sm{height:40px;font-size:14px}
+.btn:disabled,.btn:disabled:hover,.btn:disabled:active{background:var(--line);color:var(--mute);box-shadow:0 4px 0 var(--mute);transform:none;filter:none;cursor:default;border:0}
+.tile{background:#fff;border:2px solid var(--line);border-radius:16px;box-shadow:0 2px 0 var(--line);padding:16px}
+button.tile{font-family:inherit;color:inherit;text-align:left;cursor:pointer;touch-action:manipulation}
+button.tile:active{transform:translateY(2px);box-shadow:none}
+.tile.sel{border-color:var(--b-sel);box-shadow:0 2px 0 var(--b-sel);background:var(--b-bg)}
+.bar{position:relative;height:16px;border-radius:999px;background:var(--line);overflow:hidden}
+.bar>i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--g)}
+.bar>i::after{content:"";position:absolute;left:8px;right:8px;top:4px;height:4px;border-radius:4px;background:rgba(255,255,255,.35)}
+.screen{display:none;flex-direction:column;gap:16px;flex:1}
+.screen.on{display:flex}
+.hero{display:flex;flex-direction:column;gap:12px;padding-top:12px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:12px}
+.row>*{flex:1}
+.how{display:flex;flex-direction:column;gap:8px}
+.how li{list-style:none;display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--body);line-height:1.5}
+.how b{color:var(--ink)}
+.num{flex:none;width:24px;height:24px;border-radius:8px;background:var(--surf);border:2px solid var(--line);font-size:12px;font-weight:800;color:var(--title);display:flex;align-items:center;justify-content:center}
+.kbd{display:inline-block;min-width:22px;padding:0 6px;border:2px solid var(--line);border-bottom-width:4px;border-radius:8px;font-size:12px;font-weight:800;color:var(--title);text-align:center;line-height:18px;background:#fff}
+.result{align-items:stretch;text-align:center;padding-top:16px}
+.big{font-size:56px;font-weight:800;color:var(--title);letter-spacing:-1px;line-height:1}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{padding:12px 14px;text-align:left}
+.stat small{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-bottom:2px}
+.stat b{font-size:22px;font-weight:800;color:var(--title)}
+.newbest{align-self:center}
+.spacer{flex:1}
+.hud{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);padding:10px 16px;border-radius:12px;font-weight:800;font-size:15px;color:#fff;background:var(--ink);pointer-events:none;opacity:0;z-index:20;white-space:nowrap}
+.toast.show{opacity:1}
+
+.term{background:var(--dark);border-radius:20px;padding:14px;height:46vh;min-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;box-shadow:0 4px 0 #06052a}
+.msg{color:#fff;font-size:15px;line-height:1.6;font-weight:500;white-space:pre-wrap}
+.msg.sys{color:#ffc800;font-weight:700}
+.msg.good{color:#89e219;font-weight:700}
+.cmd{align-self:flex-end;background:var(--b);color:#fff;border-radius:12px 12px 4px 12px;padding:6px 12px;font-weight:700;font-size:14px;max-width:80%}
+.inbar{display:flex;gap:8px}
+.inbar input{flex:1;min-width:0;height:50px;border:2px solid var(--line);border-radius:12px;padding:0 14px;font-family:inherit;font-size:16px;font-weight:600;color:var(--ink);background:var(--surf)}
+.inbar .btn{width:auto;flex:none}
+.sugs{display:flex;flex-wrap:wrap;gap:8px}
+.sug{height:40px;padding:0 14px;border-radius:12px;border:2px solid var(--line);box-shadow:0 2px 0 var(--line);background:#fff;font-family:inherit;font-weight:700;font-size:14px;color:var(--title);cursor:pointer;touch-action:manipulation}
+.sug:hover{filter:brightness(.95)}.sug:active{transform:translateY(2px);box-shadow:none}
+.sug.act{background:var(--b-bg);border-color:var(--b-sel);box-shadow:0 2px 0 var(--b-sel);color:var(--b-lip)}
+.sug:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+.inv{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px;font-weight:700;color:var(--mute)}
+</style></head>
+<body><div class="wrap">
+<div class="topbar"><a class="back" href="../../index.html#gallery">← 참가작으로</a><span class="chip">B 트랙 · 게임</span></div>
+<section class="screen on" id="start">
+  <div class="hero">
+    <span class="chip blue" style="align-self:flex-start">텍스트 어드벤처</span>
+    <h1>텍스트 방탈출: 회의실 B</h1>
+    <p>회의가 끝나고 정신을 차려 보니 다들 퇴근했고, 회의실 문이 잠겨 있어요. 단서를 모아 빠져나가세요.</p>
+  </div>
+  <div class="tile stack">
+    <b style="color:var(--title)">명령 예시</b>
+    <p style="font-size:14px"><b>보기 책상</b> · <b>열기 서랍</b> · <b>줍기 열쇠</b> · <b>입력 1234</b> · <b>전화 0000</b> · <b>가방</b> · <b>도움</b></p>
+    <p style="font-size:14px">입력이 귀찮으면 아래 버튼만 눌러도 돼요. 명령이 적을수록 점수가 높아요.</p>
+  </div>
+  <div class="tile stack">
+    <b style="color:var(--title)">엔딩 2개</b>
+    <p style="font-size:14px" id="endings">아직 본 엔딩이 없어요.</p>
+  </div>
+  <div class="spacer"></div>
+  <p id="bestStart" style="text-align:center;font-size:14px"></p>
+  <button class="btn" id="go">눈 뜨기</button>
+</section>
+
+<section class="screen" id="play">
+  <div class="hud">
+    <span class="chip blue" id="turnChip">명령 0</span>
+    <span class="chip gray" id="timeChip">0:00</span>
+    <span class="spacer"></span>
+    <div class="inv" id="inv">가방: 비어 있음</div>
+  </div>
+  <div class="term" id="term" aria-live="polite"></div>
+  <form class="inbar" id="form" autocomplete="off">
+    <input id="in" placeholder="명령 입력 (예: 보기 문)" enterkeyhint="send">
+    <button class="btn blue" type="submit">입력</button>
+  </form>
+  <div class="sugs" id="sugs"></div>
+</section>
+
+<section class="screen result" id="result">
+  <span class="chip orange newbest" id="newBest" hidden>새 최고 기록</span>
+  <span class="chip" id="rEnding" style="align-self:center"></span>
+  <h1 id="rTitle"></h1>
+  <p id="rText"></p>
+  <div class="tile"><div class="big" id="rScore">0</div><p>점수</p></div>
+  <div class="stats">
+    <div class="tile stat"><small>명령 수</small><b id="rTurns">0</b></div>
+    <div class="tile stat"><small>최고 점수</small><b id="rBest">0</b></div>
+  </div>
+  <div class="spacer"></div>
+  <button class="btn" id="again">다시 하기</button>
+  <button class="btn sec" id="home">처음으로</button>
+</section>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+function show(id){$$('.screen').forEach(e=>e.classList.toggle('on',e.id===id));window.scrollTo(0,0)}
+let AC=null;
+function audio(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){AC=null}return AC}
+function beep(f=440,d=.08,type='square',v=.04,when=0){const a=audio();if(!a)return;const t=a.currentTime+when;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02)}
+const sfx={good(){beep(660,.08,'square');beep(990,.1,'square',.04,.07)},bad(){beep(200,.18,'sawtooth',.04)},tap(){beep(520,.04,'triangle',.05)},win(){[523,659,784,1047].forEach((f,i)=>beep(f,.14,'square',.04,i*.1))},lose(){[392,330,262].forEach((f,i)=>beep(f,.2,'triangle',.06,i*.15))}};
+function saveBest(key,score,lowerIsBetter){const k='gpt-event:'+key+':best';const raw=localStorage.getItem(k);const b=raw===null?null:+raw;let isNew=false;if(b===null||(lowerIsBetter?score<b:score>b)){try{localStorage.setItem(k,score)}catch(e){}isNew=true;return{best:score,isNew}}return{best:b,isNew}}
+function loadBest(key){const raw=localStorage.getItem('gpt-event:'+key+':best');return raw===null?null:+raw}
+let toastT;function toast(msg,color){let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.appendChild(t)}t.textContent=msg;t.style.background=color||'#3c3c3c';t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1100)}
+const rnd=(a,b)=>a+Math.random()*(b-a);const ri=(a,b)=>Math.floor(rnd(a,b+1));const pick=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const KEY='text-escape',CODE='0930',PHONE='7942';
+const OBJ={
+  door:['문','도어락','출입문'],desk:['책상','테이블'],drawer:['서랍'],plant:['화분','식물','흙'],board:['화이트보드','보드','칠판'],
+  clock:['시계'],laptop:['노트북','랩탑','컴퓨터','메신저'],phone:['전화','전화기','수화기'],window:['창문','창','유리'],key:['열쇠','키'],memo:['회의록','종이','메모']};
+const VERB={look:['보기','봐','살펴','조사','확인','보다','읽'],open:['열기','열어','열다','따기'],take:['줍기','주워','가지','줍','챙'],use:['사용','써','쓰기'],enter:['입력','누르','비번','코드'],call:['전화','걸기','걸어'],inv:['가방','인벤','소지품'],help:['도움','힌트','help','?']};
+const NAMES={door:'문',desk:'책상',drawer:'서랍',plant:'화분',board:'화이트보드',clock:'시계',laptop:'노트북',phone:'전화',window:'창문',key:'열쇠',memo:'회의록'};
+let G;
+function startGame(){
+  G={turns:0,t0:Date.now(),inv:[],keySeen:false,drawerOpen:false,memoRead:false,phoneKnown:false,wrong:0,over:false,hints:0};
+  $('#term').innerHTML='';show('play');
+  say('눈을 떴어요. 회의실 B, 불은 켜져 있지만 아무도 없어요.\n문, 책상, 화분, 화이트보드, 시계, 노트북, 전화기, 창문이 보여요.','');
+  say('「보기 문」처럼 입력하거나 아래 버튼을 눌러 보세요.','sys');
+  render();clearInterval(G.iv);G.iv=setInterval(()=>{$('#timeChip').textContent=fmt((Date.now()-G.t0)/1000)},500);
+  setTimeout(()=>{if(matchMedia('(pointer:fine)').matches)$('#in').focus()},50);
+}
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function say(t,cls){const d=document.createElement('div');d.className='msg '+(cls||'');d.textContent=t;$('#term').appendChild(d);$('#term').scrollTop=1e6}
+function echo(t){const d=document.createElement('div');d.className='cmd';d.textContent=t;$('#term').appendChild(d)}
+function findObj(s){let best=null,len=0;for(const k in OBJ)for(const w of OBJ[k])if(s.includes(w)&&w.length>len){best=k;len=w.length}return best}
+function findVerb(s){let best=null,pos=1e9;for(const k in VERB)for(const w of VERB[k]){const p=s.indexOf(w);if(p>=0&&p<pos){best=k;pos=p}}return best}
+function run(raw){
+  const s=raw.trim();if(!s||G.over)return;echo(s);G.turns++;
+  const digits=(s.match(/\d{4}/)||[])[0];
+  let v=findVerb(s.replace(/전화기/g,''));let o=findObj(s);
+  if(digits){if(v==='call'||(o==='phone'&&v!=='enter'))return call(digits);return enter(digits)}
+  if(!v&&o)v=o==='key'&&!G.inv.includes('key')?'take':'look';
+  if(v==='call'&&!o)o='phone';
+  switch(v){
+    case 'help':return help();
+    case 'inv':return say(G.inv.length?'가방: '+G.inv.map(i=>NAMES[i]).join(', '):'가방이 비어 있어요.');
+    case 'look':return look(o);
+    case 'open':return open(o);
+    case 'take':return take(o);
+    case 'use':return use(o);
+    case 'enter':return say('번호 네 자리를 같이 입력하세요. 예: 입력 1234','sys');
+    case 'call':return look('phone');
+  }
+  say('음... 무슨 말인지 모르겠어요. 「도움」을 입력해 보세요.','sys');
+}
+function look(o){
+  switch(o){
+    case 'door':return say('묵직한 문에 숫자 도어락이 달려 있어요. 네 자리 비밀번호가 필요해요.\n옆에 반쯤 찢어진 스티커: 「고장 시 관리실 내선 ...」 번호 부분이 없어요.');
+    case 'desk':return say(G.drawerOpen?'서랍이 열려 있어요.':'긴 회의 책상. 서랍이 하나 있는데 작은 자물쇠로 잠겨 있어요.');
+    case 'drawer':return G.drawerOpen?readMemo():say('잠겨 있어요. 작은 열쇠가 필요해 보여요.');
+    case 'plant':
+      if(G.inv.includes('key'))return say('물을 너무 많이 준 몬스테라. 더는 볼 게 없어요.');
+      G.keySeen=true;return say('물을 너무 많이 준 몬스테라. 흙 속에서 뭔가 반짝여요. 작은 열쇠예요!');
+    case 'board':return say('화이트보드에 적힌 글씨:\n「3주 챌린지 킥오프 회의」\n「※ 도어락 비번 바꾸지 마세요. 회의 시작 시각 그대로!」');
+    case 'clock':return say('벽시계가 4시 15분에 멈춰 있어요. 건전지가 다 됐나 봐요. 이건 회의 시작 시각은 아닌 것 같아요.');
+    case 'laptop':G.phoneKnown=true;return say(`누군가 두고 간 노트북. 메신저 알림이 떠 있어요.\n「[공지] 관리실 내선 번호가 ${PHONE}(으)로 바뀌었습니다」`);
+    case 'phone':return say('내선 전화기. 「전화 0000」처럼 번호를 넣어 걸 수 있어요.');
+    case 'window':return say('12층이에요. 야경이 예쁘지만 여기로 나갈 순 없어요.');
+    case 'key':return say(G.inv.includes('key')?'자물쇠용 작은 열쇠예요.':G.keySeen?'화분 흙 속에 있어요. 「줍기 열쇠」':'열쇠는 아직 못 봤어요.');
+    case 'memo':return G.memoRead||G.inv.includes('memo')?readMemo():say('회의록은 아직 못 봤어요.');
+  }
+  say('주변을 둘러봐요. 문, 책상, 화분, 화이트보드, 시계, 노트북, 전화기, 창문.');
+}
+function take(o){
+  if(o==='key'||(o==='plant')){if(G.inv.includes('key'))return say('이미 가지고 있어요.');if(!G.keySeen&&o==='key')return say('열쇠가 어디 있는지 몰라요.');G.keySeen=true;G.inv.push('key');sfx.good();render();return say('작은 열쇠를 챙겼어요.','good')}
+  if(o==='memo'&&G.drawerOpen){if(!G.inv.includes('memo')){G.inv.push('memo');render()}return say('회의록을 챙겼어요.','good')}
+  say('그건 가져갈 수 없어요.');
+}
+function open(o){
+  if(o==='desk'||o==='drawer'){
+    if(G.drawerOpen)return say('이미 열려 있어요.');
+    if(!G.inv.includes('key'))return say('잠겨 있어요. 열쇠가 필요해요.');
+    G.drawerOpen=true;sfx.good();render();say('찰칵! 서랍이 열렸어요. 안에 회의록이 한 장 있어요.','good');return readMemo();
+  }
+  if(o==='door')return say('도어락이 잠겨 있어요. 「입력 1234」처럼 비밀번호를 넣어 보세요.');
+  if(o==='laptop')return look('laptop');
+  if(o==='window')return say('창문은 안전 고정돼 있어 안 열려요.');
+  say('열 수 있는 게 아니에요.');
+}
+function use(o){if(o==='key')return open('drawer');if(o==='phone')return look('phone');if(o==='laptop')return look('laptop');say('여기서 쓸 수 있는 게 아니에요.')}
+function readMemo(){G.memoRead=true;if(!G.inv.includes('memo')){G.inv.push('memo');render()}say('회의록:\n「3주 챌린지 킥오프 / 일시: 월요일 09:30 / 참석: AX 15명」','sys')}
+function enter(code){
+  if(code===CODE){sfx.win();say('삑삑삑삑... 띠리릭! 문이 열렸어요!','good');return end('A')}
+  G.wrong++;sfx.bad();say(G.wrong>=3?`삐- 틀렸어요. (${G.wrong}번째) 힌트: 화이트보드와 서랍을 다시 보세요.`:`삐- 비밀번호가 틀렸어요.`);
+}
+function call(num){
+  if(num===PHONE){sfx.good();say('「네, 관리실입니다. 회의실 B요? 금방 갈게요.」\n10분 뒤 관리실 아저씨가 문을 열어 줬어요. 살짝 민망해요.','good');return end('B')}
+  sfx.bad();say(`${num}... 없는 번호래요.`);
+}
+function help(){G.hints++;const h=!G.keySeen?'화분을 잘 살펴보세요.':!G.inv.includes('key')?'열쇠를 주워요: 줍기 열쇠':!G.drawerOpen?'열쇠로 서랍을 열어 보세요: 열기 서랍':'회의록과 화이트보드를 합쳐 보면 비밀번호가 나와요.';say('힌트: '+h,'sys')}
+function sugs(){
+  const a=[];
+  if(G.keySeen&&!G.inv.includes('key'))a.push(['줍기 열쇠',1]);
+  if(G.inv.includes('key')&&!G.drawerOpen)a.push(['열기 서랍',1]);
+  a.push(['입력 ',1,'fill']);
+  if(G.phoneKnown)a.push(['전화 ',1,'fill']);
+  ['문','책상','화분','화이트보드','시계','노트북','전화기','창문'].forEach(w=>a.push(['보기 '+w,0]));
+  a.push(['가방',0],['도움',0]);
+  return a;
+}
+function render(){
+  $('#turnChip').textContent='명령 '+G.turns;
+  $('#inv').innerHTML=G.inv.length?'가방: '+G.inv.map(i=>`<span class="chip orange">${NAMES[i]}</span>`).join(''):'가방: 비어 있음';
+  $('#sugs').innerHTML=sugs().map(([t,act,fill])=>`<button class="sug ${act?'act':''}" data-t="${esc(t)}" ${fill?'data-fill="1"':''}>${fill?esc(t.trim())+' ____':esc(t)}</button>`).join('');
+}
+function end(type){
+  G.over=true;clearInterval(G.iv);const secs=(Date.now()-G.t0)/1000;
+  const score=Math.max(100,(type==='A'?1500:900)-G.turns*20-G.hints*30-G.wrong*20);
+  const b=saveBest(KEY,score);
+  const seen=JSON.parse(localStorage.getItem('gpt-event:text-escape:endings')||'[]');if(!seen.includes(type))seen.push(type);try{localStorage.setItem('gpt-event:text-escape:endings',JSON.stringify(seen))}catch(e){}
+  setTimeout(()=>{
+    $('#rEnding').textContent=type==='A'?'엔딩 A · 스스로 탈출':'엔딩 B · 관리실 구조';
+    $('#rEnding').className='chip '+(type==='A'?'green':'blue');
+    $('#rTitle').textContent=type==='A'?'칼퇴 성공!':'구조됐어요';
+    $('#rText').textContent=(type==='A'?'비밀번호를 풀고 당당히 걸어 나왔어요.':'관리실 덕분에 나왔지만, 내일 소문이 날 것 같아요. 비밀번호로 나가는 엔딩도 있어요.')+` (${fmt(secs)})`;
+    $('#rScore').textContent=score;$('#rTurns').textContent=G.turns;$('#rBest').textContent=b.best;$('#newBest').hidden=!b.isNew;
+    show('result');
+  },1400);
+}
+function startScreen(){
+  const b=loadBest(KEY);$('#bestStart').textContent=b===null?'':'최고 점수 '+b+'점';
+  const seen=JSON.parse(localStorage.getItem('gpt-event:text-escape:endings')||'[]');
+  $('#endings').textContent=seen.length?`본 엔딩: ${seen.sort().map(x=>x==='A'?'A 스스로 탈출':'B 관리실 구조').join(', ')} (${seen.length}/2)`:'아직 본 엔딩이 없어요.';
+  show('start');
+}
+$('#go').onclick=startGame;$('#again').onclick=startGame;$('#home').onclick=startScreen;
+$('#form').addEventListener('submit',e=>{e.preventDefault();const v=$('#in').value;$('#in').value='';run(v);if(G&&!G.over)render()});
+$('#sugs').addEventListener('click',e=>{const b=e.target.closest('.sug');if(!b||G.over)return;if(b.dataset.fill){$('#in').value=b.dataset.t;$('#in').focus();return}sfx.tap();run(b.dataset.t);if(!G.over)render()});
+startScreen();
+</script>
+</body></html>
