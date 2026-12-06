@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>실생활 활용 트랙 · 데모데이</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link rel="stylesheet" href="../../demo-reading.css">
+<style>
+  section:target { border-color: #a568cc; }
+  label { display: flex; align-items: center; gap: 12px; padding: 8px 0; min-height: 44px; }
+  label + label { border-top: 1px solid #e5e5e5; }
+  input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: #663399; }
+  input:checked + span { text-decoration: line-through; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="../../index.html#gallery">← 참가작으로</a>
+  <header>
+    <h1>실생활 활용 트랙</h1>
+    <p>준비물과 할 일을 하나씩 눌러 체크해 보세요.</p>
+  </header>
+  <section id="fridge" aria-labelledby="fridge-title">
+    <h2 id="fridge-title">냉장고 먼저 쓰기</h2>
+    <p>유통기한이 가까운 재료를 확인하고 이번 주에 먼저 쓸 순서를 정해요.</p>
+    <label><input type="checkbox"><span>오늘 저녁 · 두부로 된장국 끓이기</span></label>
+    <label><input type="checkbox"><span>내일 아침 · 우유와 바나나 먹기</span></label>
+    <label><input type="checkbox"><span>주말 전 · 남은 대파 썰어 냉동하기</span></label>
+    <a class="back" href="../../index.html#gallery">← 참가작으로</a>
+  </section>
+  <section id="travel" aria-labelledby="travel-title">
+    <h2 id="travel-title">주말여행 짐 챙기기</h2>
+    <p>1박 2일 여행에 필요한 짐을 출발 전에 하나씩 확인해요.</p>
+    <label><input type="checkbox"><span>보조배터리 충전하기</span></label>
+    <label><input type="checkbox"><span>우산과 여벌 옷 넣기</span></label>
+    <label><input type="checkbox"><span>숙소 주소와 예약 내역 저장하기</span></label>
+    <a class="back" href="../../index.html#gallery">← 참가작으로</a>
+  </section>
+  <section id="moving" aria-labelledby="moving-title">
+    <h2 id="moving-title">이사 전후 할 일</h2>
+    <p>이사 전날부터 당일까지 놓치기 쉬운 일을 시간순으로 확인해요.</p>
+    <label><input type="checkbox"><span>전날 · 관리실에 엘리베이터 사용 확인</span></label>
+    <label><input type="checkbox"><span>출발 전 · 열쇠와 계약서 따로 챙기기</span></label>
+    <label><input type="checkbox"><span>입주 후 · 계량기 숫자 사진으로 남기기</span></label>
+    <a class="back" href="../../index.html#gallery">← 참가작으로</a>
+  </section>
+  <section id="recycle" aria-labelledby="recycle-title">
+    <h2 id="recycle-title">분리배출 준비</h2>
+    <p>집에서 자주 나오는 재활용품을 배출하기 전에 상태를 확인해요.</p>
+    <label><input type="checkbox"><span>페트병 내용물 비우고 라벨 떼기</span></label>
+    <label><input type="checkbox"><span>택배 상자에서 테이프 제거하기</span></label>
+    <label><input type="checkbox"><span>거주지의 품목별 배출 방법과 요일 확인하기</span></label>
+    <a class="back" href="../../index.html#gallery">← 참가작으로</a>
+  </section>
+  <section id="meal" aria-labelledby="meal-title">
+    <h2 id="meal-title">장보기 한 바퀴</h2>
+    <p>이번 주 메뉴 재료를 매장 코너별로 모아 빠뜨리지 않고 챙겨요.</p>
+    <label><input type="checkbox"><span>채소 코너 · 양파 2개, 애호박 1개</span></label>
+    <label><input type="checkbox"><span>냉장 코너 · 두부 1모, 달걀 6개</span></label>
+    <label><input type="checkbox"><span>상온 코너 · 통조림 토마토 1개</span></label>
+    <a class="back" href="../../index.html#gallery">← 참가작으로</a>
+  </section>
+  <section id="library" aria-labelledby="library-title">
+    <h2 id="library-title">도서관 반납 준비</h2>
+    <p>여러 권의 대출 도서를 반납일과 방문 일정에 맞춰 챙겨요.</p>
+    <label><input type="checkbox"><span>화요일까지 · 소설 한 권 가방에 넣기</span></label>
+    <label><input type="checkbox"><span>금요일까지 · 그림책 두 권 찾아두기</span></label>
+    <label><input type="checkbox"><span>방문 전에 · 도서관 운영시간 확인하기</span></label>
+    <a class="back" href="../../index.html#gallery">← 참가작으로</a>
+  </section>
+  <section id="home" aria-labelledby="home-title">
+    <h2 id="home-title">주말 집안일 나누기</h2>
+    <p>가족과 나눈 집안일을 담당과 시간별로 확인해요.</p>
+    <label><input type="checkbox"><span>토요일 오전 · 내가 침구 세탁하기</span></label>
+    <label><input type="checkbox"><span>토요일 오후 · 동생이 욕실 청소하기</span></label>
+    <label><input type="checkbox"><span>일요일 저녁 · 함께 주방 정리하기</span></label>
+    <a class="back" href="../../index.html#gallery">← 참가작으로</a>
+  </section>
+</main>
+</body>
+</html>
