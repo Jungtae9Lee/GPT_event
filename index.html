@@ -57,25 +57,25 @@ const CONFIG = {
   guests: [
     { id: 'g01', name: '그룹장님 (특별 투자자)', budget: 20000, enabled: true },
   ],
-  guestsVoteAwards: true, // false면 게스트는 투자만 하고 부문상 투표는 건너뜀
+  guestsVoteAwards: true, // false면 게스트는 투자만 하고 참고 투표는 건너뜀
 
-  // 부문상 15개 (참가자 수와 같아야 전원 1상이 됩니다)
+  // 특별상 선정 참고용 15개 항목. 기존 투표 코드와 호환되도록 id와 순서를 유지합니다.
   awards: [
-    { id: 'useful',   emoji: '🛠', name: '진짜 쓸모상',     desc: '당장 쓰고 싶은 작품' },
-    { id: 'addict',   emoji: '🎮', name: '중독상',          desc: '손을 뗄 수 없던 작품' },
-    { id: 'launch',   emoji: '🚀', name: '출시각상',        desc: '이대로 출시해도 될 완성도' },
-    { id: 'design',   emoji: '🎨', name: '디자인상',        desc: '화면이 가장 예쁜 작품' },
-    { id: 'detail',   emoji: '🔍', name: '디테일상',        desc: '작은 부분까지 챙긴 작품' },
-    { id: 'novel',    emoji: '💡', name: '기발상',          desc: '가장 신선한 아이디어' },
-    { id: 'empathy',  emoji: '🙋', name: '공감상',          desc: '「이거 내 얘기다」 싶은 작품' },
-    { id: 'story',    emoji: '📖', name: '스토리상',        desc: '사연·세계관이 와닿은 작품' },
-    { id: 'talk',     emoji: '🎤', name: '발표상',          desc: '가장 재밌었던 발표' },
-    { id: 'twist',    emoji: '😲', name: '반전상',          desc: '시연 중 가장 놀라운 순간' },
-    { id: 'prompt',   emoji: '✍️', name: '프롬프트 장인상', desc: '가장 배울 만한 프롬프트' },
-    { id: 'fullai',   emoji: '🧠', name: 'AI 풀가동상',     desc: 'Pro 기능을 가장 다양하게 활용' },
-    { id: 'struggle', emoji: '⛏', name: '최다 삽질상',      desc: 'GPT와 가장 오래 씨름' },
-    { id: 'growth',   emoji: '📈', name: '성장상',          desc: '1주차 대비 변화가 가장 큼' },
-    { id: 'helper',   emoji: '🤝', name: '꿀팁 나눔상',     desc: '다른 참가자를 가장 많이 도움' },
+    { id: 'useful',   emoji: '🛠', name: '실용성',     desc: '당장 쓰고 싶은 작품' },
+    { id: 'addict',   emoji: '🎮', name: '몰입감',          desc: '손을 뗄 수 없던 작품' },
+    { id: 'launch',   emoji: '🚀', name: '완성도',        desc: '이대로 출시해도 될 완성도' },
+    { id: 'design',   emoji: '🎨', name: '디자인',        desc: '화면이 가장 예쁜 작품' },
+    { id: 'detail',   emoji: '🔍', name: '세부 완성도',        desc: '작은 부분까지 챙긴 작품' },
+    { id: 'novel',    emoji: '💡', name: '참신함',          desc: '가장 신선한 아이디어' },
+    { id: 'empathy',  emoji: '🙋', name: '공감',          desc: '「이거 내 얘기다」 싶은 작품' },
+    { id: 'story',    emoji: '📖', name: '스토리',        desc: '사연·세계관이 와닿은 작품' },
+    { id: 'talk',     emoji: '🎤', name: '발표',          desc: '가장 재밌었던 발표' },
+    { id: 'twist',    emoji: '😲', name: '시연의 놀라움',          desc: '시연 중 가장 놀라운 순간' },
+    { id: 'prompt',   emoji: '✍️', name: '프롬프트 활용', desc: '가장 배울 만한 프롬프트' },
+    { id: 'fullai',   emoji: '🧠', name: 'AI 기능 활용',     desc: 'Pro 기능을 가장 다양하게 활용' },
+    { id: 'struggle', emoji: '⛏', name: '문제 해결 노력',      desc: 'GPT와 가장 오래 씨름' },
+    { id: 'growth',   emoji: '📈', name: '성장',          desc: '1주차 대비 변화가 가장 큼' },
+    { id: 'helper',   emoji: '🤝', name: '노하우 공유',     desc: '다른 참가자를 가장 많이 도움' },
   ],
 };
 </script>
@@ -312,7 +312,7 @@ h2.h{font-size:24px;font-weight:800;color:var(--title);letter-spacing:-.02em;mar
 
 /* results */
 .podium{display:grid;grid-template-columns:1fr;gap:14px}
-@media(min-width:760px){.podium{grid-template-columns:2fr 1fr 1fr}}
+@media(min-width:760px){.podium{grid-template-columns:repeat(2,1fr)}}
 .hero{display:flex;align-items:center;gap:14px;padding:20px;background:var(--night);border-color:var(--night);box-shadow:0 4px 0 #05041f;color:#fff}
 .hero .txt{flex:1;min-width:0}
 .hero .k{display:inline-block;background:var(--yellow);color:var(--night-ink);font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;letter-spacing:.4px}
@@ -349,11 +349,6 @@ td.r{white-space:nowrap}
 .aw-h{display:flex;gap:12px;align-items:center;margin-bottom:12px}
 .aw-h b{display:block;font-weight:800;color:var(--title)}
 .aw-h small{color:var(--body);font-size:12px;font-weight:600}
-.aw-win{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--green-bg);border-radius:12px;padding:10px 12px;font-weight:800;color:var(--ink)}
-.aw-win .who-w{display:flex;align-items:center;gap:6px;min-width:0}
-.aw-win .who-w svg{color:var(--green-lip);font-size:18px}
-.aw-win .v{white-space:nowrap;color:var(--green-ink)}
-.aw-win .v small{color:var(--green-ink);opacity:.7}
 .aw-top{list-style:none;margin:10px 0 0;padding:0;font-size:13px}
 .aw-top li{display:flex;justify-content:space-between;gap:8px;padding:5px 2px;color:var(--ink);font-weight:600}
 .aw-top li small{color:var(--body)}
@@ -515,7 +510,7 @@ function checkAwards(voter, awards){
     else count++;
   }
   const missing=CONFIG.awards.length-count;
-  if(missing>0 && !errors.length) errors.push(`부문상 ${missing}개를 더 골라 주세요`);
+  if(missing>0 && !errors.length) errors.push(`참고 투표 ${missing}개를 더 골라 주세요`);
   return {errors, count};
 }
 
@@ -527,23 +522,6 @@ function validateBallot(b){
 
 /* 가상 투자 순위: 총액 ↓ → 투자자 수 ↓ (둘 다 같으면 공동 순위) */
 function cmpRank(a,b){ return b.total-a.total || b.investors-a.investors || a.idx-b.idx; }
-
-/* 부문상 배정 (스펙): 모든 (상, 사람) 조합을 득표 내림차순 정렬 → 차례로 확정.
- * 이미 상을 받은 사람 / 주인이 정해진 상은 건너뜀. 득표 같으면 가상 투자금 많은 사람 우선.
- * (그래도 같으면 투자자 수 → 상 순서 → 참가자 순서로 결정해 항상 같은 결과가 나오게 함)
- * 0표 조합까지 이어서 진행하므로 전원이 배정됨. */
-function assignAwards(votes, totals, investors){
-  const P=CONFIG.participants, A=CONFIG.awards, pairs=[];
-  A.forEach((a,ai)=>P.forEach((p,pi)=>pairs.push({aid:a.id,pid:p.id,ai,pi,v:(votes[a.id]&&votes[a.id][p.id])||0})));
-  pairs.sort((x,y)=> y.v-x.v || (totals[y.pid]||0)-(totals[x.pid]||0) || (investors[y.pid]||0)-(investors[x.pid]||0) || x.ai-y.ai || x.pi-y.pi);
-  const byAward={}, byPerson={}; let order=0;
-  for(const x of pairs){
-    if(byAward[x.aid] || byPerson[x.pid]) continue;
-    byAward[x.aid]={pid:x.pid, votes:x.v, order:++order};
-    byPerson[x.pid]=x.aid;
-  }
-  return {byAward, byPerson};
-}
 
 function computeResults(ballots){
   const P=CONFIG.participants, A=CONFIG.awards, valid=[], invalid=[];
@@ -564,7 +542,6 @@ function computeResults(ballots){
     const list=ranking.filter(r=>r.p.track===t);
     if(list.length) trackTop[t]=Object.assign({}, list[0], {tied: !!(list[1] && list[1].total===list[0].total && list[1].investors===list[0].investors)});
   }
-  const assign=assignAwards(votes,totals,investors);
   // 상별 득표 순위 (투명성 표시용)
   const awardBoards={};
   A.forEach(a=>{
@@ -572,7 +549,7 @@ function computeResults(ballots){
       .sort((x,y)=> y.v-x.v || y.total-x.total || y.investors-x.investors || x.idx-y.idx);
   });
   const totalInvested=valid.reduce((s,b)=>s+Object.values(b.invest||{}).reduce((a,c)=>a+(c||0),0),0);
-  return {valid,invalid,totals,investors,votes,ranking,trackTop,assign,awardBoards,totalInvested};
+  return {valid,invalid,totals,investors,votes,ranking,trackTop,awardBoards,totalInvested};
 }
 
 /* ---------- 투표 코드 ---------- */
@@ -663,7 +640,10 @@ const store={
   list(){ return Object.values(this.all()); },
   put(b){ const o=this.all(); o[b.voterId]=b; this.save(o); },
   del(id){ const o=this.all(); delete o[id]; this.save(o); },
-  clear(){ localStorage.removeItem(LS+':ballots'); localStorage.removeItem(LS+':draft'); },
+  awardChoice(key){ return localStorage.getItem(LS+':'+key)||''; },
+  setAwardChoice(key,value){ localStorage.setItem(LS+':'+key,value); },
+  clearAwards(){ localStorage.removeItem(LS+':grand'); localStorage.removeItem(LS+':special'); },
+  clear(){ this.clearAwards(); localStorage.removeItem(LS+':ballots'); localStorage.removeItem(LS+':draft'); },
   draft(){ try{ return JSON.parse(localStorage.getItem(LS+':draft')||'null'); }catch(e){ return null; } },
   setDraft(v){ if(v) localStorage.setItem(LS+':draft',JSON.stringify(v)); else localStorage.removeItem(LS+':draft'); },
 };
@@ -822,8 +802,8 @@ function renderVote(){
   if(v.step==='awards'){
     if(!votesAwards(voter)){ v.step='review'; return renderVote(); }
     const c=checkAwards(voter,v.awards);
-    return `<div class="narrow">${stepsBar()}<h2 class="h">부문상 투표 <span class="tchip ${c.count===CONFIG.awards.length?'ok':'gray'} num" style="vertical-align:4px">${c.count} / ${CONFIG.awards.length}</span></h2>
-      <p class="lead">상마다 1명씩 골라 주세요. 같은 사람을 여러 상에 뽑아도 돼요.</p>
+    return `<div class="narrow">${stepsBar()}<h2 class="h">참고 투표 <span class="tchip ${c.count===CONFIG.awards.length?'ok':'gray'} num" style="vertical-align:4px">${c.count} / ${CONFIG.awards.length}</span></h2>
+      <p class="lead">특별상 선정에 참고할 의견을 모아요. 항목마다 1명씩 골라 주세요. 같은 사람을 여러 항목에 뽑아도 돼요.</p>
       <div class="award-list">${CONFIG.awards.map(a=>{ const pid=v.awards[a.id]; const p=pid&&findParticipant(pid); return `<button type="button" class="award ${p?'done':''}" data-act="openSheet" data-aid="${a.id}">
         <span class="em">${a.emoji}</span><span class="info"><b>${esc(a.name)}</b><small>${esc(a.desc)}</small></span><span class="pick">${p?esc(p.name)+'<br><small>'+esc(p.title)+'</small>':'선택'}</span></button>`; }).join('')}</div></div>`;
   }
@@ -831,7 +811,7 @@ function renderVote(){
     const inv=Object.entries(v.invest).filter(([,a])=>a>0).sort((a,b)=>b[1]-a[1]);
     return `<div class="narrow">${stepsBar()}<h2 class="h">마지막 확인</h2><p class="lead">${esc(voter.name)}님의 투표예요. 제출하면 이 기기에 저장되고 투표 코드가 나와요.</p>
       <div class="card pad"><div class="card-h"><span class="ic blue">${ICON.list}</span><b>가상 투자</b></div>${inv.map(([pid,a])=>`<div class="sum-row"><span>${esc(pLabel(pid))}</span><b class="num">${fmtMoney(a)}</b></div>`).join('')}</div>
-      ${votesAwards(voter)?`<div class="card pad" style="margin-top:14px"><div class="card-h"><span class="ic yellow">${ICON.medal}</span><b>부문상</b></div>${CONFIG.awards.map(a=>`<div class="sum-row"><span>${a.emoji} ${esc(a.name)}</span><b>${esc(pName(v.awards[a.id]))}</b></div>`).join('')}</div>`:''}</div>`;
+      ${votesAwards(voter)?`<div class="card pad" style="margin-top:14px"><div class="card-h"><span class="ic yellow">${ICON.medal}</span><b>참고 투표</b></div>${CONFIG.awards.map(a=>`<div class="sum-row"><span>${a.emoji} ${esc(a.name)}</span><b>${esc(pName(v.awards[a.id]))}</b></div>`).join('')}</div>`:''}</div>`;
   }
   if(v.step==='done'){
     return `<div class="narrow"><div class="done-hero">${DONE_ART}<h2 class="h">${esc(voter.name)}님, 투표 완료!</h2><p class="lead">이 기기에 저장됐어요.</p></div>
@@ -849,7 +829,7 @@ function renderActionbar(){
   const v=S.vote, voter=voterOf();
   if(S.tab!=='vote' || !voter || v.step==='who' || v.step==='done'){ root.innerHTML=''; return; }
   let hint='', next='', nextAct='', ok=false;
-  if(v.step==='invest'){ const c=checkInvest(voter,v.invest); ok=!c.errors.length; hint=c.errors[0]||''; next=votesAwards(voter)?'다음: 부문상':'다음: 확인'; nextAct=votesAwards(voter)?'awards':'review'; }
+  if(v.step==='invest'){ const c=checkInvest(voter,v.invest); ok=!c.errors.length; hint=c.errors[0]||''; next=votesAwards(voter)?'다음: 참고 투표':'다음: 확인'; nextAct=votesAwards(voter)?'awards':'review'; }
   if(v.step==='awards'){ const c=checkAwards(voter,v.awards); ok=!c.errors.length; hint=c.errors[0]||''; next='다음: 확인'; nextAct='review'; }
   if(v.step==='review'){ const e=validateBallot({voterId:voter.id,invest:v.invest,awards:v.awards}); ok=!e.length; hint=e[0]||''; next='투표 제출'; nextAct='submit'; }
   const back={invest:'who',awards:'invest',review:votesAwards(voter)?'awards':'invest'}[v.step];
@@ -869,13 +849,23 @@ function openSheet(aid){
 function closeSheet(){ $('#sheet-root').innerHTML=''; }
 
 /* ----- results ----- */
+function eventAwards(R, grandId=store.awardChoice('grand'), specialId=store.awardChoice('special')){
+  const leaders=R.valid.length?R.ranking.filter(r=>r.rank===1):[];
+  const grand=leaders.length===1?leaders[0]:leaders.find(r=>r.p.id===grandId);
+  const eligible=grand?CONFIG.participants.filter(p=>p.id!==grand.p.id):[];
+  const special=eligible.find(p=>p.id===specialId);
+  return {leaders,grand,eligible,special};
+}
+function awardSelect(id,label,participants,selected){
+  return `<label>${label} <select id="${id}"><option value="">선택해 주세요</option>${participants.map(p=>`<option value="${esc(p.id)}" ${p.id===selected?'selected':''}>${esc(pLabel(p.id))}</option>`).join('')}</select></label>`;
+}
 function resultsText(R){
+  const {grand,special}=eventAwards(R);
   const L=[`[${CONFIG.title}] 데모데이 결과`,''];
-  const g=R.ranking[0];
-  L.push(`🏆 종합 대상(가상 투자 1위): ${g.p.name} 「${g.p.title}」 ${fmtMoney(g.total)} · 투자자 ${g.investors}명${g.tied?' (공동)':''}`);
-  Object.entries(R.trackTop).forEach(([t,r])=>L.push(`${trackOf(t).emoji} ${trackOf(t).name} 1위: ${r.p.name} 「${r.p.title}」 ${fmtMoney(r.total)}`));
-  L.push('','[부문상]');
-  CONFIG.awards.forEach(a=>{ const w=R.assign.byAward[a.id]; if(w) L.push(`${a.emoji} ${a.name}: ${pName(w.pid)} 「${findParticipant(w.pid).title}」 (${w.votes}표)`); });
+  L.push(grand?`🏆 대상: ${grand.p.name} 「${grand.p.title}」 ${fmtMoney(grand.total)} · 투자자 ${grand.investors}명`:'🏆 대상: 진행자 결정 대기');
+  L.push(special?`🎖 특별상: ${special.name} 「${special.title}」`:'🎖 특별상: 진행자 선정 대기');
+  L.push('','[트랙별 가상 투자 1위]');
+  Object.entries(R.trackTop).forEach(([t,r])=>L.push(`${trackOf(t).emoji} ${trackOf(t).name} 1위: ${r.p.name} 「${r.p.title}」 ${fmtMoney(r.total)}${r.tied?' (공동)':''}`));
   L.push('','[가상 투자 순위]');
   R.ranking.forEach(r=>L.push(`${r.rank}. ${r.p.name} 「${r.p.title}」 ${fmtMoney(r.total)} (${r.investors}명)`));
   return L.join('\n');
@@ -889,28 +879,32 @@ function renderResults(){
   if(!S.unlocked) return lockView();
   const R=computeResults(store.list()), st=voteStatus();
   if(!R.valid.length) return `<div class="narrow"><h2 class="h">결과</h2><div class="card empty">${EMPTY_ART}<h3 style="margin:4px 0;font-size:19px;font-weight:800;color:var(--title)">아직 저장된 투표가 없어요</h3><p class="muted" style="font-size:14px;margin:0 0 16px">「투표하기」 탭에서 투표하거나, 「관리」 탭에서 투표 코드를 가져오세요.</p><button type="button" class="btn" data-act="tab" data-tab="admin">관리 탭으로</button></div></div>`;
-  const g=R.ranking[0], max=Math.max(1,...R.ranking.map(r=>r.total));
-  const assignedCount=Object.keys(R.assign.byPerson).length;
+  const {leaders,grand,eligible,special}=eventAwards(R);
+  const max=Math.max(1,...R.ranking.map(r=>r.total));
   return `<div class="row" style="justify-content:space-between"><h2 class="h">결과</h2><div class="row"><button type="button" class="btn sm" data-act="copyResults">${ICON.copy}결과 텍스트 복사</button><button type="button" class="btn sm primary" data-act="startShow">${ICON.play}발표 모드</button></div></div>
   <div class="notice ${st.missing.length?'warn':'ok'}" style="margin:12px 0 16px">${st.missing.length?ICON.warn:ICON.check}<span>투표 ${st.done.length} / ${st.voters.length}명 완료${st.missing.length?` · 미투표: ${st.missing.map(v=>esc(v.name)).join(', ')}`:' · 전원 투표 완료'}</span></div>
   ${R.invalid.length?`<div class="notice err" style="margin-bottom:16px">${ICON.warn}<span>규칙에 맞지 않아 집계에서 뺀 투표 ${R.invalid.length}건: ${R.invalid.map(x=>esc(pName(x.ballot.voterId))+' – '+esc(x.errors[0])).join(' / ')}</span></div>`:''}
+  <div class="podium" style="margin-bottom:14px">
+    <div class="card hero"><div class="txt"><span class="k">대상 · 가상 투자 1위</span>${grand?`<h3>${esc(grand.p.title)}</h3><div class="m">${esc(grand.p.name)} · ${fmtMoney(grand.total)} · 투자자 ${grand.investors}명</div>`:'<h3>공동 1위 · 결정 대기</h3>'}</div>${TROPHY_ART.replace('<svg ','<svg class="trophy" ')}</div>
+    <div class="card tk"><span class="tchip">🎖 특별상</span><h3>${special?esc(special.title):'선정 대기'}</h3><div class="m">${special?esc(special.name):'진행자가 1명을 선정합니다'}</div></div>
+  </div>
+  <div class="card pad" style="margin-bottom:16px">
+    ${leaders.length>1?awardSelect('grand','공동 1위 중 대상 선택',leaders.map(r=>r.p),grand?.p.id):''}
+    ${grand?awardSelect('special','특별상 선택',eligible,special?.id):'<p class="muted">대상을 정하면 특별상을 선택할 수 있어요.</p>'}
+  </div>
+  <div class="sec-title">트랙별 가상 투자 1위</div>
   <div class="podium">
-    <div class="card hero"><div class="txt"><span class="k">종합 대상 · 가상 투자 1위${g.tied?' (공동 — 진행자 결정 필요)':''}</span><h3>${esc(g.p.title)}</h3><div class="m">${esc(g.p.name)} · ${fmtMoney(g.total)} · 투자자 ${g.investors}명</div></div>${TROPHY_ART.replace('<svg ','<svg class="trophy" ')}</div>
     ${Object.entries(R.trackTop).map(([t,r])=>`<div class="card tk"><span class="tchip t-${t}">${esc(trackOf(t).name)} 1위${r.tied?' (공동)':''}</span><h3>${esc(r.p.title)}</h3><div class="m">${esc(r.p.name)} · ${fmtMoney(r.total)}</div></div>`).join('')}
   </div>
   <div class="sec-title">가상 투자 순위 <small>(총액 → 동점이면 투자자 수)</small></div>
   <div class="card tbl-wrap"><table><thead><tr><th>순위</th><th>작품</th><th class="r">총 투자금</th><th class="r">투자자</th><th class="barcol" style="width:22%"></th></tr></thead><tbody>
   ${R.ranking.map(r=>`<tr><td class="rank num"><span class="rk ${r.rank<=3?'r'+r.rank:''}">${r.rank}</span>${r.tied?'<span class="rk-eq">=</span>':''}</td><td><div class="w-cell">${node(r.p.track,'xs')}<div><b>${esc(r.p.title)}</b><br><small>${esc(r.p.name)} · ${esc(trackOf(r.p.track).short)}</small></div></div></td><td class="r num money"><b>${fmtMoney(r.total)}</b></td><td class="r num">${r.investors}명</td><td class="barcol"><div class="mini-bar"><i class="t-${r.p.track}" style="width:${r.total/max*100}%"></i></div></td></tr>`).join('')}
   </tbody></table></div>
-  <div class="sec-title">부문상 자동 배정 <span class="tchip ${assignedCount===CONFIG.participants.length?'ok':'gray'}">${assignedCount}/${CONFIG.participants.length}명 배정${assignedCount===CONFIG.participants.length?' · 전원 1상':''}</span></div>
-  <p class="muted" style="font-size:13px;font-weight:600;margin:-2px 0 14px">모든 (상, 사람) 조합을 득표 많은 순으로 줄 세워 차례로 확정합니다. 이미 상을 받은 사람과 주인이 정해진 상은 건너뛰고, 득표가 같으면 가상 투자금이 많은 사람이 먼저입니다. 0표 조합까지 이어 가서 전원이 정확히 1개씩 받습니다. (#숫자 = 확정 순서)</p>
+  <details style="margin-top:18px"><summary>특별상 참고 투표 집계</summary>
   <div class="aw-grid">${CONFIG.awards.map(a=>{
-    const w=R.assign.byAward[a.id], board=R.awardBoards[a.id];
-    const top=board.filter(x=>x.v>0).slice(0,4);
+    const top=R.awardBoards[a.id].filter(x=>x.v>0).slice(0,4);
     return `<div class="card aw"><div class="aw-h"><span class="em">${a.emoji}</span><div><b>${esc(a.name)}</b><small>${esc(a.desc)}</small></div></div>
-      ${w?`<div class="aw-win"><span class="who-w">${ICON.check}<span>${esc(pName(w.pid))} · ${esc(findParticipant(w.pid).title)}</span></span><span class="v num">${w.votes}표 <small>#${w.order}</small></span></div>`:'<div class="notice warn">배정 안 됨</div>'}
-      <ul class="aw-top">${top.length?top.map(x=>{ const other=R.assign.byPerson[x.p.id]; const isW=w&&w.pid===x.p.id;
-        return `<li class="${isW?'me':''}"><span>${esc(x.p.name)} <small>${esc(x.p.title)}</small></span><span class="num">${x.v}표${!isW&&other?` <span class="note">→ ${esc(awardById(other).name)}</span>`:''}</span></li>`; }).join(''):'<li class="muted">득표 없음 (0표 조합에서 배정)</li>'}</ul></div>`; }).join('')}</div>`;
+      <ul class="aw-top">${top.length?top.map(x=>`<li><span>${esc(x.p.name)} <small>${esc(x.p.title)}</small></span><span class="num">${x.v}표</span></li>`).join(''):'<li class="muted">득표 없음</li>'}</ul></div>`; }).join('')}</div></details>`;
 }
 
 /* ----- show tab ----- */
@@ -918,7 +912,7 @@ function renderShowTab(){
   if(!S.unlocked) return lockView();
   const R=computeResults(store.list());
   const k=(...ks)=>ks.map(x=>`<kbd>${x}</kbd>`).join('');
-  return `<div class="narrow"><h2 class="h">발표 모드</h2><p class="lead">시상식용 전체 화면. 부문상 15개를 하나씩 공개하고, 가상 투자 3위 → 2위 → 종합 대상 순으로 마무리합니다.</p>
+  return `<div class="narrow"><h2 class="h">발표 모드</h2><p class="lead">시상식용 전체 화면. 가상 투자 결과와 특별상·대상을 공개합니다. 수상자는 결과 탭에서 확인하고 확정하세요.</p>
   <div class="show-preview"><div class="k">AWARDS NIGHT</div><b>데모데이 시상식</b><span>집계된 투표 ${R.valid.length}건</span></div>
   <div class="card pad keys"><div class="sum-row"><span>${k('→','Space','Enter','PgDn')} 클릭</span><b>다음 / 공개</b></div>
   <div class="sum-row"><span>${k('←','PgUp','Backspace')}</span><b>이전</b></div>
@@ -1019,7 +1013,7 @@ const ACT={
     download(`demo-day-votes-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.json`, JSON.stringify(data,null,2));
     toast('백업 파일을 내려받았어요');
   },
-  demo(){ modal({title:'가짜 투표 채우기',body:'<p>현재 저장된 투표를 <b>모두 지우고</b> 가짜 투표로 채웁니다. 리허설용이에요.</p>',actions:[{label:'취소'},{label:'채우기',cls:'primary',onClick:()=>{ const o={}; makeDemoBallots().forEach(b=>o[b.voterId]=b); store.save(o); render(); toast(`가짜 투표 ${Object.keys(o).length}건`); }}]}); },
+  demo(){ modal({title:'가짜 투표 채우기',body:'<p>현재 저장된 투표를 <b>모두 지우고</b> 가짜 투표로 채웁니다. 리허설용이에요.</p>',actions:[{label:'취소'},{label:'채우기',cls:'primary',onClick:()=>{ const o={}; makeDemoBallots().forEach(b=>o[b.voterId]=b); store.clearAwards(); store.save(o); render(); toast(`가짜 투표 ${Object.keys(o).length}건`); }}]}); },
   reset(){ modal({title:'모든 투표 삭제',body:`<p>이 기기의 투표 ${Object.keys(store.all()).length}건을 모두 지웁니다. 먼저 백업을 내려받는 걸 권장해요.</p><p>계속하려면 <b>삭제</b>라고 입력하세요.</p><input type="text" id="resetConfirm" autocomplete="off">`,
     actions:[{label:'취소'},{label:'백업 후 삭제',onClick:r=>{ if($('#resetConfirm',r).value.trim()!=='삭제'){ toast('「삭제」를 입력해 주세요'); return false; } ACT.exportBackup(); store.clear(); S.vote=freshVote(); S.preview=null; render(); toast('초기화했어요'); }},
       {label:'바로 삭제',cls:'danger',onClick:r=>{ if($('#resetConfirm',r).value.trim()!=='삭제'){ toast('「삭제」를 입력해 주세요'); return false; } store.clear(); S.vote=freshVote(); S.preview=null; render(); toast('초기화했어요'); }}]}); },
@@ -1031,6 +1025,14 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{ if(e.key==='Enter' && e.target.id==='pinInput') ACT.unlock(); if(e.key==='Escape' && $('#sheet-root').innerHTML) closeSheet(); });
 document.addEventListener('change',e=>{
+  if(S.tab==='results'&&S.unlocked&&['grand','special'].includes(e.target.id)){
+    const key=e.target.id;
+    store.setAwardChoice(key,e.target.value);
+    if(key==='grand'&&e.target.value===store.awardChoice('special')) store.setAwardChoice('special','');
+    render();
+    document.getElementById(key)?.focus();
+    return;
+  }
   if(e.target.id!=='backupFile') return;
   const file=e.target.files[0]; if(!file) return;
   file.text().then(txt=>{
@@ -1038,7 +1040,7 @@ document.addEventListener('change',e=>{
     const ballots=data&&data.ballots; if(!ballots||typeof ballots!=='object'){ toast('투표 백업 파일이 아니에요'); return; }
     if(data.eventId && data.eventId!==CONFIG.eventId){ toast('다른 행사의 백업이에요'); return; }
     const list=Object.values(ballots), good=list.filter(b=>!validateBallot(b).length), bad=list.length-good.length;
-    const apply=replace=>{ const o=replace?{}:store.all(); good.forEach(b=>o[b.voterId]=Object.assign({},b,{source:b.source||'backup'})); store.save(o); render(); toast(`${good.length}건을 불러왔어요`); };
+    const apply=replace=>{ if(replace) store.clearAwards(); const o=replace?{}:store.all(); good.forEach(b=>o[b.voterId]=Object.assign({},b,{source:b.source||'backup'})); store.save(o); render(); toast(`${good.length}건을 불러왔어요`); };
     modal({title:'백업 가져오기',body:`<p>유효한 투표 <b>${good.length}건</b>${bad?`, 규칙에 맞지 않아 제외 ${bad}건`:''}.</p><p class="muted" style="font-size:14px">병합: 같은 사람은 백업 것으로 덮어쓰고 나머지는 유지<br>교체: 현재 투표를 지우고 백업으로 바꿈</p>`,
       actions:[{label:'취소'},{label:'병합',onClick:()=>apply(false)},{label:'교체',cls:'primary',onClick:()=>apply(true)}]});
   });
@@ -1046,21 +1048,19 @@ document.addEventListener('change',e=>{
 });
 
 /* ---------- show mode ---------- */
-const SHOW={steps:[],i:0,R:null};
-function buildSteps(R){
-  const st=[{type:'intro'}];
-  CONFIG.awards.forEach((a,k)=>{ st.push({type:'award',a,k,rev:false}); st.push({type:'award',a,k,rev:true}); });
-  st.push({type:'investIntro'});
-  const top=R.ranking.slice(0,3);
-  [2,1].forEach(i=>{ if(top[i]){ st.push({type:'rank',i,rev:false}); st.push({type:'rank',i,rev:true}); } });
-  st.push({type:'grand',rev:false}); st.push({type:'grand',rev:true});
-  st.push({type:'tracks'}); st.push({type:'outro'});
-  return st;
+const SHOW={steps:[],i:0,R:null,winners:null};
+function buildSteps(){
+  return [{type:'intro'},{type:'investIntro'},{type:'tracks'},
+    {type:'special',rev:false},{type:'special',rev:true},
+    {type:'grand',rev:false},{type:'grand',rev:true},{type:'outro'}];
 }
 function startShow(){
   const R=computeResults(store.list());
   if(!R.valid.length){ toast('투표 데이터가 없어요'); return; }
-  SHOW.R=R; SHOW.steps=buildSteps(R); SHOW.i=0;
+  const winners=eventAwards(R);
+  if(!winners.grand||!winners.special){ ACT.tab({dataset:{tab:'results'}}); toast('결과 탭에서 대상과 특별상을 확정해 주세요'); return; }
+  SHOW.winners=winners;
+  SHOW.R=R; SHOW.steps=buildSteps(); SHOW.i=0;
   $('#show').hidden=false; document.body.style.overflow='hidden';
   const de=document.documentElement; if(de.requestFullscreen) de.requestFullscreen().catch(()=>{});
   drawShow();
@@ -1068,31 +1068,25 @@ function startShow(){
 function endShow(){ $('#show').hidden=true; document.body.style.overflow=''; stopConfetti(); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); }
 function showMove(d){ const n=Math.max(0,Math.min(SHOW.steps.length-1,SHOW.i+d)); if(n===SHOW.i) return; SHOW.i=n; drawShow(); }
 function drawShow(){
-  const s=SHOW.steps[SHOW.i], R=SHOW.R, A=CONFIG.awards.length; let h='';
+  const s=SHOW.steps[SHOW.i], R=SHOW.R, {grand,special}=SHOW.winners; let h='';
   const winnerCard=(r,meta)=>`<div class="s-winner"><div class="nm">${esc(r.p.name)}</div><div class="wk">「${esc(r.p.title)}」</div><div class="meta">${meta}</div></div>`;
-  if(s.type==='intro') h=`<div><div class="s-kicker">${esc(CONFIG.title)}</div><div class="s-title">데모데이 시상식</div><div class="s-desc">부문상 ${A}개 → 가상 투자 순위 → 종합 대상</div><div class="s-desc" style="margin-top:3vh;font-size:clamp(13px,1.4vw,18px);color:rgba(255,255,255,.5)">투표 ${R.valid.length}건 집계 · 클릭하거나 → 키를 눌러 시작</div></div>`;
-  if(s.type==='award'){
-    const w=R.assign.byAward[s.a.id], p=w&&findParticipant(w.pid);
-    h=`<div><div class="s-kicker">부문상 ${s.k+1} / ${A}</div><div><div class="s-emoji">${s.a.emoji}</div></div><div class="s-title">${esc(s.a.name)}</div><div class="s-desc">${esc(s.a.desc)}</div>
-      ${s.rev&&p?`<div class="s-winner"><div class="nm">${esc(p.name)}</div><div class="wk">「${esc(p.title)}」</div><div class="meta">${esc(trackOf(p.track).short)} · ${w.votes}표</div></div>`:'<div class="s-mystery">?<small>눌러서 수상자 공개</small></div>'}</div>`;
+  if(s.type==='intro') h=`<div><div class="s-kicker">${esc(CONFIG.title)}</div><div class="s-title">데모데이 시상식</div><div class="s-desc">가상 투자 결과 → 특별상 → 대상</div><div class="s-desc" style="margin-top:3vh;font-size:clamp(13px,1.4vw,18px);color:rgba(255,255,255,.5)">투표 ${R.valid.length}건 집계 · 클릭하거나 → 키를 눌러 시작</div></div>`;
+  if(s.type==='special'){
+    h=`<div><div class="s-emoji">🎖</div><div class="s-title">특별상</div>${s.rev?winnerCard({p:special},esc(trackOf(special.track).short)):'<div class="s-mystery">?<small>눌러서 수상자 공개</small></div>'}</div>`;
   }
   if(s.type==='investIntro'){
     const investorsN=R.valid.length;
-    h=`<div><div class="s-kicker">Virtual Investment</div><div class="s-title">가상 투자 결과</div><div class="s-desc">투자자 ${investorsN}명 · 총 ${fmtMoney(R.totalInvested)}</div><div class="s-desc" style="margin-top:2vh">3위부터 공개합니다</div></div>`;
-  }
-  if(s.type==='rank'){
-    const r=R.ranking[s.i];
-    h=`<div><div class="s-kicker">가상 투자 ${s.i+1}위${r.tied&&s.rev?' (공동)':''}</div><div class="s-title">${s.i+1}위</div>${s.rev?winnerCard(r,`${fmtMoney(r.total)} · 투자자 ${r.investors}명`):'<div class="s-mystery">?<small>눌러서 공개</small></div>'}</div>`;
+    h=`<div><div class="s-kicker">Virtual Investment</div><div class="s-title">가상 투자 결과</div><div class="s-desc">투자자 ${investorsN}명 · 총 ${fmtMoney(R.totalInvested)}</div></div>`;
   }
   if(s.type==='grand'){
-    const r=R.ranking[0];
-    h=`<div class="s-grand"><div class="s-kicker">가상 투자 1위</div><div class="s-title">종합 대상</div>${s.rev?winnerCard(r,`${fmtMoney(r.total)} · 투자자 ${r.investors}명${r.tied?' · 공동 1위':''}`):'<div class="s-mystery">?<small>두구두구… 눌러서 공개</small></div>'}</div>`;
+    const r=grand;
+    h=`<div class="s-grand"><div class="s-kicker">가상 투자 1위</div><div class="s-title">대상</div>${s.rev?winnerCard(r,`${fmtMoney(r.total)} · 투자자 ${r.investors}명${r.tied?' · 공동 1위':''}`):'<div class="s-mystery">?<small>두구두구… 눌러서 공개</small></div>'}</div>`;
   }
   if(s.type==='tracks'){
-    h=`<div><div class="s-kicker">Track Winners</div><div class="s-title">트랙별 1위</div><div class="s-cards">${Object.entries(R.trackTop).map(([t,r])=>`<div class="s-card"><div class="k t-${t}">${esc(trackOf(t).name)}${r.tied?' (공동)':''}</div><div class="nm">${esc(r.p.name)}</div><div class="wk">「${esc(r.p.title)}」 · ${fmtMoney(r.total)}</div></div>`).join('')}</div></div>`;
+    h=`<div><div class="s-kicker">Virtual Investment</div><div class="s-title">트랙별 1위</div><div class="s-cards">${Object.entries(R.trackTop).map(([t,r])=>`<div class="s-card"><div class="k t-${t}">${esc(trackOf(t).name)}${r.tied?' (공동)':''}</div><div class="nm">${esc(r.p.name)}</div><div class="wk">「${esc(r.p.title)}」 · ${fmtMoney(r.total)}</div></div>`).join('')}</div></div>`;
   }
   if(s.type==='outro'){
-    h=`<div><div class="s-title" style="font-size:clamp(30px,4.6vw,64px)">3주 동안 모두 수고하셨습니다!</div><div class="s-all">${CONFIG.awards.map(a=>{ const w=R.assign.byAward[a.id]; return `<div><span class="e">${a.emoji}</span><span>${esc(a.name)}<b>${w?esc(pName(w.pid)):'-'}</b></span></div>`; }).join('')}</div></div>`;
+    h=`<div><div class="s-title" style="font-size:clamp(30px,4.6vw,64px)">3주 동안 모두 수고하셨습니다!</div><div class="s-all"><div><span class="e">🏆</span><span>대상<b>${esc(grand.p.name)}</b></span></div><div><span class="e">🎖</span><span>특별상<b>${esc(special.name)}</b></span></div></div></div>`;
   }
   $('#showStage').innerHTML=h;
   $('#showProg').textContent=`${SHOW.i+1} / ${SHOW.steps.length}`;
