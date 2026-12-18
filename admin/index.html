@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>GPT 페스티벌 · 익명 투표 운영실</title>
+<link rel="stylesheet" href="style.css">
+<script src="admin.js" defer></script>
+<body>
+<header><strong><span>✦</span> GPT 페스티벌</strong><div class="row">
+<button id="share">주소 복사</button><button id="print">명단·안내 인쇄</button></div></header>
+<main>
+<section class="hero">
+<svg viewBox="0 0 300 240" aria-hidden="true">
+<g stroke="#191935" stroke-width="5" stroke-linejoin="round">
+<path fill="#5837d9" d="M150 6l22 41 61-32-8 51 60 1-46 48 50 36-69 6 29 65-77-35-23 48-29-48-67 31 16-61-60-3 46-45-44-40 64 2-3-54 56 32Z"/>
+<g transform="rotate(9 150 120)">
+<path fill="none" stroke-width="20" d="M100 57H61Q61 121 118 116M201 57H239Q239 121 182 116"/>
+<path fill="none" stroke="#ffbe39" stroke-width="10" d="M100 57H61Q61 121 118 116M201 57H239Q239 121 182 116"/>
+<path fill="#ffa939" d="M138 125Q146 166 115 174v12h70v-12q-31-8-23-49Z"/>
+<path fill="#ffdf64" d="M89 42h122q-4 100-61 100T89 42"/>
+<path fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" d="M104 57q2 26 10 39"/>
+<rect x="82" y="32" width="136" height="16" rx="8" fill="#fff6c4"/>
+<path fill="#fff" d="M150 61l9 18 20 3-15 14 4 20-18-10-18 10 4-20-15-14 20-3Z"/>
+<rect x="104" y="179" width="92" height="24" rx="5" fill="#191935"/>
+<path stroke="#ffdf64" d="M130 191h40"/></g>
+<path fill="white" stroke-width="3" d="M54 18q0 23 21 23-21 0-21 23 0-23-21-23 21 0 21-23M249 133q0 29 26 29-26 0-26 29 0-29-26-29 26 0 26-29"/>
+</g></svg>
+<b class="tag">후보 15명　/　15부문</b>
+<h1>익명 투표 운영실</h1>
+<p>진행자는 ChatGPT로 로그인하세요.<br>개설한 계정으로 다른 기기에서도 이어갈 수 있어요.</p>
+<a class="btn primary" href="https://gpt-festival-ballot-15.shortpin256.chatgpt.site/?host" target="_blank" rel="noopener">진행자 화면 열기　↗</a>
+</section>
+<div class="grid">
+<section>
+<h2>후보 명단 <small>가나다순 · 15명</small></h2>
+<ol id="names">
+<li>강한솔</li>
+<li>구민기</li>
+<li>김지환</li>
+<li>박하영</li>
+<li>유은</li>
+<li>이다영</li>
+<li>이동성</li>
+<li>이정태</li>
+<li>이준희</li>
+<li>정병옥</li>
+<li>정재훈</li>
+<li>조상훈</li>
+<li>조유영</li>
+<li>조재훈</li>
+<li>한대룡</li>
+</ol>
+<div class="row actions"><button class="primary" id="copy">15명 전체 복사</button>
+<a class="btn" href="./festival.txt" download="festival.txt">festival.txt ↓</a></div>
+<p>새 행사 입력란에 붙여넣거나 ‘명단 파일 불러오기’에서 내려받은 파일을 선택하세요.</p>
+<details><summary>직접 선택해서 복사</summary>
+<textarea aria-label="후보 명단 원문" readonly rows="15">
+강한솔
+구민기
+김지환
+박하영
+유은
+이다영
+이동성
+이정태
+이준희
+정병옥
+정재훈
+조상훈
+조유영
+조재훈
+한대룡
+</textarea></details>
+</section>
+<section>
+<h2>진행 순서</h2>
+<ol class="steps">
+<li><b>로그인 후 행사 개설</b>‘새 행사 만들기’에서 명단을 넣고 15 / 15와 부문을 확인하세요. 개설 후에는 바꿀 수 없어요.</li>
+<li><b>QR 투표권 인쇄와 무기명 배부</b>‘투표권 15장 보기 · 인쇄’에서 A4 세로 한 장을 한 번만 출력하세요. 잘라 섞은 뒤 수령자 기록 없이 1인 1장씩 뽑게 하세요. QR과 링크는 공유하지 마세요.</li>
+<li><b>15부문 모두 선택하고 제출</b>각자 받은 QR로 로그인 없이 부문마다 한 명씩 선택해요. 같은 후보를 여러 부문에 선택할 수 있어요. 투표권당 최종 제출은 한 번뿐이에요.</li>
+<li><b>제출 수 확인 후 마감</b>‘제출 수 새로고침’으로 참여를 확인하세요. 마감하면 추가 제출이나 변경, 재개가 불가능해요.</li>
+<li><b>수상자 발표</b>QR 화면을 닫고 ‘한 상씩 발표’ 또는 ‘전체 결과와 배정 근거’를 여세요.</li>
+</ol>
+</section>
+</div>
+<aside><b>수상자 배정 기준</b><p>모든 부문과 후보의 조합을 득표순으로 살펴봐요. 동률은 개설 때 정한 무작위 추첨 순번을 따릅니다. 이미 수상한 후보와 확정된 부문을 건너뛰므로 차순위나 0표 후보도 수상할 수 있어요. 제출이 한 건도 없으면 시상하지 않아요.</p></aside>
+<footer><div><b>투표자용 안내와 체험</b><br>체험은 집계되지 않아요. 실제 투표는 배부받은 QR로만 참여하세요.</div>
+<a class="btn" href="https://gpt-festival-ballot-15.shortpin256.chatgpt.site/" target="_blank" rel="noopener">공개 안내·체험 ↗</a></footer>
+</main>
+<dialog aria-labelledby="label"><form method="dialog"><b id="label">주소를 직접 복사하세요</b><input aria-labelledby="label" readonly value="https://jungtae9lee.github.io/GPT_event/admin/"><button>닫기</button></form></dialog>
+<div role="status"></div>
+</body></html>

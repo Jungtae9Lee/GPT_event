@@ -1,0 +1,405 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #191935;
+  --violet: #5837d9;
+  --gold: #ffdf64;
+  color: var(--ink);
+  font:
+    16px/1.55 -apple-system,
+    BlinkMacSystemFont,
+    "Apple SD Gothic Neo",
+    "Malgun Gothic",
+    sans-serif;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+body {
+  margin: 0 auto 56px;
+  width: min(1030px, 92%);
+  background:
+    radial-gradient(#d9d4ee 1px, transparent 1px) 0 0/22px 22px,
+    #f3f1ff;
+}
+header,
+footer,
+h2,
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+header {
+  padding: 22px 0;
+}
+strong {
+  font-size: 22px;
+  letter-spacing: -1px;
+}
+strong span {
+  color: var(--violet);
+  font-size: 28px;
+  vertical-align: middle;
+}
+section,
+footer,
+dialog,
+aside {
+  border: 2.5px solid var(--ink);
+  border-radius: 22px;
+  padding: 28px;
+  background: white;
+  box-shadow: 5px 5px var(--ink);
+  min-width: 0;
+}
+.hero {
+  background: var(--gold);
+  padding: 32px 42px;
+  position: relative;
+}
+svg {
+  position: absolute;
+  right: 6%;
+  width: 34%;
+  height: 92%;
+  top: 4%;
+}
+.tag,
+small {
+  font-size: 14px;
+  border-radius: 8px;
+  padding: 5px 10px;
+  background: var(--ink);
+  color: white;
+  letter-spacing: 0;
+}
+h1 {
+  font-size: clamp(32px, 5vw, 56px);
+  letter-spacing: -0.055em;
+  margin: 12px 0 0;
+  line-height: 1.2;
+}
+p {
+  margin: 12px 0 0;
+}
+.hero p {
+  margin: 10px 0 20px;
+}
+button,
+.btn {
+  display: inline-block;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  color: inherit;
+  background: white;
+  border: 2px solid var(--ink);
+  border-radius: 11px;
+  padding: 11px 18px;
+  box-shadow: 2px 3px var(--ink);
+  white-space: nowrap;
+  text-align: center;
+}
+button:hover,
+.btn:hover {
+  transform: translateY(-2px);
+}
+button:active,
+.btn:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+header button {
+  font-size: 14px;
+  padding: 9px 13px;
+}
+.primary {
+  background: var(--violet);
+  color: white;
+}
+.hero .btn {
+  font-size: 18px;
+  padding: 12px 26px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 22px;
+  margin: 24px 0;
+  align-items: start;
+}
+h2 {
+  margin: 0 0 18px;
+  letter-spacing: -1px;
+  font-size: 25px;
+}
+small {
+  background: #eeeaff;
+  color: #4725c4;
+}
+ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+li {
+  counter-increment: item;
+}
+li:before {
+  content: counter(item, decimal-leading-zero);
+  font: bold 13px monospace;
+  color: var(--violet);
+}
+#names {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+#names li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  background: #f5f3ff;
+  border-radius: 9px;
+  font-weight: 700;
+  padding: 12px 0;
+  font-size: 18px;
+}
+.actions {
+  margin: 20px 0;
+}
+.actions > * {
+  flex: 1;
+}
+summary {
+  cursor: pointer;
+  color: var(--violet);
+  font-weight: 700;
+  margin-top: 10px;
+}
+textarea,
+input {
+  width: 100%;
+  font: inherit;
+  display: block;
+  margin: 12px 0;
+}
+.steps li {
+  position: relative;
+  padding-left: 42px;
+  color: #40405a;
+  font-size: 15px;
+}
+.steps li + li {
+  margin-top: 15px;
+}
+.steps b,
+aside b,
+footer b {
+  display: block;
+  font-size: 18px;
+  color: var(--ink);
+}
+.steps li:before {
+  content: counter(item);
+  position: absolute;
+  left: 0;
+  top: 1px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--ink);
+  border: 2px solid;
+  width: 27px;
+  text-align: center;
+  line-height: 27px;
+}
+aside {
+  box-shadow: none;
+  background: #eae5ff;
+}
+aside p {
+  margin-top: 5px;
+}
+footer {
+  margin-top: 22px;
+}
+footer br {
+  display: none;
+}
+[role="status"]:not(:empty) {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 12px;
+  background: var(--ink);
+  padding: 12px 16px;
+  color: white;
+  width: max-content;
+  max-width: 94%;
+}
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  body {
+    max-width: 670px;
+  }
+  .hero {
+    padding: 26px;
+  }
+  svg {
+    right: 2%;
+    width: 30%;
+  }
+}
+@media (max-width: 620px) {
+  header {
+    padding: 14px 0;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  strong {
+    font-size: 17px;
+  }
+  strong span {
+    font-size: 19px;
+  }
+  header button {
+    padding: 9px 7px;
+    font-size: 12px;
+  }
+  .row {
+    gap: 7px;
+  }
+  section,
+  .hero,
+  aside,
+  footer {
+    padding: 20px 16px;
+    border-radius: 16px;
+    box-shadow: 3px 4px var(--ink);
+  }
+  svg {
+    width: 24%;
+    height: auto;
+    top: 8px;
+  }
+  .tag,
+  small {
+    font-size: 12px;
+  }
+  h1 {
+    font-size: min(8vw, 36px);
+  }
+  .hero p,
+  p,
+  aside,
+  footer {
+    font-size: 15px;
+  }
+  .hero .btn,
+  footer .btn {
+    width: 100%;
+  }
+  .grid {
+    gap: 18px;
+    margin: 18px 0;
+  }
+  h2 {
+    font-size: 22px;
+    margin-bottom: 12px;
+  }
+  #names {
+    gap: 5px;
+  }
+  #names li {
+    font-size: 16px;
+    gap: 5px;
+    padding: 10px 0;
+  }
+  li:before {
+    font-size: 11px;
+  }
+  .actions > * {
+    font-size: 15px;
+    padding: 12px 3px;
+  }
+  footer {
+    display: grid;
+  }
+}
+@page {
+  size: A4;
+  margin: 13mm;
+}
+@media print {
+  body {
+    background: white;
+    width: 100%;
+    max-width: none;
+    font-size: 10pt;
+    margin: 0;
+  }
+  button,
+  .btn,
+  .row,
+  details,
+  footer,
+  svg,
+  [role="status"],
+  .grid section:first-child p {
+    display: none;
+  }
+  header,
+  .hero,
+  section,
+  aside {
+    background: white;
+    box-shadow: none;
+    border: none;
+    padding: 5pt 0;
+  }
+  .tag,
+  small {
+    color: black;
+    background: white;
+    padding: 0;
+  }
+  h1 {
+    font-size: 20pt;
+  }
+  h2 {
+    font-size: 15pt;
+    margin: 0;
+  }
+  .hero p,
+  .grid {
+    margin: 4pt 0;
+  }
+  .grid {
+    display: block;
+  }
+  #names {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0;
+  }
+  #names li,
+  .steps li,
+  p,
+  .hero p {
+    font-size: 10pt;
+    padding-block: 3pt;
+  }
+  .steps li + li {
+    margin-top: 3pt;
+  }
+  .steps b,
+  aside b {
+    font-size: 12pt;
+  }
+}
