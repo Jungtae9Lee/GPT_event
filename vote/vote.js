@@ -1,5 +1,5 @@
 import { submit } from "./cloud.js?v=ax1";
-import { names } from "./data.js?v=ax1";
+import { displayNames as names } from "./data.js?v=ax2";
 import {
   current,
   catalogFor,

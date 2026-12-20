@@ -1,4 +1,4 @@
-import { names, axAwards as awards } from "../../vote/data.js?v=ax1";
+import { displayNames as names, axAwards as awards } from "../../vote/data.js?v=ax2";
 import {
   catalogFor,
   $,

@@ -76,6 +76,7 @@ export const awards = [
   },
 ];
 
+// Original roster is part of issued F2 and AX version hashes. Keep it stable.
 export const names = [
   "강한솔",
   "구민기",
@@ -93,6 +94,10 @@ export const names = [
   "조재훈",
   "한대룡",
 ];
+
+export const displayNames = names.map((name, index) =>
+  index === 11 ? "조상균" : name,
+);
 
 export const axAwards = [
   ...awards.slice(0, 10),
