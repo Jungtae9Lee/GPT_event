@@ -132,3 +132,10 @@ export const axAwards = [
     desc: "발표가 끝나도 머릿속에 가장 선명하게 남는 작품",
   },
 ];
+
+// Keep the issued AX catalog and its hbm identifier intact for version checks.
+export function displayAward(award) {
+  return award.id === "hbm"
+    ? { ...award, emoji: "🔗", name: "PI상 (프로세스 혁신)" }
+    : award;
+}

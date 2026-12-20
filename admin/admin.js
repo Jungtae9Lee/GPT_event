@@ -24,8 +24,8 @@ get("#copy").onclick = () => copy(get("textarea"), "후보 15명을 복사했어
 get("#print").onclick = () => window.print();
 const categories = get("#categories ol");
 if (categories)
-  import("../vote/data.js?v=ax2").then(({ axAwards }) => {
-    categories.innerHTML = axAwards
+  import("../vote/data.js?v=ax3").then(({ axAwards, displayAward }) => {
+    categories.innerHTML = axAwards.map(displayAward)
       .map((a) => `<li> ${a.emoji} <b>${a.name}</b> · ${a.desc}</li>`)
       .join("");
   });
