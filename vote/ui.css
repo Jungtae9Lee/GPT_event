@@ -216,38 +216,40 @@ summary {
 }
 .awards .winner {
   display: grid;
-  grid-template-columns: 1fr 32% 3em;
+  grid-template-columns: 3fr 2fr;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
 }
 .awards h2 {
   font-size: 18px;
   margin: 0;
 }
-.awards .winner b {
-  text-align: center;
-  background: #f3f1ff;
-  border-radius: 12px;
+.criterion {
+  margin: 2px 0 0;
+  color: #514969;
+  font-size: 0.94rem;
+}
+.stage .criterion {
+  color: #47391d;
+  font-size: clamp(1rem, 3vw, 26px);
+  margin-bottom: 1.25em;
 }
 .stage .work {
   font-size: clamp(19px, 4vw, 30px);
   margin: 0 0 14px;
 }
-.stage .winner b {
-  display: inline-block;
-  margin-top: 10px;
-  background: white;
-  padding: 4px 18px;
-  border: 2px solid;
-  border-radius: 30px;
+@media (max-width: 580px) {
+  .awards .winner {
+    grid-template-columns: 1fr;
+  }
+  .awards .winner > :last-child {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 12px;
+  }
 }
 @media (max-width: 520px) {
-  .awards .winner {
-    grid-template-columns: 1fr 3em;
-  }
-  .awards h2 {
-    grid-column: 1 / -1;
-  }
   .stage + .row button {
     padding-inline: 7px;
   }
@@ -302,7 +304,7 @@ dialog::backdrop {
   font-size: 26px;
 }
 .stage .winner {
-  padding: 10vh 0;
+  padding: 7vh 0;
   border: none;
 }
 .stage strong {
@@ -310,6 +312,7 @@ dialog::backdrop {
   display: block;
 }
 .stage h2 {
+  margin: 0;
   font-size: clamp(24px, 6vw, 40px);
 }
 #paper {
@@ -394,5 +397,6 @@ dialog::backdrop {
 .private td, .private th { padding: 6px; border-bottom: 1px solid #ddd; }
 @media print {
   .private, main:has(.winner) button, [role="status"] { display: none; }
+  .awards .winner { padding: 10px 0; }
   .winner { break-inside: avoid; }
 }

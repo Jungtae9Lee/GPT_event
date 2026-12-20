@@ -2,6 +2,24 @@ import { displayNames, displayAward } from "../vote/data.js?v=ax3";
 import { work } from "../vote/works.js?v=ax4";
 import { winners } from "./tally.js?v=ax5";
 
+// Short ceremony copy for the longer AX criteria. Ballots use the full catalog.
+const ceremonyDescriptions = {
+  ax: "AI의 필요성을 가장 잘 보여 준 작품",
+  time: "반복 작업을 가장 많이 줄인 작품",
+  cache: "원하는 정보를 한 번에 찾아 준 작품",
+  hbm: "여러 기능을 자연스럽게 이은 작품",
+  memory: "발표 후에도 가장 선명히 남는 작품",
+};
+
+// Browsers can omit closed details from the printed ceremony.
+window.addEventListener("beforeprint", () => {
+  const list = document.querySelector("details:not([open]) > .awards");
+  if (!list) return;
+  const details = list.parentElement;
+  details.open = true;
+  window.addEventListener("afterprint", () => { details.open = false; }, { once: true });
+});
+
 export function present(
   state,
   catalog,
@@ -12,8 +30,12 @@ export function present(
   const awards = catalog.map(displayAward);
   function row({ j }, i) {
     const name = displayNames[j];
+    const award = awards[i];
     return `<div class="winner">
-      <h2>${awards[i].emoji} ${awards[i].name}</h2>
+      <div>
+        <h2>${award.emoji} ${award.name}</h2>
+        <p class="criterion">${ceremonyDescriptions[award.id] ?? award.desc}</p>
+      </div>
       <div><strong>${name}</strong>${work(name)}</div>
       </div>`;
   }
