@@ -175,7 +175,82 @@ summary {
   border-radius: 8px;
 }
 .grid button {
-  padding: 9px 0;
+  padding: 8px 3px;
+  min-width: 0;
+  line-height: 1.35;
+}
+.work {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 550;
+}
+.grid .work {
+  font-size: clamp(12px, 3.4vw, 14px);
+}
+.grid button:not([aria-pressed=true]) .work {
+  color: #544977;
+}
+.line b {
+  margin-left: auto;
+  text-align: right;
+}
+.preview {
+  margin-top: 16px;
+}
+.sample {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  text-align: center;
+  font-weight: 800;
+  background: var(--ink);
+  color: var(--gold);
+  padding: 9px;
+  border-radius: 12px;
+  margin-bottom: 15px;
+}
+.gold.row h1 {
+  margin: 0;
+}
+.awards .winner {
+  display: grid;
+  grid-template-columns: 1fr 32% 3em;
+  align-items: center;
+  gap: 6px;
+}
+.awards h2 {
+  font-size: 18px;
+  margin: 0;
+}
+.awards .winner b {
+  text-align: center;
+  background: #f3f1ff;
+  border-radius: 12px;
+}
+.stage .work {
+  font-size: clamp(19px, 4vw, 30px);
+  margin: 0 0 14px;
+}
+.stage .winner b {
+  display: inline-block;
+  margin-top: 10px;
+  background: white;
+  padding: 4px 18px;
+  border: 2px solid;
+  border-radius: 30px;
+}
+@media (max-width: 520px) {
+  .awards .winner {
+    grid-template-columns: 1fr 3em;
+  }
+  .awards h2 {
+    grid-column: 1 / -1;
+  }
+  .stage + .row button {
+    padding-inline: 7px;
+  }
 }
 .nav {
   margin: 23px 0 4px;

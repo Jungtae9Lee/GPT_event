@@ -1,3 +1,4 @@
+import { add } from "../tally.js?v=ax4";
 import {
   currentVersion,
   catalogFor,
@@ -112,12 +113,6 @@ async function decrypt(e, code) {
     return;
   }
 }
-function add(e, { slot, choices }) {
-  if (e.used.includes(slot)) return;
-  e.used.push(slot);
-  choices.forEach((candidate, i) => e.counts[i * 15 + candidate]++);
-  delete e.pending[slot];
-}
 export async function accept(e, code) {
   const ballot = await decrypt(e, code);
   if (!ballot) return "거부 · 잘못된 코드 또는 다른 행사";
@@ -199,17 +194,4 @@ export async function finish(e) {
     throw Error();
   }
   return reconcile(e);
-}
-export function winners(e) {
-  if (!e.closed || !e.used.length) return [];
-  const taken = new Set(),
-    result = [];
-  for (const k of [...e.order].sort((a, b) => e.counts[b] - e.counts[a])) {
-    const i = Math.floor(k / 15),
-      j = k % 15;
-    if (result[i] || taken.has(j)) continue;
-    result[i] = { j, count: e.counts[k] };
-    taken.add(j);
-  }
-  return result;
 }

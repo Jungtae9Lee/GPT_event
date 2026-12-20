@@ -1,3 +1,4 @@
+import { present } from "../results.js?v=ax4";
 import { displayNames as names, axAwards, displayAward } from "../../vote/data.js?v=ax3";
 import {
   catalogFor,
@@ -18,8 +19,7 @@ import {
   accept,
   sync,
   finish,
-  winners,
-} from "./engine.js?v=ax1";
+} from "./engine.js?v=ax4";
 let active,
   timer,
   busy = false;
@@ -31,8 +31,15 @@ function reset() {
 }
 async function home() {
   reset();
-  const all = await transact();
-  view(`<section class="gold"><small>진행자 · 이 브라우저 전용</small><h1>페스티벌 진행실</h1>무기명 배부 → 접수 확인 → 마감과 시상</section>
+  const preview = `<div class="preview"><a href="../preview/#host">15표 결과 미리보기</a></div>`;
+  let all;
+  try {
+    all = await transact();
+  } catch {
+    view(`<section><h1>페스티벌 진행실</h1>브라우저 저장소를 열지 못했어요. 저장 권한을 확인하세요.${preview}</section>`);
+    return;
+  }
+  view(`<section class="gold"><small>진행자 · 이 브라우저 전용</small><h1>페스티벌 진행실</h1>무기명 배부 → 접수 확인 → 마감과 시상${preview}</section>
  ${all.length ? `<section><h2>내 행사 이어가기</h2>${all.map((e, i) => `<button class="line" id="e${i}">${title(e)} <b>${e.closed ? "마감" : "접수 중"} · ${e.used.length}표 ›</b></button>`).join("")}</section>` : ""}
  <section><h2>후보 15명 · 가나다순</h2><div class="grid">${names.map((n) => "<b>" + n + "</b>").join("")}</div>
  <details><summary>새 행사 · 15개 부문 확인</summary>${axAwards.map(displayAward).map((a) => `<p>${a.emoji} <b>${a.name}</b> · ${a.desc}</p>`).join("")}</details></section>
@@ -213,27 +220,16 @@ async function tickets(e, i) {
     paper.replaceChildren();
   });
 }
-function results(e, catalog, i = -1) {
-  const awards = catalog.awards.map(displayAward);
+function results(e, catalog) {
   reset();
-  const rows = winners(e);
-  const row = (k) =>
-    `<div class="winner"><h2>${awards[k].emoji} ${awards[k].name}</h2><strong>${names[rows[k].j]}</strong>　${rows[k].count}표</div>`;
-  view(`<div class="row">${back}<b>${title(e)} · 마감 확정 · ${e.used.length}표</b></div>
- ${
-   !rows.length
-     ? "<section><h1>접수 0건 · 수상 결과 없음</h1></section>"
-     : i < 0
-       ? `<section class="gold"><h1>수상자를 발표합니다</h1><button class="primary" id="show">한 상씩 발표</button></section>
- <section><details><summary>전체 결과 · 15명</summary><p>225개 조합의 득표순, 동률은 개설 때 추첨한 순서로 배정해요. 확정된 상과 수상자를 건너뛰어 0표도 수상할 수 있어요.</p>${rows.map((_, k) => row(k)).join("")}</details></section>`
-       : `<section class="gold stage"><small>${i + 1} / 15</small>${row(i)}</section><div class="row"><button id="prev">이전</button><button id="next" class="primary">${i === 14 ? "발표 마치기" : "다음 상 →"}</button></div>`
- }`);
-  on("back", home);
-  if ($("#show")) on("show", () => results(e, catalog, 0));
-  if (i >= 0) {
-    on("prev", () => results(e, catalog, i - 1));
-    on("next", () => results(e, catalog, i === 14 ? -1 : i + 1));
-  }
+  present(e, catalog.awards, {
+    label: title(e) + " · 마감 확정 · " + e.used.length + "표",
+    back,
+    view(html) {
+      view(html);
+      on("back", home);
+    },
+  });
 }
 home().catch(() =>
   say("브라우저 저장소를 열지 못했어요. 저장 권한을 확인하세요."),

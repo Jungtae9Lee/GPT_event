@@ -337,7 +337,9 @@ footer br {
   size: A4;
   margin: 13mm;
 }
+.preview { margin-top: 14px; }
 @media print {
+  .preview { display: none; }
   body {
     background: white;
     width: 100%;
