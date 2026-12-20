@@ -403,3 +403,15 @@ footer br {
     font-size: 12pt;
   }
 }
+#categories ol {
+  counter-reset: item;
+}
+#categories li {
+  padding: 5px 0;
+  break-inside: avoid;
+}
+@media print {
+  #categories {
+    break-before: page;
+  }
+}

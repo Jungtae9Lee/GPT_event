@@ -22,3 +22,10 @@ async function copy(field, message) {
 get("#share").onclick = () => copy(get("input"), "운영실 주소를 복사했어요.");
 get("#copy").onclick = () => copy(get("textarea"), "후보 15명을 복사했어요.");
 get("#print").onclick = () => window.print();
+const categories = get("#categories ol");
+if (categories)
+  import("../vote/data.js?v=ax1").then(({ axAwards }) => {
+    categories.innerHTML = axAwards
+      .map((a) => `<li> ${a.emoji} <b>${a.name}</b> · ${a.desc}</li>`)
+      .join("");
+  });

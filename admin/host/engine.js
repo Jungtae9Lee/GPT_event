@@ -1,4 +1,6 @@
 import {
+  currentVersion,
+  catalogFor,
   sub,
   rsa,
   aes,
@@ -7,9 +9,13 @@ import {
   dec,
   gcm,
   header,
-  version,
-} from "../../vote/common.js";
-import { register, receive, submit, closeCloud } from "../../vote/cloud.js";
+} from "../../vote/common.js?v=ax1";
+import {
+  register,
+  receive,
+  submit,
+  closeCloud,
+} from "../../vote/cloud.js?v=ax1";
 const database = new Promise((resolve, reject) => {
   const req = indexedDB.open("festival-v2", 1);
   req.onupgradeneeded = () =>
@@ -56,7 +62,7 @@ export async function create(online) {
     id: enc(random(16)),
     n: (await sub.exportKey("jwk", pair.publicKey)).n,
     key: pair.privateKey,
-    version: await version(),
+    version: await currentVersion,
     order,
     tickets: [...tickets],
     counts: Array(225).fill(0),
@@ -91,13 +97,14 @@ async function decrypt(e, code) {
         new Uint8Array([...dec(c, 47), ...dec(t, 16)]),
       ),
     );
+    const { offset } = await catalogFor(e.version);
     const slot = e.tickets.indexOf(enc(data.slice(16, 32))),
-      choices = data.slice(32);
+      choices = Array.from(data.slice(32), (n) => n - offset);
     if (
       enc(data.slice(0, 16)) !== e.id ||
       slot < 0 ||
       choices.length !== 15 ||
-      choices.some((n) => n >= 15)
+      choices.some((n) => n < 0 || n >= 15)
     )
       return;
     return { slot, choices };

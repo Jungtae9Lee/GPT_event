@@ -93,3 +93,37 @@ export const names = [
   "조재훈",
   "한대룡",
 ];
+
+export const axAwards = [
+  ...awards.slice(0, 10),
+  {
+    id: "ax",
+    emoji: "🎯",
+    name: "AX 찰떡상",
+    desc: "AI가 꼭 필요한 이유를 가장 잘 보여 준 작품",
+  },
+  {
+    id: "time",
+    emoji: "⏰",
+    name: "칼퇴 요정상",
+    desc: "손으로 반복하던 일을 가장 많이 줄여 준 작품",
+  },
+  {
+    id: "cache",
+    emoji: "🔍",
+    name: "캐시 적중상",
+    desc: "사용자가 원하는 정보를 한 번에 가장 잘 찾아 준 작품",
+  },
+  {
+    id: "hbm",
+    emoji: "🧱",
+    name: "HBM 적층상",
+    desc: "따로 쓰던 기능들을 한 흐름으로 가장 자연스럽게 연결한 작품",
+  },
+  {
+    id: "memory",
+    emoji: "💾",
+    name: "비휘발성 메모리상",
+    desc: "발표가 끝나도 머릿속에 가장 선명하게 남는 작품",
+  },
+];

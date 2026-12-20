@@ -1,4 +1,4 @@
-import { names, awards } from "./data.js";
+import { names, awards, axAwards } from "./data.js?v=ax1";
 export const $ = (q) => document.querySelector(q),
   main = $("main"),
   sub = crypto.subtle;
@@ -18,14 +18,26 @@ export function dec(s, n) {
   return bytes;
 }
 export const utf = (s) => new TextEncoder().encode(s);
-export async function version() {
+export async function version(list = awards) {
   return enc(
-    (await sub.digest("SHA-256", utf(JSON.stringify([names, awards])))).slice(
+    (await sub.digest("SHA-256", utf(JSON.stringify([names, list])))).slice(
       0,
       16,
     ),
   );
 }
+// Preserve the fixed Firestore envelope. The high nibble of each encrypted
+// choice identifies its catalog, even if someone changes the link version.
+export const current = { awards: axAwards, offset: 16 };
+const legacy = { awards, offset: 0 };
+export const currentVersion = version(axAwards);
+const legacyVersion = version(awards);
+export async function catalogFor(id) {
+  if (id === (await currentVersion)) return current;
+  if (id === (await legacyVersion)) return legacy;
+  throw Error("Unknown ballot version");
+}
+
 export const base = "https://jungtae9lee.github.io/GPT_event/vote/#F2.";
 export const rsa = { name: "RSA-OAEP", hash: "SHA-256" };
 export const aes = { name: "AES-GCM", length: 256 };

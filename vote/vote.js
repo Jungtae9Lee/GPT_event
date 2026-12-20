@@ -1,6 +1,8 @@
-import { submit } from "./cloud.js";
-import { names, awards } from "./data.js";
+import { submit } from "./cloud.js?v=ax1";
+import { names } from "./data.js?v=ax1";
 import {
+  current,
+  catalogFor,
   $,
   view,
   on,
@@ -13,7 +15,6 @@ import {
   dec,
   enc,
   sub,
-  version,
   rsa,
   aes,
   header,
@@ -21,7 +22,7 @@ import {
   utf,
   random,
   qr,
-} from "./common.js";
+} from "./common.js?v=ax1";
 let ticket, choices, reviewing;
 function home() {
   ticket = null;
@@ -38,7 +39,8 @@ async function openTicket(s) {
   try {
     if (!s.startsWith(base) || s.length > 600) throw Error();
     const [v, id, secret, n, mode, ...rest] = s.slice(base.length).split(".");
-    if (rest.length || v !== (await version())) throw Error();
+    if (rest.length) throw Error();
+    const catalog = await catalogFor(v);
     if (!/^(local|[0-9]|1[0-4])$/.test(mode)) throw Error();
     dec(n, 256);
     dec(id, 16);
@@ -50,7 +52,7 @@ async function openTicket(s) {
       false,
       ["encrypt"],
     );
-    start({ id, secret, key, slot: mode, online: mode !== "local" });
+    start({ catalog, id, secret, key, slot: mode, online: mode !== "local" });
   } catch {
     say("유효한 투표권 형식이 아니에요. 진행자가 배부한 링크를 확인하세요.");
   }
@@ -69,7 +71,7 @@ function label() {
     : "예시 체험 · 집계 제외";
 }
 function pick(i) {
-  const a = awards[i];
+  const a = (ticket?.catalog ?? current).awards[i];
   view(`<section class="ballot"><small>${label()}　 ${i + 1} / 15</small><progress max="15" value="${i + 1}"></progress>
  <h1>${a.emoji} ${a.name}</h1><p>${a.desc}</p>
  <div class="grid">${names.map((n, j) => `<button id="n${j}" aria-pressed="${choices[i] === j}">${n}</button>`).join("")}</div>
@@ -88,6 +90,7 @@ function pick(i) {
   on("next", () => (reviewing || i === 14 ? review() : pick(i + 1)));
 }
 function review() {
+  const { awards } = ticket?.catalog ?? current;
   reviewing = true;
   view(`<section><small>${label()}</small><h1>마지막 검토</h1><p>수정하려면 해당 줄을 누르세요.</p>
  ${awards.map((a, i) => `<button class="line" id="a${i}">${a.emoji} ${a.name}<b>${names[choices[i]]} ›</b></button>`).join("")}
@@ -108,7 +111,7 @@ async function seal() {
     const payload = new Uint8Array([
       ...dec(ticket.id),
       ...dec(ticket.secret),
-      ...choices,
+      ...choices.map((choice) => choice + ticket.catalog.offset),
     ]);
     const cipher = new Uint8Array(await sub.encrypt(gcm(iv), key, payload));
     code = [

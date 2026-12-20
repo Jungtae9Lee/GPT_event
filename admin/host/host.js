@@ -1,5 +1,6 @@
-import { names, awards } from "../../vote/data.js";
+import { names, axAwards as awards } from "../../vote/data.js?v=ax1";
 import {
+  catalogFor,
   $,
   on,
   view,
@@ -10,9 +11,15 @@ import {
   scanner,
   inputs,
   warning,
-  version,
-} from "../../vote/common.js";
-import { create, transact, accept, sync, finish, winners } from "./engine.js";
+} from "../../vote/common.js?v=ax1";
+import {
+  create,
+  transact,
+  accept,
+  sync,
+  finish,
+  winners,
+} from "./engine.js?v=ax1";
 let active,
   timer,
   busy = false;
@@ -28,7 +35,7 @@ async function home() {
   view(`<section class="gold"><small>진행자 · 이 브라우저 전용</small><h1>페스티벌 진행실</h1>무기명 배부 → 접수 확인 → 마감과 시상</section>
  ${all.length ? `<section><h2>내 행사 이어가기</h2>${all.map((e, i) => `<button class="line" id="e${i}">${title(e)} <b>${e.closed ? "마감" : "접수 중"} · ${e.used.length}표 ›</b></button>`).join("")}</section>` : ""}
  <section><h2>후보 15명 · 가나다순</h2><div class="grid">${names.map((n) => "<b>" + n + "</b>").join("")}</div>
- <details><summary>15개 부문 확인</summary>${awards.map((a) => `<p>${a.emoji} <b>${a.name}</b> · ${a.desc}</p>`).join("")}</details></section>
+ <details><summary>새 행사 · 15개 부문 확인</summary>${awards.map((a) => `<p>${a.emoji} <b>${a.name}</b> · ${a.desc}</p>`).join("")}</details></section>
  <section id="setup"><h2>새 행사 만들기</h2>
  <p>기존 ChatGPT 행사와 자동 연동되지 않아요. 공유 PC나 시크릿 창은 피하세요. 이 브라우저 데이터를 지우면 운영 권한과 복호화 키를 복구할 수 없어요.</p>
  <p>${warning}</p>
@@ -59,12 +66,17 @@ const back = '<button id="back">‹ 내 행사</button>';
 async function dashboard(id) {
   reset();
   const e = await transact(id);
-  if (e.version !== (await version()))
+  let catalog;
+  try {
+    catalog = await catalogFor(e.version);
+  } catch {
     return say("다른 버전의 행사예요. 기존 버전에서 진행하세요.");
-  if (e.closed) return results(e);
+  }
+  if (e.closed) return results(e, catalog);
   active = id;
   view(`<div class="row">${back}<b>${title(e)}</b></div>
  <section class="gold"><small>검증된 접수 · 마감 전</small><h1 id="count"></h1><b id="connection" aria-live="polite"></b><p id="pending"></p></section>
+ <section><details><summary>이 행사 · 15개 부문 확인</summary>${catalog.awards.map((a) => `<p>${a.emoji} <b>${a.name}</b> · ${a.desc}</p>`).join("")}</details></section>
  <section><h2>1　무기명 배부</h2>잘라 섞은 뒤 1인 1장씩 뽑게 하세요. 이름을 기록하거나 개인 링크를 단체에 공개하지 마세요.<p><button id="tickets">투표권 15장 보기 · 인쇄</button></p></section>
  <section><h2>2　${e.online ? "자동 접수 · QR 대안" : "제출 QR 접수"}</h2>
  <p>${e.online ? "약 4초마다 수신해요. 자동 제출 실패 시 " : "자동 전송되지 않아요. "}개인 메시지를 요구하지 말고 현장에서 QR을 읽으세요. 한 권당 첫 유효표만 인정해요.</p>
@@ -76,7 +88,7 @@ async function dashboard(id) {
   on("tickets", () => tickets(e, 0));
   function display(state, ok) {
     if (active !== id) return;
-    if (state.closed) return results(state);
+    if (state.closed) return results(state, catalog);
     $("#count").textContent = state.used.length + " / 15표";
     $("#connection").textContent = !e.online
       ? "QR 전용 · 이 기기에 저장됨"
@@ -201,7 +213,8 @@ async function tickets(e, i) {
     paper.replaceChildren();
   });
 }
-function results(e, i = -1) {
+function results(e, catalog, i = -1) {
+  const { awards } = catalog;
   reset();
   const rows = winners(e);
   const row = (k) =>
@@ -216,10 +229,10 @@ function results(e, i = -1) {
        : `<section class="gold stage"><small>${i + 1} / 15</small>${row(i)}</section><div class="row"><button id="prev">이전</button><button id="next" class="primary">${i === 14 ? "발표 마치기" : "다음 상 →"}</button></div>`
  }`);
   on("back", home);
-  if ($("#show")) on("show", () => results(e, 0));
+  if ($("#show")) on("show", () => results(e, catalog, 0));
   if (i >= 0) {
-    on("prev", () => results(e, i - 1));
-    on("next", () => results(e, i === 14 ? -1 : i + 1));
+    on("prev", () => results(e, catalog, i - 1));
+    on("next", () => results(e, catalog, i === 14 ? -1 : i + 1));
   }
 }
 home().catch(() =>
