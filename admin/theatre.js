@@ -4,10 +4,29 @@ const { PI, sin, cos, abs } = Math;
 const tau = 2 * PI;
 const clamp = (n) => Math.max(0, Math.min(1, n));
 const ease = (n) => 1 - (1 - clamp(n)) ** 3;
-const gold = "#ffdc89";
-const white = "#fff8d8";
+// Paper, reflected light and line ink for each set. F2 uses the same score keys.
+const palettes = {
+  useful: ["#ebe5ff", "#ad99ee", "#7258b1"],
+  addict: ["#dceeff", "#88b4ff", "#496bb8"],
+  launch: ["#ffebd9", "#ffb276", "#bd623d"],
+  design: ["#ffe4ef", "#ef9ac5", "#a84881"],
+  detail: ["#dbf5ee", "#77d5bf", "#287c77"],
+  novel: ["#fff1ca", "#f5c15f", "#ae6923"],
+  empathy: ["#ffe6e1", "#fc97a3", "#bb526b"],
+  story: ["#f5e4ff", "#cd98ec", "#9053af"],
+  talk: ["#dff6ff", "#7fcde6", "#357c9b"],
+  twist: ["#e5eaff", "#a19af4", "#5354ae"],
+  ax: ["#dcf7f7", "#65ccce", "#237988"],
+  time: ["#ffe6d1", "#ffa183", "#ae593d"],
+  cache: ["#eaf6d9", "#9fd77f", "#4c8047"],
+  hbm: ["#e2edff", "#8ea7ee", "#515ba6"],
+  memory: ["#f6e2f2", "#df97cd", "#90488a"],
+};
+const gold = "#b47a25";
+const highlight = "#fff9dc";
 
 function paint(c, w, h, score, t) {
+  const [paper, light, ink] = palettes[score.key];
   const a = w / 2,
     b = h / 2,
     r = Math.min(w, h),
@@ -50,7 +69,7 @@ function paint(c, w, h, score, t) {
     c.lineWidth = size;
     c.stroke();
   }
-  function star(x, y, size, color = white) {
+  function star(x, y, size, color = highlight) {
     path(
       [
         [x, y - size],
@@ -72,23 +91,23 @@ function paint(c, w, h, score, t) {
     0,
     a,
     0,
-    "#b9692b",
+    "#92561b",
     "#fff8c3",
-    "#d28d43",
+    "#b67923",
     "#fffce2",
-    "#ffc961",
+    "#eab452",
     "#884925",
-    "#fff2af",
+    "#ffde8e",
   );
-  const silk = linear(0, -b, 0, b, "#16143c", "#7952ce", "#2c2269", "#0d102e", "#44358a");
+  const silk = linear(0, -b, 0, b, paper, light, "#fffaf3", paper, light);
   const sides = [-1, 1];
   c.save();
   c.translate(a, h * 0.59);
-  c.fillStyle = linear(0, -b, 0, b, "#0b0c2a", "#292058", "#141232", "#08091d");
+  c.fillStyle = linear(0, -b, 0, b, paper, "#fffdf8", "#fff9eb", paper);
   c.fillRect(-a, -h, w, h * 2);
   // Far proscenium, tracking spots and dust.
   for (const side of sides) {
-    glow(side * a * 0.82, -b * 0.62, r * 0.72, "#7440fe84");
+    glow(side * a * 0.82, -b * 0.62, r * 0.72, light + "70");
     const x = side * a * 0.8,
       focus = side * a * (0.92 * (1 - build) + 0.84 * open);
     for (let i = 0; i < 6; i++) {
@@ -99,7 +118,7 @@ function paint(c, w, h, score, t) {
           [focus + r * (0.39 - i * 0.038), b],
           [focus - r * (0.39 - i * 0.038), b],
         ],
-        linear(u, -h * 0.62, focus, b, "#fff1ba24", "#c8abff0c", "#aebaff00"),
+        linear(u, -h * 0.62, focus, b, "#fffdf54a", "#fff2cd13", "#f6d69400"),
         0,
         true,
       );
@@ -108,7 +127,7 @@ function paint(c, w, h, score, t) {
   for (let i = 0; i < 140; i++) {
     const x = a * sin(i * 77.7),
       y = h * (((i * 0.618) % 1) - 0.61) - r * 0.047 * tail;
-    star(x, y, r * (0.0015 + (0.003 * (i % 7)) / 6), i % 4 ? "#dcc9ff80" : gold);
+    star(x, y, r * (0.0015 + (0.003 * (i % 7)) / 6), i % 4 ? ink + "80" : gold);
   }
   // The primary moving set is different for every category.
   c.save();
@@ -129,11 +148,11 @@ function paint(c, w, h, score, t) {
     case "addict": // arcade tunnel
       for (let i = 0; i < 12; i++) {
         const f = (i + build * 2) / 14 + 0.47 * open;
-        c.strokeStyle = i % 3 ? "#927bff" : metal;
+        c.strokeStyle = i % 3 ? ink : metal;
         c.lineWidth = i % 3 ? stroke : stroke * 4;
         c.strokeRect(-a * f, -b * f * 1.4, w * f, h * f * 1.4);
         for (const s of sides) {
-          c.fillStyle = i % 2 ? gold : "#9a70ff";
+          c.fillStyle = i % 2 ? gold : light;
           c.fillRect(s * a * f - r * 0.021, -b * f * 1.4, r * 0.042, r * 0.042);
         }
       }
@@ -164,7 +183,7 @@ function paint(c, w, h, score, t) {
           x,
           y,
           r * (0.22 + 0.11 * (1 - build)),
-          i % 3 ? "#b39aff" : metal,
+          i % 3 ? ink : metal,
           i % 3 ? stroke : 4 * stroke,
         );
         star(x, y, r * 0.015);
@@ -184,7 +203,7 @@ function paint(c, w, h, score, t) {
         ];
         path(
           blade,
-          linear(x, 0, x + r * 0.4, r * 0.14, "#bc92ff", "#4c3298", "#191743", "#090e29"),
+          linear(x, 0, x + r * 0.4, r * 0.14, light, paper, "#fffffa", paper),
           0,
           true,
         );
@@ -220,7 +239,7 @@ function paint(c, w, h, score, t) {
             -scale * 0.03 * (13 * cos(v) - 5 * cos(v * 2) - 2 * cos(v * 3) - cos(v * 4)),
           ];
         });
-        path(pts, j % 3 ? "#efaffb" : metal, j % 3 ? stroke : stroke * 4);
+        path(pts, j % 3 ? ink : metal, j % 3 ? stroke : stroke * 4);
       }
       break;
     case "story":
@@ -234,7 +253,7 @@ function paint(c, w, h, score, t) {
           c.bezierCurveTo(x, y - b, u, y - b * 0.3, u, -h);
           c.lineTo(side * w, -h);
           c.lineTo(side * w, b);
-          c.fillStyle = linear(x, 0, u, 0, "#7354af", "#1f164e", "#100d2c");
+          c.fillStyle = linear(x, 0, u, 0, light, "#fffdf7", paper);
           c.fill();
           c.strokeStyle = metal;
           c.lineWidth = i % 4 ? stroke : stroke * 4;
@@ -274,7 +293,7 @@ function paint(c, w, h, score, t) {
         ];
         path(
           pts,
-          linear(x - u, 0, x + u, 0, "#281658", u > 0 ? "#a989fb" : "#d08b45", "#161133"),
+          linear(x - u, 0, x + u, 0, paper, u > 0 ? light : "#f5bc6d", "#fffdf6"),
           0,
           true,
         );
@@ -325,12 +344,14 @@ function paint(c, w, h, score, t) {
           const u = w / 20,
             v = h / 12,
             f = (1 - build) ** 1.6 + open * 1.18;
-          c.strokeStyle = "#ad9fff70";
+          // Fade the grid behind the copy, especially on portrait screens.
+          c.globalAlpha = 0.12 + 0.88 * clamp((abs(i + 0.5) - (w < 600 ? 6 : 3)) / 3);
+          c.strokeStyle = ink + "70";
           c.lineWidth = 1;
           c.strokeRect(i * u, j * v, u, v);
           const x = (i + 0.5) * u * f,
             y = (j + 0.5) * v * f;
-          c.fillStyle = (i + j) % 3 ? "#9f77ffd0" : metal;
+          c.fillStyle = (i + j) % 3 ? ink + "d0" : metal;
           c.fillRect(x - u * 0.3 * f, y - v * 0.3 * f, u * 0.6 * f, v * 0.6 * f);
         }
       break;
@@ -351,7 +372,7 @@ function paint(c, w, h, score, t) {
           p.push([(u - 0.5) * w, y]);
         }
         if (!p.length) continue;
-        path(p, j % 3 ? "#d9cbff" : metal, j % 3 ? stroke * 1.7 : stroke * 4);
+        path(p, j % 3 ? ink : metal, j % 3 ? stroke * 1.7 : stroke * 4);
         const [x, y] = j % 2 ? p.at(-1) : p[0];
         star(x, y, r * 0.024);
       }
@@ -361,10 +382,10 @@ function paint(c, w, h, score, t) {
           h * (0.18 * sin((tau * i) / 120 + 0.4 * open) + 0.25 * open),
         ]);
         path(stream, metal, stroke * 6);
-        path(stream, white, stroke * 2);
+        path(stream, highlight, stroke * 2);
         for (const s of sides) {
           const [x, y] = stream[60 + s * Math.round(57 * open)];
-          glow(x, y, r * 0.12, "#ffe795ad");
+          glow(x, y, r * 0.12, "#ebb037ad");
           star(x, y, r * 0.045);
         }
       }
@@ -376,34 +397,34 @@ function paint(c, w, h, score, t) {
           const x = s * a * (0.76 + 0.18 * sin(35 * i + s)) * (1 - 0.98 * build + 0.98 * open);
           const y = b * (i / 6 - 1 + 0.13 * cos(i * 5)) * (1 - 0.95 * build + 0.95 * open);
           chain.push([x, y]);
-          star(x, y, r * (0.018 + 0.02 * (i % 3 === 0)));
-          glow(x, y, r * 0.08, "#ffca7066");
+          glow(x, y, r * 0.08, light + "88");
+          star(x, y, r * (0.018 + 0.02 * (i % 3 === 0)), i % 3 ? gold : ink);
         }
         path(chain, metal);
       }
       break;
   }
   c.restore();
-  // Dark scrim under the title and winner. No decorative layer covers text.
+  // Opal light under the title and winner. No decorative layer covers text.
   c.save();
   c.scale(w / r, h / r);
-  glow(0, -r * 0.3, r * 0.51, "#08091cff");
-  glow(0, -r * 0.3, r * 0.4, "#08091cff");
+  glow(0, -r * 0.3, r * 0.51, "#fffdf7ff");
+  glow(0, -r * 0.3, r * 0.4, "#fffdf7ff");
   if (open) {
     c.globalAlpha = clamp(open * 2);
-    glow(0, 0, r * 0.48, "#090822ff");
-    glow(0, 0, r * 0.38, "#100c32ff");
+    glow(0, 0, r * 0.48, "#fffcf5ff");
+    glow(0, 0, r * 0.38, "#fffdfaff");
   }
   c.restore();
   if (hit > 0.005 || !open) {
-    glow(0, 0, r * (0.08 + 0.26 * hit), "#ffb142aa");
+    glow(0, 0, r * (0.08 + 0.26 * hit), "#ffa629bb");
     star(0, 0, r * (0.026 + 0.082 * hit));
     path(
       [
         [-a * hit, 0],
         [a * hit, 0],
       ],
-      linear(-a, 0, a, 0, "#ffdc8900", white, "#ffdc8900"),
+      linear(-a, 0, a, 0, "#ffdc8900", highlight, "#ffdc8900"),
       stroke * hit,
     );
   }
@@ -421,11 +442,11 @@ function paint(c, w, h, score, t) {
         back.unshift([x, y + width]);
       }
       path([...edge, ...back], metal, 0, true);
-      path(edge, white, stroke);
+      path(edge, highlight, stroke);
       for (let i = 1; i <= 4; i++)
         path(
           edge.map(([x, y], k) => [x, y + i * r * 0.013 * (k / 80)]),
-          "#ffdf8a88",
+          "#b3772388",
           stroke * 0.65,
         );
       for (let i = 0; i < 44; i++) {

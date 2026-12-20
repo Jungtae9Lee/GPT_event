@@ -1,6 +1,7 @@
+import { awardIcon } from "../vote/icons.js?v=opal1";
 import { signal } from "./signal.js?v=stage15";
 import { music } from "./scores.js?v=stage15";
-import { reveal } from "./theatre.js?v=stage15";
+import { reveal } from "./theatre.js?v=opal1";
 import { displayNames, displayAward } from "../vote/data.js?v=ax3";
 import { work } from "../vote/works.js?v=ax4";
 import { winners } from "./tally.js?v=ax5";
@@ -38,7 +39,7 @@ export function present(state, catalog, { view, back, label, preview = false }) 
     const award = awards[i];
     return `<div class="winner">
       <div>
-        <h2>${award.emoji} ${award.name}</h2>
+        <h2>${awardIcon(award)}${award.name}</h2>
         <p class="criterion">${ceremonyDescriptions[award.id] ?? award.desc}</p>
       </div>
       <div class="${stage ? "recipient waiting" : ""}"><strong>${name}</strong>${work(name)}</div>

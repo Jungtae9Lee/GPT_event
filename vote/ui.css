@@ -400,3 +400,10 @@ dialog::backdrop {
   .awards .winner { padding: 10px 0; }
   .winner { break-inside: avoid; }
 }
+
+.award-icon {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.12em;
+  margin-inline-end: 0.28em;
+}

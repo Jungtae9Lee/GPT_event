@@ -48,15 +48,17 @@
 @media screen {
   body:has(.stage) {
     width: 100%;
-    background: #0a0b23;
+    background: #faf8f3;
     margin: 0;
-    color: #f7f3ff;
+    color: #242043;
   }
   body:has(.stage) header {
     display: none;
   }
   body:has(.stage) .sample {
     position: static;
+    background: #efe9ff;
+    color: #392478;
     margin: 0;
     border-radius: 0;
     padding: 3px;
@@ -69,7 +71,7 @@
     color: var(--ink);
   }
   main:has(.stage) > .row b {
-    color: #d7d0ee;
+    color: #514773;
     font-size: 14px;
   }
   .stage {
@@ -83,13 +85,11 @@
     margin: 0;
     padding: 0;
     min-height: max(340px, 100svh - 132px);
-    background: #151338;
-    color: white;
+    background: #fffaf0;
+    color: #221c47;
     display: grid;
     align-items: center;
-    text-shadow:
-      0 2px 6px #080521,
-      0 0 24px #07051f;
+    text-shadow: 0 1px 2px #fffdf6, 0 0 0.2em #fffdf7;
   }
   .sample + main .stage {
     min-height: max(340px, 100svh - 160px);
@@ -108,17 +108,17 @@
     inset: 12px;
     width: auto;
     height: auto;
-    border: 1px solid #ffdc8980;
+    border: 1px solid #ac772cb0;
   }
   .stage small {
     position: absolute;
     top: 12px;
     justify-self: center;
-    background: #10102e;
-    border: 1px solid #ffdc8980;
+    background: #fff7df;
+    border: 1px solid #ac772cb0;
     border-top: 0;
     border-radius: 0 0 14px 14px;
-    color: #ffe2a1;
+    color: #75430f;
     letter-spacing: 0.14em;
     padding: 4px 22px;
   }
@@ -130,12 +130,12 @@
     line-height: 1.28;
     letter-spacing: -0.045em;
     font-size: clamp(24px, min(5.1vw, 7.6vh), 92px);
-    color: #ffe098;
+    color: #392478;
     text-wrap: balance;
   }
   .stage .criterion {
     margin: 0.42em 0 0;
-    color: #f5f2ff;
+    color: #373352;
     font-weight: 600;
     font-size: clamp(16px, min(2.55vw, 3.5vh), 42px);
     text-wrap: balance;
@@ -148,14 +148,14 @@
     );
   }
   .stage strong {
-    color: #fffdf0;
+    color: #151b48;
     line-height: 1.28;
     letter-spacing: 0.025em;
     font-size: clamp(52px, min(12vw, 16vh), 200px);
   }
   .stage .work {
     margin: 8px 0 0;
-    color: #ffdf96;
+    color: #64378b;
     font-size: clamp(19px, min(4vw, 4.5vh), 56px);
   }
   .stage.long-name strong {

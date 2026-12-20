@@ -1,3 +1,4 @@
+import { awardIcon } from "./icons.js?v=opal1";
 import { work } from "./works.js?v=ax4";
 import { submit } from "./cloud.js?v=ax1";
 import { displayNames as names, displayAward } from "./data.js?v=ax3";
@@ -74,7 +75,7 @@ function label() {
 function pick(i) {
   const a = displayAward((ticket?.catalog ?? current).awards[i]);
   view(`<section class="ballot"><small>${label()}　 ${i + 1} / 15</small><progress max="15" value="${i + 1}"></progress>
- <h1>${a.emoji} ${a.name}</h1><p>${a.desc}</p>
+ <h1>${awardIcon(a)}${a.name}</h1><p>${a.desc}</p>
  <div class="grid">${names.map((n, j) => `<button id="n${j}" aria-pressed="${choices[i] === j}">${n}${work(n)}</button>`).join("")}</div>
  <div class="row nav"><button id="prev">${reviewing ? "검토로" : i ? "이전" : "안내"}</button><button id="next" class="primary">${reviewing ? "수정 완료" : i === 14 ? "검토하기" : "다음 부문"} →</button></div></section>`);
   $("#next").disabled = choices[i] === undefined;
@@ -94,7 +95,7 @@ function review() {
   const awards = (ticket?.catalog ?? current).awards.map(displayAward);
   reviewing = true;
   view(`<section><small>${label()}</small><h1>마지막 검토</h1><p>수정하려면 해당 줄을 누르세요.</p>
- ${awards.map((a, i) => `<button class="line" id="a${i}">${a.emoji} ${a.name}<b>${names[choices[i]]} ›${work(names[choices[i]])}</b></button>`).join("")}
+ ${awards.map((a, i) => `<button class="line" id="a${i}"><span>${awardIcon(a)}${a.name}</span><b>${names[choices[i]]} ›${work(names[choices[i]])}</b></button>`).join("")}
  <p>확정 후 진행자에게 화면을 보여주세요.</p><button class="primary" id="seal">${ticket?.online ? "확정하고 자동 제출" : "확정하고 제출 QR 만들기"}</button></section>`);
   awards.forEach((_, i) => on("a" + i, () => pick(i)));
   on("seal", seal);

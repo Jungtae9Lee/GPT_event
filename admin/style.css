@@ -59,7 +59,7 @@ aside {
   padding: 32px 42px;
   position: relative;
 }
-svg {
+.hero svg {
   position: absolute;
   right: 6%;
   width: 34%;
@@ -252,7 +252,7 @@ footer br {
   .hero {
     padding: 26px;
   }
-  svg {
+  .hero svg {
     right: 2%;
     width: 30%;
   }
@@ -284,7 +284,7 @@ footer br {
     border-radius: 16px;
     box-shadow: 3px 4px var(--ink);
   }
-  svg {
+  .hero svg {
     width: 24%;
     height: auto;
     top: 8px;
@@ -352,7 +352,7 @@ footer br {
   .row,
   details,
   footer,
-  svg,
+  .hero svg,
   [role="status"],
   .grid section:first-child p {
     display: none;
@@ -416,4 +416,11 @@ footer br {
   #categories {
     break-before: page;
   }
+}
+
+.award-icon {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.12em;
+  margin-inline-end: 0.28em;
 }

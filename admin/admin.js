@@ -1,3 +1,4 @@
+import { awardIcon } from "../vote/icons.js?v=opal1";
 const get = (selector) => document.querySelector(selector);
 let timer;
 function notify(message) {
@@ -26,6 +27,6 @@ const categories = get("#categories ol");
 if (categories)
   import("../vote/data.js?v=ax3").then(({ axAwards, displayAward }) => {
     categories.innerHTML = axAwards.map(displayAward)
-      .map((a) => `<li> ${a.emoji} <b>${a.name}</b> · ${a.desc}</li>`)
+      .map((a) => `<li> ${awardIcon(a)}<b>${a.name}</b> · ${a.desc}</li>`)
       .join("");
   });

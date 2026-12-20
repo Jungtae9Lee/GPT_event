@@ -1,4 +1,5 @@
-import { present } from "../results.js?v=stage15";
+import { awardIcon } from "../../vote/icons.js?v=opal1";
+import { present } from "../results.js?v=opal1";
 import { displayNames as names, axAwards, displayAward } from "../../vote/data.js?v=ax3";
 import {
   catalogFor,
@@ -43,7 +44,7 @@ async function home() {
   view(`<section class="gold"><small>진행자 · 이 브라우저 전용</small><h1>페스티벌 진행실</h1>무기명 배부 → 접수 확인 → 마감과 시상${preview}</section>
  ${all.length ? `<section><h2>내 행사 이어가기</h2>${all.map((e, i) => `<button class="line" id="e${i}">${title(e)} <b>${e.closed ? "마감" : "접수 중"} · ${e.used.length}표 ›</b></button>`).join("")}</section>` : ""}
  <section><h2>후보 15명 · 가나다순</h2><div class="grid">${names.map((n) => "<b>" + n + "</b>").join("")}</div>
- <details><summary>새 행사 · 15개 부문 확인</summary>${axAwards.map(displayAward).map((a) => `<p>${a.emoji} <b>${a.name}</b> · ${a.desc}</p>`).join("")}</details></section>
+ <details><summary>새 행사 · 15개 부문 확인</summary>${axAwards.map(displayAward).map((a) => `<p>${awardIcon(a)}<b>${a.name}</b> · ${a.desc}</p>`).join("")}</details></section>
  <section id="setup"><h2>새 행사 만들기</h2>
  <p>기존 ChatGPT 행사와 자동 연동되지 않아요. 공유 PC나 시크릿 창은 피하세요. 이 브라우저 데이터를 지우면 운영 권한과 복호화 키를 복구할 수 없어요.</p>
  <p>${warning}</p>
@@ -84,7 +85,7 @@ async function dashboard(id) {
   active = id;
   view(`<div class="row">${back}<b>${title(e)}</b></div>
  <section class="gold"><small>검증된 접수 · 마감 전</small><h1 id="count"></h1><b id="connection" aria-live="polite"></b><p id="pending"></p></section>
- <section><details><summary>이 행사 · 15개 부문 확인</summary>${catalog.awards.map(displayAward).map((a) => `<p>${a.emoji} <b>${a.name}</b> · ${a.desc}</p>`).join("")}</details></section>
+ <section><details><summary>이 행사 · 15개 부문 확인</summary>${catalog.awards.map(displayAward).map((a) => `<p>${awardIcon(a)}<b>${a.name}</b> · ${a.desc}</p>`).join("")}</details></section>
  <section><h2>1　무기명 배부</h2>잘라 섞은 뒤 1인 1장씩 뽑게 하세요. 이름을 기록하거나 개인 링크를 단체에 공개하지 마세요.<p><button id="tickets">투표권 15장 보기 · 인쇄</button></p></section>
  <section><h2>2　${e.online ? "자동 접수 · QR 대안" : "제출 QR 접수"}</h2>
  <p>${e.online ? "약 4초마다 수신해요. 자동 제출 실패 시 " : "자동 전송되지 않아요. "}개인 메시지를 요구하지 말고 현장에서 QR을 읽으세요. 한 권당 첫 유효표만 인정해요.</p>
@@ -246,7 +247,7 @@ function results(e, catalog) {
   }));
   if (!e.key) return;
   const awards = catalog.awards.map(displayAward);
-  const heading = i => awards[i].emoji + " " + awards[i].name;
+  const heading = i => awardIcon(awards[i]) + awards[i].name;
   function privateView(html) {
     view(`<div class="private" id="restricted"><div class="row">
       <button id="dismiss">‹ 닫기</button><b>${label}</b></div>
@@ -255,12 +256,13 @@ function results(e, catalog) {
   }
   on("stats", () => {
     privateView(`<section><h1>부문별 득표수</h1>
-      <label>부문 선택 <select id="category">${awards.map((_, i) =>
-        `<option value="${i}">${heading(i)}</option>`).join("")}</select></label>
+      <label><span id="category-icon"></span>부문 선택 <select id="category">${awards.map((_, i) =>
+        `<option value="${i}">${awards[i].name}</option>`).join("")}</select></label>
       <table><thead><tr><th>후보 · 가나다순</th><th>득표수</th></tr></thead>
       <tbody></tbody></table></section>`);
     const show = () => {
       const i = Number($("#category").value);
+      $("#category-icon").innerHTML = awardIcon(awards[i]);
       $("tbody").innerHTML = names.map((name, j) =>
         `<tr><th scope="row">${name}</th><td>${e.counts[i * 15 + j]}표</td></tr>`).join("");
     };
