@@ -1,4 +1,4 @@
-import { add } from "../tally.js?v=ax4";
+import { add, seal } from "../tally.js?v=ax5";
 
 // Fixed mock submissions and tie order, independent of browser or event state.
 export function sample() {
@@ -17,7 +17,7 @@ export function sample() {
     counts: Array(225).fill(0),
     used: [],
     pending: {},
-    closed: true,
+    closed: false,
   };
   for (let slot = 0; slot < 15; slot++) {
     const choices = Array.from({ length: 15 }, (_, i) => {
@@ -28,5 +28,5 @@ export function sample() {
     });
     add(state, { slot, choices });
   }
-  return state;
+  return seal(state);
 }

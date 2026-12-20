@@ -1,4 +1,4 @@
-import { add } from "../tally.js?v=ax4";
+import { add, seal } from "../tally.js?v=ax5";
 import {
   currentVersion,
   catalogFor,
@@ -148,7 +148,7 @@ async function reconcile(e) {
       else if (!state.invalid.includes(i)) state.invalid.push(i);
     });
     if (closed) {
-      state.closed = true;
+      seal(state);
       state.pending = {};
     }
     return state;
@@ -176,7 +176,7 @@ export async function sync(e) {
   return reconcile(e);
 }
 export async function finish(e) {
-  if (!e.online) return transact(e.id, (state) => ({ ...state, closed: true }));
+  if (!e.online) return transact(e.id, seal);
   e = await sync(e);
   if (e.closed) return e;
   const locked = await transact(e.id, (state) => {
@@ -194,4 +194,25 @@ export async function finish(e) {
     throw Error();
   }
   return reconcile(e);
+}
+
+// Read and write inside the same serialized IndexedDB transaction. A stale
+// editor must reload, even when the other tab only changed the draft.
+export async function decide(id, revision, picks, final) {
+  let saved = false;
+  const state = await transact(id, e => {
+    const a = e.assignment;
+    if (!e.closed || !e.key || a?.version !== 2 || a.final ||
+        a.revision !== revision || typeof final !== "boolean" ||
+        picks.length !== 15 || new Set(picks).size !== 15 ||
+        !a.picks.every((j, i) => Number.isInteger(picks[i]) &&
+          picks[i] >= 0 && picks[i] < 15 &&
+          (a.open.includes(i) || picks[i] === j))) return e;
+    a.picks = picks;
+    a.final = final;
+    a.revision++;
+    saved = true;
+    return e;
+  });
+  return { state, saved };
 }

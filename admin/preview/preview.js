@@ -1,6 +1,6 @@
 import { axAwards } from "../../vote/data.js?v=ax3";
-import { present } from "../results.js?v=ax4";
-import { sample } from "./sample.js?v=ax4";
+import { present } from "../results.js?v=ax5";
+import { sample } from "./sample.js?v=ax5";
 
 const state = sample();
 const host = location.hash === "#host";

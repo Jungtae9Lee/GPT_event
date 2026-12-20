@@ -1,4 +1,4 @@
-import { present } from "../results.js?v=ax4";
+import { present } from "../results.js?v=ax5";
 import { displayNames as names, axAwards, displayAward } from "../../vote/data.js?v=ax3";
 import {
   catalogFor,
@@ -19,7 +19,8 @@ import {
   accept,
   sync,
   finish,
-} from "./engine.js?v=ax4";
+  decide,
+} from "./engine.js?v=ax5";
 let active,
   timer,
   busy = false;
@@ -90,7 +91,7 @@ async function dashboard(id) {
  ${inputs}<textarea id="codes" autocomplete="off" spellcheck="false" aria-label="제출 코드" placeholder="제출 코드 붙여넣기 · 여러 건은 줄바꿈"></textarea>
  <div class="row"><button id="accept" class="primary">코드 접수</button><label class="button">코드 파일 열기<input id="text" type="file" accept=".txt" multiple></label></div>
  <p id="receipt" role="alert"></p></section>
- <section><h2>3　마감과 발표</h2><p>모든 접수를 확인한 뒤 마감하세요. 재개할 수 없어요.</p><button id="close">접수 마감</button></section>`);
+ <section><h2>3　마감과 발표</h2><p>화면 공유를 끄고 모든 접수를 확인한 뒤 마감하세요. 재개할 수 없어요. 마감 후 진행자 메뉴에서 필요한 확인을 마치고 시상식 화면만 공유하세요.</p><button id="close">접수 마감</button></section>`);
   on("back", home);
   on("tickets", () => tickets(e, 0));
   function display(state, ok) {
@@ -222,15 +223,104 @@ async function tickets(e, i) {
 }
 function results(e, catalog) {
   reset();
-  present(e, catalog.awards, {
-    label: title(e) + " · 마감 확정 · " + e.used.length + "표",
-    back,
+  const label = title(e) + " · 접수 " + e.used.length + "건";
+  const bar = `<div class="row">${back}<b>${label}</b></div>`;
+  const a = e.assignment;
+  const ready = e.used.length && (!a || (a.version === 2 && a.final));
+  view(bar + `<section class="gold"><h1>접수 마감</h1>
+    ${!e.used.length ? "유효한 제출이 없어 시상하지 않아요." :
+      ready ? '<button class="primary" id="public">시상식 화면 열기</button>' :
+      "발표 준비 중 · 화면 공유를 끄고 진행자 메뉴를 확인하세요."}</section>
+    <section class="private"><h2>진행자 전용</h2>
+    <p>화면 공유와 프로젝터를 끈 뒤 열어 주세요. 시상식 화면만 공유하세요.</p>
+    ${e.key && a?.version === 2 && !a.final ? '<button id="edit" class="primary">남은 부문 확인·확정</button>' : ""}
+    ${e.key ? '<button id="stats">부문별 득표수 보기</button>' : ""}</section>`);
+  on("back", home);
+  if (ready) on("public", () => present(e, catalog.awards, {
+    label,
+    back: '<button id="exit">‹ 발표 종료</button>',
     view(html) {
       view(html);
-      on("back", home);
+      on("exit", () => dashboard(e.id));
     },
+  }));
+  if (!e.key) return;
+  const awards = catalog.awards.map(displayAward);
+  const heading = i => awards[i].emoji + " " + awards[i].name;
+  function privateView(html) {
+    view(`<div class="private" id="restricted"><div class="row">
+      <button id="dismiss">‹ 닫기</button><b>${label}</b></div>
+      <p>진행자 전용 · 화면 공유 금지</p>${html}</div>`);
+    on("dismiss", () => results(e, catalog));
+  }
+  on("stats", () => {
+    privateView(`<section><h1>부문별 득표수</h1>
+      <label>부문 선택 <select id="category">${awards.map((_, i) =>
+        `<option value="${i}">${heading(i)}</option>`).join("")}</select></label>
+      <table><thead><tr><th>후보 · 가나다순</th><th>득표수</th></tr></thead>
+      <tbody></tbody></table></section>`);
+    const show = () => {
+      const i = Number($("#category").value);
+      $("tbody").innerHTML = names.map((name, j) =>
+        `<tr><th scope="row">${name}</th><td>${e.counts[i * 15 + j]}표</td></tr>`).join("");
+    };
+    $("#category").onchange = show;
+    show();
+  });
+  if (!$("#edit")) return;
+  on("edit", () => {
+    const picks = [...a.picks];
+    const remaining = a.open.map(i => picks[i]).sort((x, y) => x - y);
+    privateView(`<section><h1>남은 ${a.open.length}개 부문 확인</h1>
+      <p>해당 부문에서 표를 받은 조합은 고정했어요. 남은 후보는 다른 부문에서 표를 받았을 수 있어요. ${a.open.length > 1 ? "이름을 바꾸면 두 부문의 후보가 맞바뀝니다." : "한 쌍만 남아도 최종 확정이 필요해요."}</p>
+      ${a.open.map(i => `<label>${heading(i)}
+        <select id="pick${i}">${remaining.map(j =>
+          `<option value="${j}"${picks[i] === j ? " selected" : ""}>${names[j]}</option>`).join("")}</select>
+      </label>`).join("")}
+      <p>${a.open.length > 1 ? "변경은 자동 저장돼요." : ""} 모든 짝을 확인하세요. 최종 확정 후에는 변경할 수 없어요.</p>
+      <button id="finalize" class="primary">최종 확정</button></section>`);
+    const panel = $("#restricted");
+    let revision = a.revision;
+    async function save(final) {
+      panel.inert = true;
+      try {
+        const result = await decide(e.id, revision, picks, final);
+        if (!panel.isConnected) return;
+        if (!result.saved || final) {
+          results(result.state, catalog);
+          if (!result.saved) say("다른 탭에서 변경되어 최신 상태로 열었어요.");
+          return;
+        }
+        revision++;
+        e = result.state;
+        say("저장됨 · 두 부문의 후보를 맞바꿨어요.");
+        panel.inert = false;
+      } catch {
+        if (panel.isConnected) {
+          results(e, catalog);
+          say("저장 실패 · 다시 열어 확인하세요.");
+        }
+      }
+    }
+    for (const i of a.open) $("#pick" + i).onchange = async ev => {
+      const other = picks.indexOf(Number(ev.target.value));
+      [picks[i], picks[other]] = [picks[other], picks[i]];
+      $("#pick" + other).value = picks[other];
+      await save(false);
+    };
+    on("finalize", () => {
+      if (confirm("남은 부문과 후보를 모두 확인했나요? 확정 후에는 변경할 수 없어요."))
+        return save(true);
+    });
   });
 }
+function conceal() {
+  if ($("#restricted")) $("#dismiss").click();
+}
+window.addEventListener("pagehide", conceal);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) conceal();
+});
 home().catch(() =>
   say("브라우저 저장소를 열지 못했어요. 저장 권한을 확인하세요."),
 );

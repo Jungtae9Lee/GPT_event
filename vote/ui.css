@@ -379,3 +379,20 @@ dialog::backdrop {
     margin: auto;
   }
 }
+.private select {
+  display: block;
+  width: 100%;
+  margin: 6px 0 20px;
+  padding: 12px;
+  font: inherit;
+  background: white;
+  color: inherit;
+  border: 2px solid;
+  border-radius: 12px;
+}
+.private table { width: 100%; text-align: center; }
+.private td, .private th { padding: 6px; border-bottom: 1px solid #ddd; }
+@media print {
+  .private, main:has(.winner) button, [role="status"] { display: none; }
+  .winner { break-inside: avoid; }
+}
