@@ -1,0 +1,10 @@
+GPT 페스티벌 · 시상식 피아노 소품 15곡
+Salamander Grand Piano V3 — Alexander Holm, Creative Commons Attribution 3.0 Unported
+https://creativecommons.org/licenses/by/3.0/
+https://archive.org/details/SalamanderGrandPianoV3
+FLAC collection remapped by kinwie:
+https://github.com/sfzinstruments/SalamanderGrandPiano/tree/3382bf9496bba2486f5ab0de55a264d1dfc38404
+Samples C2v5 through D#5v5 in minor thirds. Original festival melodies and
+accompaniments, resampled notes, velocity and timing variation, simulated
+pedal, stereo reflections, loudness matching, fade and MP3 encoding.
+The fifteen rendered recordings are also distributed under CC BY 3.0.

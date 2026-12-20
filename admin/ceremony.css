@@ -242,3 +242,20 @@
     clip-path: none !important;
   }
 }
+.stage, #next {
+  touch-action: manipulation;
+  cursor: pointer;
+}
+.credits {
+  font-size: 14px;
+  line-height: 1.65;
+  color: #494367;
+  text-align: center;
+}
+.credits a {
+  color: inherit;
+  text-decoration: underline;
+}
+@media print {
+  .credits { display: none; }
+}

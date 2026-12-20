@@ -35,7 +35,7 @@ function paint(c, w, h, score, t) {
   const open = ease((t - score.strike) / 830);
   const bloom = ease((t - score.chime) / 1050);
   const tail = clamp((t - score.chime) / (score.duration - score.chime));
-  const pulse = Math.max(...score.bells.map(([at]) => (t < at ? 0 : (1 - clamp((t - at) / 320)) ** 2)));
+  const pulse = Math.max(...score.beats.map((at) => (t < at ? 0 : (1 - clamp((t - at) / 320)) ** 2)));
   const hit = Math.exp(-abs(t - score.strike) / 165);
   const stroke = Math.max(1, r / 570);
   function gradient(g, colors) {
@@ -450,7 +450,7 @@ function paint(c, w, h, score, t) {
           stroke * 0.65,
         );
       for (let i = 0; i < 44; i++) {
-        const start = score.bells[i % score.bells.length][0];
+        const start = score.beats[i % score.beats.length];
         const f = clamp((t - start) / 1410),
           flight = ease(f);
         if (!f || f === 1) continue;
@@ -480,14 +480,19 @@ function paint(c, w, h, score, t) {
   c.restore();
 }
 
-export function reveal(card, score, epoch, forward) {
+export function lightStage(card, key) {
+  const [paper, light] = palettes[key];
+  card.style.background = `radial-gradient(ellipse at center, #fffdf9 25%, ${paper} 82%, ${light})`;
+}
+
+export function reveal(card, score, epoch) {
   const canvas = card.querySelector("canvas");
   const c = canvas.getContext("2d");
   const winner = card.querySelector(".recipient");
   const work = card.querySelector(".work");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let frame,
-    done = !forward;
+    done = reduced.matches;
   function draw() {
     const t = done ? score.duration : Math.max(0, performance.now() - epoch);
     done = t >= score.duration;
