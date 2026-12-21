@@ -1,5 +1,5 @@
 import { axAwards } from "../../vote/data.js?v=ax3";
-import { present } from "../results.js?v=piano1";
+import { present } from "../results.js?v=plain1";
 import { sample } from "./sample.js?v=ax5";
 
 const state = sample();

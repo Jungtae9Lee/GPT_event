@@ -1,7 +1,7 @@
 import { awardIcon } from "../vote/icons.js?v=opal1";
 import { signal } from "./signal.js?v=piano1";
 import { music } from "./scores.js?v=piano1";
-import { lightStage, reveal } from "./theatre.js?v=piano1";
+import { lightStage, reveal } from "./theatre.js?v=plain1";
 import { displayNames, displayAward } from "../vote/data.js?v=ax3";
 import { work } from "../vote/works.js?v=ax4";
 import { winners } from "./tally.js?v=ax5";
@@ -162,10 +162,6 @@ export function present(
       next.textContent = last ? "발표 마치기" : "다음 상 →";
       const j = rows[i].j;
       card.classList.toggle("long-name", displayNames[j].length > 5);
-      card.insertAdjacentHTML(
-        "afterbegin",
-        '<canvas aria-hidden="true"></canvas>',
-      );
       card
         .querySelector(".winner")
         .insertAdjacentHTML(
