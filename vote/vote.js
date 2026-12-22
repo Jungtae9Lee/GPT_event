@@ -1,5 +1,5 @@
 import { awardIcon } from "./icons.js?v=opal1";
-import { work } from "./works.js?v=works4";
+import { work } from "./works.js?v=grid1";
 import { submit } from "./cloud.js?v=ax1";
 import { displayNames as names, displayAward } from "./data.js?v=ax3";
 import {
@@ -76,7 +76,7 @@ function pick(i) {
   const a = displayAward((ticket?.catalog ?? current).awards[i]);
   view(`<section class="ballot"><small>${label()}　 ${i + 1} / 15</small><progress max="15" value="${i + 1}"></progress>
  <h1>${awardIcon(a)}${a.name}</h1><p>${a.desc}</p>
- <div class="grid">${names.map((n, j) => `<button id="n${j}" aria-pressed="${choices[i] === j}">${n}${work(n)}</button>`).join("")}</div>
+ <div class="grid">${names.map((n, j) => `<button id="n${j}" aria-pressed="${choices[i] === j}">${n}${work(n, { compact: true })}</button>`).join("")}</div>
  <div class="row nav"><button id="prev">${reviewing ? "검토로" : i ? "이전" : "안내"}</button><button id="next" class="primary">${reviewing ? "수정 완료" : i === 14 ? "검토하기" : "다음 부문"} →</button></div></section>`);
   $("#next").disabled = choices[i] === undefined;
   names.forEach((_, j) => {

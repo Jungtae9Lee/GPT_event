@@ -11,8 +11,10 @@ const titles = new Map([
   ["한대룡", "나란히(일상 공유 앱)"],
 ]);
 
-export function work(name) {
-  const title = titles.get(name);
+export function work(name, { compact = false } = {}) {
+  const title = compact && name === "이정태"
+    ? "냠냠꿀꺽 (약 음료 일기)"
+    : titles.get(name);
   if (!title) return "";
   const label = Array.isArray(title)
     ? title
