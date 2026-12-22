@@ -133,9 +133,25 @@ export const axAwards = [
   },
 ];
 
+// Issued QR codes hash the original lists above. Keep the asset IDs with
+// their awards so that moving a title also moves its icon, stage and music.
+const byId = Object.fromEntries(axAwards.map(a => [a.id, a]));
+const piAward = { ...byId.hbm, emoji: "🔗", name: "PI상 (프로세스 혁신)" };
+export const festivalAwards = [
+  ...axAwards.slice(0, 9),
+  { ...byId.twist, desc: "시연에서 예상을 뒤집는 놀라움을 준 작품" },
+  { ...byId.time, desc: "반복하던 일을 가장 많이 줄여 준 작품" },
+  {
+    ...byId.cache,
+    name: "한눈에 쏙상",
+    desc: "복잡한 정보의 핵심을 한눈에 보여 준 작품",
+  },
+  { ...byId.ax, desc: "AI 기능이 잘 녹아 있는 작품" },
+  piAward,
+  { ...byId.memory, name: "메모리상" },
+];
+
 // Keep the issued AX catalog and its hbm identifier intact for version checks.
 export function displayAward(award) {
-  return award.id === "hbm"
-    ? { ...award, emoji: "🔗", name: "PI상 (프로세스 혁신)" }
-    : award;
+  return award.id === "hbm" ? piAward : award;
 }

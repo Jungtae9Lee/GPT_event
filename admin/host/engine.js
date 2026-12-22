@@ -1,4 +1,4 @@
-import { decodeChoices } from "../../vote/ballot.js?v=pair1";
+import { decodeChoices } from "../../vote/ballot.js?v=festival1";
 import { add, seal } from "../tally.js?v=pair1";
 import {
   currentVersion,
@@ -11,13 +11,13 @@ import {
   dec,
   gcm,
   header,
-} from "../../vote/common.js?v=pair1";
+} from "../../vote/common.js?v=festival1";
 import {
   register,
   receive,
   submit,
   closeCloud,
-} from "../../vote/cloud.js?v=pair1";
+} from "../../vote/cloud.js?v=festival1";
 const database = new Promise((resolve, reject) => {
   const req = indexedDB.open("festival-v2", 1);
   req.onupgradeneeded = () =>

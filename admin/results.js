@@ -2,17 +2,21 @@ import { awardIcon } from "../vote/icons.js?v=opal1";
 import { signal } from "./signal.js?v=piano1";
 import { music } from "./scores.js?v=piano1";
 import { lightStage, reveal } from "./theatre.js?v=plain1";
-import { displayNames, displayAward } from "../vote/data.js?v=ax3";
+import { displayNames, displayAward, axAwards } from "../vote/data.js?v=festival1";
 import { work } from "../vote/works.js?v=works4";
 import { winners } from "./tally.js?v=pair1";
 
-// Short ceremony copy for the longer AX criteria. Ballots use the full catalog.
 const ceremonyDescriptions = {
+  hbm: "여러 기능을 자연스럽게 이은 작품",
+  memory: "발표 후에도 가장 선명히 남는 작품",
+};
+
+// Preserve the short captions of previously issued AX ceremonies.
+const originalCaptions = {
+  ...ceremonyDescriptions,
   ax: "AI의 필요성을 가장 잘 보여 준 작품",
   time: "반복 작업을 가장 많이 줄인 작품",
   cache: "원하는 정보를 한 번에 찾아 준 작품",
-  hbm: "여러 기능을 자연스럽게 이은 작품",
-  memory: "발표 후에도 가장 선명히 남는 작품",
 };
 
 export function present(
@@ -22,6 +26,7 @@ export function present(
 ) {
   const rows = winners(state);
   if (!rows.length) return;
+  const captions = catalog === axAwards ? originalCaptions : ceremonyDescriptions;
   const awards = catalog.map(displayAward);
   function recipient(j) {
     const name = displayNames[j];
@@ -31,8 +36,8 @@ export function present(
     const award = awards[i];
     return `<div class="winner">
       <div>
-        <h2>${awardIcon(award)}${award.name}</h2>
-        <p class="criterion">${ceremonyDescriptions[award.id] ?? award.desc}</p>
+        <h2 data-award="${award.id}">${awardIcon(award)}${award.name}</h2>
+        <p class="criterion">${captions[award.id] ?? award.desc}</p>
       </div>
       ${stage ? "" : `<div>${recipient(j)}</div>`}
       </div>`;
@@ -71,7 +76,7 @@ export function present(
     const overview = `<section class="gold row"><h1>수상자를 발표합니다</h1>
       <button class="primary" id="show">한 상씩 발표</button>
       <div class="audio">${toggle}
-      <select id="track" aria-label="미리 들을 부문">${awards.map((a) => `<option value="${a.id}">${a.name}</option>`).join("")}</select>
+      <select id="track" aria-label="미리 들을 부문">${awards.map((a) => `<option value="${a.id}" data-award="${a.id}">${a.name}</option>`).join("")}</select>
       <button id="listen">소리 미리 듣기</button></div></section>
       <section><details id="results"${expanded ? " open" : ""}><summary>전체 결과 · 15부문</summary></details></section>
       <p class="credits">피아노 녹음 · Alexander Holm,
@@ -119,7 +124,14 @@ export function present(
       message.textContent = "";
       sound.listen(music(document.getElementById("track").value).key, blocked);
     });
-    document.getElementById("track")?.addEventListener("change", sound.stop);
+    const track = document.getElementById("track");
+    if (track) {
+      track.dataset.award = track.value;
+      track.onchange = () => {
+        sound.stop();
+        track.dataset.award = track.value;
+      };
+    }
     bind("show", (e) => step(e, () => render(0)));
     bind("prev", (e) => step(e, () => render(i - 1)));
     bind("all", (e) => step(e, () => render(-1, true)));

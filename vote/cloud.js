@@ -1,4 +1,4 @@
-import { utf, enc, sub } from "./common.js?v=pair1";
+import { utf, enc, sub } from "./common.js?v=festival1";
 const db = "projects/gpt-festival-5eb592/databases/(default)/documents";
 const path = (id) => db + "/festivals/" + id;
 async function post(endpoint, data) {

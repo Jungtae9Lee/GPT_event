@@ -1,8 +1,8 @@
-import { encodeChoices } from "./ballot.js?v=pair1";
+import { encodeChoices } from "./ballot.js?v=festival1";
 import { awardIcon } from "./icons.js?v=opal1";
 import { work } from "./works.js?v=grid1";
-import { submit } from "./cloud.js?v=pair1";
-import { displayNames as names, displayAward } from "./data.js?v=ax3";
+import { submit } from "./cloud.js?v=festival1";
+import { displayNames as names, displayAward } from "./data.js?v=festival1";
 import {
   current,
   catalogFor,
@@ -25,12 +25,12 @@ import {
   utf,
   random,
   qr,
-} from "./common.js?v=pair1";
+} from "./common.js?v=festival1";
 let ticket, choices, reviewing;
 function home() {
   ticket = null;
   choices = [];
-  view(`<section class="gold"><small>15명 · 15부문</small><h1>내가 뽑는 최고의 작품</h1><b>복수 투표 · 부문마다 서로 다른 2명에게 1표씩</b> 주세요.<p>개인 투표권 QR을 읽거나 받은 링크를 붙여넣으세요. 로그인과 본인 이름 입력은 없어요. 기존에 발급한 1인 선택 투표권은 원래 방식으로 열려요.</p></section>
+  view(`<section class="gold"><small>15명 · 15부문</small><h1>내가 뽑는 최고의 작품</h1><b>복수 투표 · 부문마다 서로 다른 2명에게 1표씩</b> 주세요.<p>개인 투표권 QR을 읽거나 받은 링크를 붙여넣으세요. 로그인과 본인 이름 입력은 없어요. 기존 투표권은 발급 당시 부문과 선택 방식으로 열려요.</p></section>
  <section>${inputs}<textarea id="link" aria-label="개인 투표권 링크" placeholder="개인 투표권 링크" autocomplete="off" spellcheck="false"></textarea>
  <button id="open" class="primary">투표권 열기</button></section>
  <section><h2>먼저 해 볼까요?</h2><p>체험은 집계되지 않아요. 기존 ChatGPT 행사와 자동 연동되지 않아요.</p><button id="demo">예시 체험</button></section><p>${warning}</p>`);
@@ -88,7 +88,7 @@ function pick(i) {
   // Keep edits local until the voter confirms them. Back cancels an unfinished edit.
   let selected = [...choices[i]];
   view(`<section class="ballot"><small>${label()}　 ${i + 1} / ${awards.length}</small><progress max="${awards.length}" value="${i + 1}"></progress>
- <h1>${awardIcon(a)}${a.name}</h1><p>${a.desc}</p>
+ <h1 data-award="${a.id}">${awardIcon(a)}${a.name}</h1><p>${a.desc}</p>
  <div class="pick-rule" id="rule"><strong>${pair ? "복수 투표 · 서로 다른 2명" : "단일 투표 · 1명 선택"}</strong>
  <span id="picked" aria-live="polite" aria-atomic="true"></span></div>
  <div class="grid" role="group" aria-labelledby="rule" aria-describedby="hint">${names.map((n, j) => `<button id="n${j}">${n}${work(n, { compact: true })}</button>`).join("")}</div>
@@ -139,7 +139,7 @@ function review() {
     const a = displayAward(award);
     const recipients = [...choices[i]].sort((a, b) => a - b)
       .map(j => `<b>${names[j]}${work(names[j])}</b>`).join("");
-    return `<button class="line" id="a${i}"><span class="review-heading">${awardIcon(a)}${a.name}<span>수정 ›</span></span><span class="nominees">${recipients}</span></button>`;
+    return `<button class="line" id="a${i}"><span class="review-heading" data-award="${a.id}">${awardIcon(a)}${a.name}<span>수정 ›</span></span><span class="nominees">${recipients}</span></button>`;
   }).join("")}
  <button class="primary" id="seal">${!ticket ? "체험 마치기" : ticket.online ? "확정하고 자동 제출" : "확정하고 제출 QR 만들기"}</button></section>`);
   awards.forEach((_, i) => on("a" + i, () => pick(i)));

@@ -409,8 +409,15 @@ footer br {
   counter-reset: item;
 }
 #categories li {
-  padding: 5px 0;
+  padding: 5px 0 5px 1.4em;
+  position: relative;
+  text-wrap: balance;
   break-inside: avoid;
+}
+#categories li::before {
+  position: absolute;
+  left: 0;
+  top: calc(5px + 0.4em);
 }
 @media print {
   #categories {

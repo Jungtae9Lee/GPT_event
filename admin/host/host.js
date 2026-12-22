@@ -1,9 +1,10 @@
 import { awardIcon } from "../../vote/icons.js?v=opal1";
-import { present } from "../results.js?v=pair1";
-import { displayNames as names, axAwards, displayAward } from "../../vote/data.js?v=ax3";
+import { present } from "../results.js?v=festival1";
+import { displayNames as names, festivalAwards, displayAward } from "../../vote/data.js?v=festival1";
 import {
   catalogFor,
   currentVersion,
+  originalPairVersion,
   $,
   on,
   view,
@@ -14,7 +15,7 @@ import {
   scanner,
   inputs,
   warning,
-} from "../../vote/common.js?v=pair1";
+} from "../../vote/common.js?v=festival1";
 import {
   create,
   transact,
@@ -22,7 +23,7 @@ import {
   sync,
   finish,
   decide,
-} from "./engine.js?v=pair1";
+} from "./engine.js?v=festival1";
 let active,
   timer,
   busy = false;
@@ -43,10 +44,13 @@ async function home() {
     return;
   }
   const latest = await currentVersion;
+  const previous = await originalPairVersion;
+  const format = (e) => e.version === latest ? "복수 2명" :
+    e.version === previous ? "이전 부문 · 복수 2명" : "기존 1명";
   view(`<section class="gold"><small>진행자 · 이 브라우저 전용</small><h1>페스티벌 진행실</h1>새 행사 · 부문별 2명 복수 투표${preview}</section>
- ${all.length ? `<section><h2>내 행사 이어가기</h2>${all.map((e, i) => `<button class="line" id="e${i}">${title(e)} · ${e.version === latest ? "복수 2명" : "기존 1명"} <b>${e.closed ? "마감" : "접수 중"} · ${e.used.length}건 ›</b></button>`).join("")}</section>` : ""}
+ ${all.length ? `<section><h2>내 행사 이어가기</h2>${all.map((e, i) => `<button class="line" id="e${i}">${title(e)} · ${format(e)} <b>${e.closed ? "마감" : "접수 중"} · ${e.used.length}건 ›</b></button>`).join("")}</section>` : ""}
  <section><h2>후보 15명 · 가나다순</h2><div class="grid">${names.map((n) => "<b>" + n + "</b>").join("")}</div>
- <details><summary>새 행사 · 15개 부문 확인</summary>${axAwards.map(displayAward).map((a) => `<p>${awardIcon(a)}<b>${a.name}</b> · ${a.desc}</p>`).join("")}</details></section>
+ <details><summary>새 행사 · 15개 부문 확인</summary>${festivalAwards.map((a) => `<p>${awardIcon(a)}<b data-award="${a.id}">${a.name}</b> · ${a.desc}</p>`).join("")}</details></section>
  <section id="setup"><h2>새 행사 만들기</h2>
  <p><b>각 부문에서 서로 다른 2명에게 1표씩</b> 주세요. 1인당 총 30표, 15명이 모두 참여하면 부문당 30표, 전체 450표입니다. 수상은 1인 1상입니다.</p>
  <p>공유 PC나 시크릿 창은 피하세요. 이 브라우저 데이터를 지우면 운영 권한과 복호화 키를 복구할 수 없어요.</p>
@@ -85,12 +89,13 @@ async function dashboard(id) {
     return say("다른 버전의 행사예요. 기존 버전에서 진행하세요.");
   }
   if (e.closed) return results(e, catalog);
+  const previous = e.version !== (await currentVersion);
   active = id;
   view(`<div class="row">${back}<b>${title(e)}</b></div>
  <section class="gold"><small>검증된 접수 · 마감 전</small><h1 id="count"></h1><b id="connection" aria-live="polite"></b><p id="pending"></p></section>
  <section><b>${catalog.perAward === 2 ? "복수 투표 · 부문별 2명에게 1표씩" : "기존 행사 · 부문별 1명 선택"}</b>
- ${catalog.perAward === 1 ? "<p>복수 투표를 하려면 새 행사를 만들고 그 행사의 QR을 배부하세요. 이전 표는 합산되지 않습니다.</p>" : ""}
- <details><summary>이 행사 · 15개 부문 확인</summary>${catalog.awards.map(displayAward).map((a) => `<p>${awardIcon(a)}<b>${a.name}</b> · ${a.desc}</p>`).join("")}</details></section>
+ ${previous ? "<p>이 행사는 이전 부문을 사용합니다. 새 부문으로 투표하려면 새 행사를 만들고 새 QR을 나눠 주세요. 이전 표는 합산되지 않습니다.</p>" : ""}
+ <details><summary>이 행사 · 15개 부문 확인</summary>${catalog.awards.map(displayAward).map((a) => `<p>${awardIcon(a)}<b data-award="${a.id}">${a.name}</b> · ${a.desc}</p>`).join("")}</details></section>
  <section><h2>1　무기명 배부</h2>잘라 섞은 뒤 1인 1장씩 뽑게 하세요. 이름을 기록하거나 개인 링크를 단체에 공개하지 마세요.<p><button id="tickets">투표권 15장 보기 · 인쇄</button></p></section>
  <section><h2>2　${e.online ? "자동 접수 · QR 대안" : "제출 QR 접수"}</h2>
  <p>${e.online ? "약 4초마다 수신해요. 자동 제출 실패 시 " : "자동 전송되지 않아요. "}개인 메시지를 요구하지 말고 현장에서 QR을 읽으세요. 한 권당 첫 유효표만 인정해요.</p>
@@ -253,7 +258,7 @@ function results(e, catalog) {
   }));
   if (!e.key) return;
   const awards = catalog.awards.map(displayAward);
-  const heading = i => awardIcon(awards[i]) + awards[i].name;
+  const heading = i => `${awardIcon(awards[i])}<span data-award="${awards[i].id}">${awards[i].name}</span>`;
   function privateView(html) {
     view(`<div class="private" id="restricted"><div class="row">
       <button id="dismiss">‹ 닫기</button><b>${label}</b></div>
@@ -264,11 +269,12 @@ function results(e, catalog) {
     privateView(`<section><h1>부문별 득표수</h1>
       <p>${e.used.length}명 제출 · 부문당 ${e.used.length * catalog.perAward}표 · 총 ${e.counts.reduce((a, b) => a + b, 0)}표</p>
       <label><span id="category-icon"></span>부문 선택 <select id="category">${awards.map((_, i) =>
-        `<option value="${i}">${awards[i].name}</option>`).join("")}</select></label>
+        `<option value="${i}" data-award="${awards[i].id}">${awards[i].name}</option>`).join("")}</select></label>
       <table><thead><tr><th>후보 · 가나다순</th><th>득표수</th></tr></thead>
       <tbody></tbody></table></section>`);
     const show = () => {
       const i = Number($("#category").value);
+      $("#category").dataset.award = awards[i].id;
       $("#category-icon").innerHTML = awardIcon(awards[i]);
       $("tbody").innerHTML = names.map((name, j) =>
         `<tr><th scope="row">${name}</th><td>${e.counts[i * 15 + j]}표</td></tr>`).join("");

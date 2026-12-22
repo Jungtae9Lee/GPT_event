@@ -1,4 +1,4 @@
-import { names, awards, axAwards } from "./data.js?v=ax1";
+import { names, awards, axAwards, festivalAwards } from "./data.js?v=festival1";
 export const $ = (q) => document.querySelector(q),
   main = $("main"),
   sub = crypto.subtle;
@@ -26,15 +26,18 @@ export async function version(list = awards) {
     ),
   );
 }
-// Existing tickets retain their original rules, including the old AX award list.
-export const current = { awards: axAwards, offset: 32, perAward: 2 };
+// Each ticket fixes both the meaning of the 15 rows and the ballot format.
+export const current = { awards: festivalAwards, offset: 32, perAward: 2, highFirst: true };
+const originalPair = { awards: axAwards, offset: 32, perAward: 2 };
 const singleAX = { awards: axAwards, offset: 16, perAward: 1 };
 const legacy = { awards, offset: 0, perAward: 1 };
-export const currentVersion = version([axAwards, "two-distinct-v1"]);
+export const currentVersion = version([festivalAwards, "two-distinct-v2"]);
+export const originalPairVersion = version([axAwards, "two-distinct-v1"]);
 const singleVersion = version(axAwards);
 const legacyVersion = version(awards);
 export async function catalogFor(id) {
   if (id === (await currentVersion)) return current;
+  if (id === (await originalPairVersion)) return originalPair;
   if (id === (await singleVersion)) return singleAX;
   if (id === (await legacyVersion)) return legacy;
   throw Error("Unknown ballot version");

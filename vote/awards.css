@@ -1,0 +1,19 @@
+/* Color follows the award across the ballot, review, results and stage. */
+:root [data-award="useful"] { color: #6034b4; }
+:root [data-award="addict"] { color: #1657ad; }
+:root [data-award="launch"] { color: #ae4309; }
+:root [data-award="design"] { color: #af2264; }
+:root [data-award="detail"] { color: #006a52; }
+:root [data-award="novel"] { color: #895600; }
+:root [data-award="empathy"] { color: #b02b3b; }
+:root [data-award="story"] { color: #8733a0; }
+:root [data-award="talk"] { color: #036388; }
+:root [data-award="twist"] { color: #483bcc; }
+:root [data-award="time"], :root [data-award="fullai"] { color: #a33521; }
+:root [data-award="cache"], :root [data-award="struggle"] { color: #41661c; }
+:root [data-award="ax"], :root [data-award="prompt"] { color: #006b72; }
+:root [data-award="hbm"], :root [data-award="growth"] { color: #23429b; }
+:root [data-award="memory"], :root [data-award="helper"] { color: #982779; }
+
+/* Keep the original monochrome Lucide icons, including currentColor fills. */
+.award-icon { color: #31265e; }
