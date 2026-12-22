@@ -1,7 +1,9 @@
 export function add(e, { slot, choices }) {
   if (e.used.includes(slot)) return;
   e.used.push(slot);
-  choices.forEach((candidate, i) => e.counts[i * 15 + candidate]++);
+  choices.forEach((row, i) => {
+    for (const candidate of row) e.counts[i * 15 + candidate]++;
+  });
   delete e.pending[slot];
 }
 

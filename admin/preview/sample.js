@@ -1,4 +1,4 @@
-import { add, seal } from "../tally.js?v=ax5";
+import { add, seal } from "../tally.js?v=pair1";
 
 // Fixed mock submissions and tie order, independent of browser or event state.
 export function sample() {
@@ -23,8 +23,9 @@ export function sample() {
     const choices = Array.from({ length: 15 }, (_, i) => {
       const favorite = (i * 7 + 3) % 15;
       // The first two categories share a contender.
-      if (i === 1 && slot < 6) return 3;
-      return draw(3) === 0 ? favorite : draw(15);
+      const first = i === 1 && slot < 6 ? 3 : draw(3) === 0 ? favorite : draw(15);
+      const other = draw(14);
+      return [first, other >= first ? other + 1 : other];
     });
     add(state, { slot, choices });
   }

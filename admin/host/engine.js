@@ -1,4 +1,5 @@
-import { add, seal } from "../tally.js?v=ax5";
+import { decodeChoices } from "../../vote/ballot.js?v=pair1";
+import { add, seal } from "../tally.js?v=pair1";
 import {
   currentVersion,
   catalogFor,
@@ -10,13 +11,13 @@ import {
   dec,
   gcm,
   header,
-} from "../../vote/common.js?v=ax1";
+} from "../../vote/common.js?v=pair1";
 import {
   register,
   receive,
   submit,
   closeCloud,
-} from "../../vote/cloud.js?v=ax1";
+} from "../../vote/cloud.js?v=pair1";
 const database = new Promise((resolve, reject) => {
   const req = indexedDB.open("festival-v2", 1);
   req.onupgradeneeded = () =>
@@ -98,16 +99,9 @@ async function decrypt(e, code) {
         new Uint8Array([...dec(c, 47), ...dec(t, 16)]),
       ),
     );
-    const { offset } = await catalogFor(e.version);
-    const slot = e.tickets.indexOf(enc(data.slice(16, 32))),
-      choices = Array.from(data.slice(32), (n) => n - offset);
-    if (
-      enc(data.slice(0, 16)) !== e.id ||
-      slot < 0 ||
-      choices.length !== 15 ||
-      choices.some((n) => n < 0 || n >= 15)
-    )
-      return;
+    const slot = e.tickets.indexOf(enc(data.slice(16, 32)));
+    if (enc(data.slice(0, 16)) !== e.id || slot < 0) return;
+    const choices = decodeChoices(data.slice(32), await catalogFor(e.version));
     return { slot, choices };
   } catch {
     return;

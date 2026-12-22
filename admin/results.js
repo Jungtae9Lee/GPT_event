@@ -4,7 +4,7 @@ import { music } from "./scores.js?v=piano1";
 import { lightStage, reveal } from "./theatre.js?v=plain1";
 import { displayNames, displayAward } from "../vote/data.js?v=ax3";
 import { work } from "../vote/works.js?v=works4";
-import { winners } from "./tally.js?v=ax5";
+import { winners } from "./tally.js?v=pair1";
 
 // Short ceremony copy for the longer AX criteria. Ballots use the full catalog.
 const ceremonyDescriptions = {

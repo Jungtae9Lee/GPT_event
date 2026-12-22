@@ -26,14 +26,16 @@ export async function version(list = awards) {
     ),
   );
 }
-// Preserve the fixed Firestore envelope. The high nibble of each encrypted
-// choice identifies its catalog, even if someone changes the link version.
-export const current = { awards: axAwards, offset: 16 };
-const legacy = { awards, offset: 0 };
-export const currentVersion = version(axAwards);
+// Existing tickets retain their original rules, including the old AX award list.
+export const current = { awards: axAwards, offset: 32, perAward: 2 };
+const singleAX = { awards: axAwards, offset: 16, perAward: 1 };
+const legacy = { awards, offset: 0, perAward: 1 };
+export const currentVersion = version([axAwards, "two-distinct-v1"]);
+const singleVersion = version(axAwards);
 const legacyVersion = version(awards);
 export async function catalogFor(id) {
   if (id === (await currentVersion)) return current;
+  if (id === (await singleVersion)) return singleAX;
   if (id === (await legacyVersion)) return legacy;
   throw Error("Unknown ballot version");
 }

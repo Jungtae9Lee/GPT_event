@@ -1,8 +1,9 @@
 import { awardIcon } from "../../vote/icons.js?v=opal1";
-import { present } from "../results.js?v=works4";
+import { present } from "../results.js?v=pair1";
 import { displayNames as names, axAwards, displayAward } from "../../vote/data.js?v=ax3";
 import {
   catalogFor,
+  currentVersion,
   $,
   on,
   view,
@@ -13,7 +14,7 @@ import {
   scanner,
   inputs,
   warning,
-} from "../../vote/common.js?v=ax1";
+} from "../../vote/common.js?v=pair1";
 import {
   create,
   transact,
@@ -21,7 +22,7 @@ import {
   sync,
   finish,
   decide,
-} from "./engine.js?v=ax5";
+} from "./engine.js?v=pair1";
 let active,
   timer,
   busy = false;
@@ -33,7 +34,7 @@ function reset() {
 }
 async function home() {
   reset();
-  const preview = `<div class="preview"><a href="../preview/#host">15표 결과 미리보기</a></div>`;
+  const preview = `<div class="preview"><a href="../preview/#host">15명 복수 투표 결과 미리보기</a></div>`;
   let all;
   try {
     all = await transact();
@@ -41,12 +42,14 @@ async function home() {
     view(`<section><h1>페스티벌 진행실</h1>브라우저 저장소를 열지 못했어요. 저장 권한을 확인하세요.${preview}</section>`);
     return;
   }
-  view(`<section class="gold"><small>진행자 · 이 브라우저 전용</small><h1>페스티벌 진행실</h1>무기명 배부 → 접수 확인 → 마감과 시상${preview}</section>
- ${all.length ? `<section><h2>내 행사 이어가기</h2>${all.map((e, i) => `<button class="line" id="e${i}">${title(e)} <b>${e.closed ? "마감" : "접수 중"} · ${e.used.length}표 ›</b></button>`).join("")}</section>` : ""}
+  const latest = await currentVersion;
+  view(`<section class="gold"><small>진행자 · 이 브라우저 전용</small><h1>페스티벌 진행실</h1>새 행사 · 부문별 2명 복수 투표${preview}</section>
+ ${all.length ? `<section><h2>내 행사 이어가기</h2>${all.map((e, i) => `<button class="line" id="e${i}">${title(e)} · ${e.version === latest ? "복수 2명" : "기존 1명"} <b>${e.closed ? "마감" : "접수 중"} · ${e.used.length}건 ›</b></button>`).join("")}</section>` : ""}
  <section><h2>후보 15명 · 가나다순</h2><div class="grid">${names.map((n) => "<b>" + n + "</b>").join("")}</div>
  <details><summary>새 행사 · 15개 부문 확인</summary>${axAwards.map(displayAward).map((a) => `<p>${awardIcon(a)}<b>${a.name}</b> · ${a.desc}</p>`).join("")}</details></section>
  <section id="setup"><h2>새 행사 만들기</h2>
- <p>기존 ChatGPT 행사와 자동 연동되지 않아요. 공유 PC나 시크릿 창은 피하세요. 이 브라우저 데이터를 지우면 운영 권한과 복호화 키를 복구할 수 없어요.</p>
+ <p><b>각 부문에서 서로 다른 2명에게 1표씩</b> 주세요. 1인당 총 30표, 15명이 모두 참여하면 부문당 30표, 전체 450표입니다. 수상은 1인 1상입니다.</p>
+ <p>공유 PC나 시크릿 창은 피하세요. 이 브라우저 데이터를 지우면 운영 권한과 복호화 키를 복구할 수 없어요.</p>
  <p>${warning}</p>
  <b>자동 접수</b><p>Firebase에 암호문을 저장해요. 무료 한도가 있으니 진행 화면은 집계 PC 한 탭에서만 열어 두세요. 진행 PC에서 서버 확인이 돼야 마감할 수 있어요. 회사망이 차단되면 처음부터 QR 전용을 선택하세요.</p>
  <button class="primary" id="online">자동 접수 행사 만들기</button>
@@ -55,7 +58,7 @@ async function home() {
   all.forEach((e, i) => on("e" + i, () => dashboard(e.id)));
   for (const kind of ["online", "local"])
     on(kind, async () => {
-      if (!confirm("명단과 부문을 고정하고 무기명 투표권 15장을 발급할까요?"))
+      if (!confirm("부문별 2명 복수 투표 행사로 무기명 투표권 15장을 발급할까요?"))
         return;
       $("#setup").inert = true;
       say("개설 중…");
@@ -85,7 +88,9 @@ async function dashboard(id) {
   active = id;
   view(`<div class="row">${back}<b>${title(e)}</b></div>
  <section class="gold"><small>검증된 접수 · 마감 전</small><h1 id="count"></h1><b id="connection" aria-live="polite"></b><p id="pending"></p></section>
- <section><details><summary>이 행사 · 15개 부문 확인</summary>${catalog.awards.map(displayAward).map((a) => `<p>${awardIcon(a)}<b>${a.name}</b> · ${a.desc}</p>`).join("")}</details></section>
+ <section><b>${catalog.perAward === 2 ? "복수 투표 · 부문별 2명에게 1표씩" : "기존 행사 · 부문별 1명 선택"}</b>
+ ${catalog.perAward === 1 ? "<p>복수 투표를 하려면 새 행사를 만들고 그 행사의 QR을 배부하세요. 이전 표는 합산되지 않습니다.</p>" : ""}
+ <details><summary>이 행사 · 15개 부문 확인</summary>${catalog.awards.map(displayAward).map((a) => `<p>${awardIcon(a)}<b>${a.name}</b> · ${a.desc}</p>`).join("")}</details></section>
  <section><h2>1　무기명 배부</h2>잘라 섞은 뒤 1인 1장씩 뽑게 하세요. 이름을 기록하거나 개인 링크를 단체에 공개하지 마세요.<p><button id="tickets">투표권 15장 보기 · 인쇄</button></p></section>
  <section><h2>2　${e.online ? "자동 접수 · QR 대안" : "제출 QR 접수"}</h2>
  <p>${e.online ? "약 4초마다 수신해요. 자동 제출 실패 시 " : "자동 전송되지 않아요. "}개인 메시지를 요구하지 말고 현장에서 QR을 읽으세요. 한 권당 첫 유효표만 인정해요.</p>
@@ -98,7 +103,7 @@ async function dashboard(id) {
   function display(state, ok) {
     if (active !== id) return;
     if (state.closed) return results(state, catalog);
-    $("#count").textContent = state.used.length + " / 15표";
+    $("#count").textContent = state.used.length + " / 15명 제출";
     $("#connection").textContent = !e.online
       ? "QR 전용 · 이 기기에 저장됨"
       : ok
@@ -188,10 +193,11 @@ const link = (e, i) =>
   base + [e.version, e.id, e.tickets[i], e.n, e.online ? i : "local"].join(".");
 async function tickets(e, i) {
   reset();
+  const rule = (await catalogFor(e.version)).perAward === 2 ? "복수 투표 · 부문별 2명" : "부문별 1명 선택";
   const url = link(e, i),
     src = await qr(url);
   view(`<div class="row"><button id="return">‹ 접수 화면</button><button id="print">전체 A4 인쇄</button></div>
- <section class="center"><small>${title(e)} · 개인 투표권</small><h1>${i + 1} / 15</h1>
+ <section class="center"><small>${title(e)} · 개인 투표권</small><p>${rule}</p><h1>${i + 1} / 15</h1>
  <div class="row"><button id="prev">‹ 이전</button><button id="next">다음 ›</button></div>
  <img class="qr" src="${src}" alt="개인 투표권 QR">
  <p>한 사람에게만 전달하세요. 단체방·공유 화면에 올리지 마세요.</p>
@@ -211,7 +217,7 @@ async function tickets(e, i) {
       await Promise.all(
         e.tickets.map(
           async (_, k) =>
-            `<div>✦ GPT 페스티벌 · ${e.id.slice(0, 6)}<img src="${await qr(link(e, k))}" alt="투표권">1인 1장 · QR을 열어 투표</div>`,
+            `<div>✦ GPT 페스티벌 · ${e.id.slice(0, 6)}<img src="${await qr(link(e, k))}" alt="투표권">${rule}</div>`,
         ),
       )
     ).join("");
@@ -256,6 +262,7 @@ function results(e, catalog) {
   }
   on("stats", () => {
     privateView(`<section><h1>부문별 득표수</h1>
+      <p>${e.used.length}명 제출 · 부문당 ${e.used.length * catalog.perAward}표 · 총 ${e.counts.reduce((a, b) => a + b, 0)}표</p>
       <label><span id="category-icon"></span>부문 선택 <select id="category">${awards.map((_, i) =>
         `<option value="${i}">${awards[i].name}</option>`).join("")}</select></label>
       <table><thead><tr><th>후보 · 가나다순</th><th>득표수</th></tr></thead>
