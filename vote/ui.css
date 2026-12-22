@@ -185,6 +185,11 @@ summary {
   font-size: 13px;
   line-height: 1.35;
   font-weight: 550;
+  text-wrap: balance;
+}
+.work > span {
+  display: inline-block;
+  max-width: 100%;
 }
 .grid .work {
   font-size: clamp(12px, 3.4vw, 14px);
