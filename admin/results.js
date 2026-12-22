@@ -3,7 +3,7 @@ import { signal } from "./signal.js?v=piano1";
 import { music } from "./scores.js?v=piano1";
 import { lightStage, reveal } from "./theatre.js?v=plain1";
 import { displayNames, displayAward } from "../vote/data.js?v=ax3";
-import { work } from "../vote/works.js?v=works2";
+import { work } from "../vote/works.js?v=works3";
 import { winners } from "./tally.js?v=ax5";
 
 // Short ceremony copy for the longer AX criteria. Ballots use the full catalog.

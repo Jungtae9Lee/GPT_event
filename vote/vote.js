@@ -1,5 +1,5 @@
 import { awardIcon } from "./icons.js?v=opal1";
-import { work } from "./works.js?v=works2";
+import { work } from "./works.js?v=works3";
 import { submit } from "./cloud.js?v=ax1";
 import { displayNames as names, displayAward } from "./data.js?v=ax3";
 import {
