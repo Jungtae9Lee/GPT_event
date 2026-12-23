@@ -2,7 +2,8 @@ import { encodeChoices } from "./ballot.js?v=festival1";
 import { awardIcon } from "./icons.js?v=opal1";
 import { work } from "./works.js?v=works13";
 import { submit } from "./cloud.js?v=festival1";
-import { displayNames as names, displayAward } from "./data.js?v=festival1";
+import { displayNames as names } from "./data.js?v=festival1";
+import { orderedAwards } from "./order.js?v=twist3";
 import {
   current,
   catalogFor,
@@ -26,7 +27,7 @@ import {
   random,
   qr,
 } from "./common.js?v=festival1";
-let ticket, choices, reviewing;
+let ticket, choices, reviewing, awards;
 function home() {
   ticket = null;
   choices = [];
@@ -63,6 +64,7 @@ async function openTicket(s) {
 const rules = () => ticket?.catalog ?? current;
 function start(t) {
   ticket = t;
+  awards = orderedAwards(rules().awards);
   choices = rules().awards.map(() => []);
   guide();
 }
@@ -82,11 +84,11 @@ function label() {
     : "예시 체험 · 집계 제외";
 }
 function pick(i) {
-  const { awards, perAward } = rules();
-  const a = displayAward(awards[i]);
+  const { perAward } = rules();
+  const a = awards[i];
   const pair = perAward === 2;
   // Keep edits local until the voter confirms them. Back cancels an unfinished edit.
-  let selected = [...choices[i]];
+  let selected = [...choices[a.sourceIndex]];
   view(`<section class="ballot"><small>${label()}　 ${i + 1} / ${awards.length}</small><progress max="${awards.length}" value="${i + 1}"></progress>
  <h1 data-award="${a.id}">${awardIcon(a)}${a.name}</h1><p>${a.desc}</p>
  <div class="pick-rule" id="rule"><strong>${pair ? "복수 투표 · 서로 다른 2명" : "단일 투표 · 1명 선택"}</strong>
@@ -104,7 +106,7 @@ function pick(i) {
       ? ready ? "선택 완료! 바꾸려면 선택한 이름을 다시 누르세요."
         : selected.length ? "다른 후보를 한 명 더 선택하세요." : "각 1표씩, 선택 순서는 상관없어요."
       : "다른 이름을 누르면 선택이 바뀌어요.";
-    if (!reviewing) choices[i] = [...selected];
+    if (!reviewing) choices[a.sourceIndex] = [...selected];
   }
   buttons.forEach((button, j) => {
     button.onclick = () => {
@@ -122,22 +124,21 @@ function pick(i) {
   on("prev", () => reviewing ? review() : i ? pick(i - 1) : guide());
   on("next", () => {
     if (selected.length !== perAward) return;
-    choices[i] = selected;
+    choices[a.sourceIndex] = selected;
     if (reviewing || i === awards.length - 1) review();
     else pick(i + 1);
   });
 }
 function review() {
-  const { awards, perAward } = rules();
-  const incomplete = choices.findIndex(row => row.length !== perAward);
+  const { perAward } = rules();
+  const incomplete = awards.findIndex(a => choices[a.sourceIndex].length !== perAward);
   if (incomplete !== -1) return pick(incomplete);
   reviewing = true;
   view(`<section class="review"><small>${label()}</small><h1>마지막 검토</h1>
  <b>${perAward === 2 ? "복수 투표 · 부문별 2명씩 총 30표" : "단일 투표 · 부문별 1명씩 총 15표"}</b>
  <p>수정하려면 해당 부문을 누르세요. 투표권 한 장으로 한 번만 제출할 수 있어요.</p>
- ${awards.map((award, i) => {
-    const a = displayAward(award);
-    const recipients = [...choices[i]].sort((a, b) => a - b)
+ ${awards.map((a, i) => {
+    const recipients = [...choices[a.sourceIndex]].sort((a, b) => a - b)
       .map(j => `<b>${names[j]}${work(names[j])}</b>`).join("");
     return `<button class="line" id="a${i}"><span class="review-heading" data-award="${a.id}">${awardIcon(a)}${a.name}<span>수정 ›</span></span><span class="nominees">${recipients}</span></button>`;
   }).join("")}

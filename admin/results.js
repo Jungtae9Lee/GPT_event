@@ -2,7 +2,8 @@ import { awardIcon } from "../vote/icons.js?v=opal1";
 import { signal } from "./signal.js?v=piano1";
 import { music } from "./scores.js?v=piano1";
 import { lightStage, reveal } from "./theatre.js?v=plain1";
-import { displayNames, displayAward, axAwards } from "../vote/data.js?v=festival1";
+import { displayNames, axAwards } from "../vote/data.js?v=festival1";
+import { orderedAwards } from "../vote/order.js?v=twist3";
 import { work } from "../vote/works.js?v=works13";
 import { winners } from "./tally.js?v=pair1";
 
@@ -24,10 +25,11 @@ export function present(
   catalog,
   { view, back, label, preview = false },
 ) {
-  const rows = winners(state);
-  if (!rows.length) return;
+  const assigned = winners(state);
+  if (!assigned.length) return;
   const captions = catalog === axAwards ? originalCaptions : ceremonyDescriptions;
-  const awards = catalog.map(displayAward);
+  const awards = orderedAwards(catalog);
+  const rows = awards.map(a => assigned[a.sourceIndex]);
   function recipient(j) {
     const name = displayNames[j];
     return `<strong>${name}</strong>${work(name)}`;
