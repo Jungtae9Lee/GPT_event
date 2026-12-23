@@ -1,4 +1,5 @@
 import { awardIcon } from "../../vote/icons.js?v=opal1";
+import { openInvitations, ticketLink as link } from "../invitations.js?v=invite1";
 import { present } from "../results.js?v=works15";
 import { displayNames as names } from "../../vote/data.js?v=festival1";
 import { festivalOrder, orderedAwards } from "../../vote/order.js?v=twist3";
@@ -11,12 +12,11 @@ import {
   view,
   say,
   qr,
-  base,
   copy,
   scanner,
   inputs,
   warning,
-} from "../../vote/common.js?v=festival1";
+} from "../../vote/common.js?v=invite1";
 import {
   create,
   transact,
@@ -24,7 +24,7 @@ import {
   sync,
   finish,
   decide,
-} from "./engine.js?v=festival1";
+} from "./engine.js?v=invite1";
 let active,
   timer,
   busy = false;
@@ -33,6 +33,7 @@ function reset() {
   clearTimeout(timer);
   active = null;
   paper.replaceChildren();
+  $("#invitations")?.close();
 }
 async function home() {
   reset();
@@ -48,7 +49,7 @@ async function home() {
   const previous = await originalPairVersion;
   const format = (e) => e.version === latest ? "복수 2명" :
     e.version === previous ? "이전 부문 · 복수 2명" : "기존 1명";
-  view(`<section class="gold"><small>진행자 · 이 브라우저 전용</small><h1>페스티벌 진행실</h1>새 행사 · 부문별 2명 복수 투표${preview}</section>
+  view(`<section class="gold"><small>진행자 · 이 브라우저 전용</small><h1>페스티벌 진행실</h1>새 행사 · 부문별 2명 복수 투표<div class="preview"><button id="invite">15명 투표 링크 모으기</button></div>${preview}</section>
  ${all.length ? `<section><h2>내 행사 이어가기</h2>${all.map((e, i) => `<button class="line" id="e${i}">${title(e)} · ${format(e)} <b>${e.closed ? "마감" : "접수 중"} · ${e.used.length}건 ›</b></button>`).join("")}</section>` : ""}
  <section><h2>후보 15명 · 가나다순</h2><div class="grid">${names.map((n) => "<b>" + n + "</b>").join("")}</div>
  <details><summary>새 행사 · 15개 부문 확인</summary>${festivalOrder.map((a) => `<p>${awardIcon(a)}<b data-award="${a.id}">${a.name}</b> · ${a.desc}</p>`).join("")}</details></section>
@@ -60,6 +61,8 @@ async function home() {
  <button class="primary" id="online">자동 접수 행사 만들기</button>
  <p>QR 전용은 Firebase 연결 없이 이 기기에서만 회수하고 집계해요. 페이지는 먼저 열어 두세요.</p>
  <button id="local">QR 전용 행사 만들기</button></section><a href="../">운영실로</a>`);
+  on("invite", () => openInvitations());
+  if (location.hash === "#setup") $("#setup").scrollIntoView();
   all.forEach((e, i) => on("e" + i, () => dashboard(e.id)));
   for (const kind of ["online", "local"])
     on(kind, async () => {
@@ -97,7 +100,10 @@ async function dashboard(id) {
  <section><b>${catalog.perAward === 2 ? "복수 투표 · 부문별 2명에게 1표씩" : "기존 행사 · 부문별 1명 선택"}</b>
  ${previous ? "<p>이 행사는 이전 부문을 사용합니다. 새 부문으로 투표하려면 새 행사를 만들고 새 QR을 나눠 주세요. 이전 표는 합산되지 않습니다.</p>" : ""}
  <details><summary>이 행사 · 15개 부문 확인</summary>${orderedAwards(catalog.awards).map((a) => `<p>${awardIcon(a)}<b data-award="${a.id}">${a.name}</b> · ${a.desc}</p>`).join("")}</details></section>
- <section><h2>1　무기명 배부</h2>잘라 섞은 뒤 1인 1장씩 뽑게 하세요. 이름을 기록하거나 개인 링크를 단체에 공개하지 마세요.<p><button id="tickets">투표권 15장 보기 · 인쇄</button></p></section>
+ <section><h2>1　투표권 배부</h2>
+ <p>링크와 인쇄용 QR은 같은 투표권입니다. 한 가지 방식으로만 나눠 주세요.</p>
+ <div class="row"><button class="primary" id="invite">15명 투표 링크 모으기</button><button id="tickets">투표권 15장 보기 · 인쇄</button></div>
+ <p>받는 사람을 남기지 않으려면 인쇄한 QR을 섞어 한 장씩 뽑게 하세요.</p></section>
  <section><h2>2　${e.online ? "자동 접수 · QR 대안" : "제출 QR 접수"}</h2>
  <p>${e.online ? "약 4초마다 수신해요. 자동 제출 실패 시 " : "자동 전송되지 않아요. "}개인 메시지를 요구하지 말고 현장에서 QR을 읽으세요. 한 권당 첫 유효표만 인정해요.</p>
  ${inputs}<textarea id="codes" autocomplete="off" spellcheck="false" aria-label="제출 코드" placeholder="제출 코드 붙여넣기 · 여러 건은 줄바꿈"></textarea>
@@ -105,6 +111,7 @@ async function dashboard(id) {
  <p id="receipt" role="alert"></p></section>
  <section><h2>3　마감과 발표</h2><p>화면 공유를 끄고 모든 접수를 확인한 뒤 마감하세요. 재개할 수 없어요. 마감 후 진행자 메뉴에서 필요한 확인을 마치고 시상식 화면만 공유하세요.</p><button id="close">접수 마감</button></section>`);
   on("back", home);
+  on("invite", () => openInvitations(e.id));
   on("tickets", () => tickets(e, 0));
   function display(state, ok) {
     if (active !== id) return;
@@ -195,8 +202,6 @@ async function dashboard(id) {
     }
   });
 }
-const link = (e, i) =>
-  base + [e.version, e.id, e.tickets[i], e.n, e.online ? i : "local"].join(".");
 async function tickets(e, i) {
   reset();
   const rule = (await catalogFor(e.version)).perAward === 2 ? "복수 투표 · 부문별 2명" : "부문별 1명 선택";

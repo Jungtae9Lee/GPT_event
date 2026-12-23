@@ -1,7 +1,7 @@
 import { encodeChoices } from "./ballot.js?v=festival1";
 import { awardIcon } from "./icons.js?v=opal1";
 import { work } from "./works.js?v=works15";
-import { submit } from "./cloud.js?v=festival1";
+import { submit } from "./cloud.js?v=invite1";
 import { displayNames as names } from "./data.js?v=festival1";
 import { orderedAwards } from "./order.js?v=twist3";
 import {
@@ -26,7 +26,7 @@ import {
   utf,
   random,
   qr,
-} from "./common.js?v=festival1";
+} from "./common.js?v=invite1";
 let ticket, choices, reviewing, awards;
 function home() {
   ticket = null;

@@ -6,7 +6,8 @@
 <title>GPT 페스티벌 · 익명 투표 운영실</title>
 <link rel="stylesheet" href="style.css?v=festival1">
 <link rel="stylesheet" href="../vote/awards.css?v=festival1">
-<script type="module" src="admin.js?v=twist3"></script>
+<link rel="stylesheet" href="invitations.css?v=invite1">
+<script type="module" src="admin.js?v=invite1"></script>
 <body>
 <header><strong><span>✦</span> GPT 페스티벌</strong><div class="row">
 <button id="share">주소 복사</button><button id="print">명단·안내 인쇄</button></div></header>
@@ -31,6 +32,7 @@
 <h1>익명 투표 운영실</h1>
 <p>새 행사는 부문별 2명 복수 투표입니다.<br>한 PC에서 개설부터 발표까지 진행하세요.</p>
 <a class="btn primary" href="./host/" target="_blank" rel="noopener">진행자 화면 열기　↗</a>
+<div class="preview"><button class="btn" id="invite">15명 투표 링크 모으기</button></div>
 <div class="preview"><a class="btn" href="./preview/">15명 복수 투표 결과 미리보기</a></div>
 </section>
 <div class="grid">
@@ -79,7 +81,7 @@
 <h2>진행 순서</h2>
 <ol class="steps">
 <li><b>한 기기에서 새 행사 만들기</b>기존 QR은 발급 당시 부문과 선택 방식을 유지해요. 새 부문으로 투표하려면 새 행사에서 QR을 발급하세요.</li>
-<li><b>무기명 배부</b>A4 세로로 한 번만 인쇄해 잘라 섞고 한 장씩 뽑으세요. 수령자를 기록하거나 링크를 단체로 공유하지 마세요.</li>
+<li><b>투표권 배부</b>위의 ‘15명 투표 링크 모으기’에서 개인별 안내문을 보내거나, QR을 출력해 섞고 한 장씩 나눠 주세요. 같은 투표권이므로 한 가지 방식만 사용하세요.</li>
 <li><b>부문별 복수 투표</b>각 상마다 서로 다른 2명에게 1표씩 주세요. 15개 부문에서 총 30표를 선택하고 한 번에 제출하세요.</li>
 <li><b>자동 접수와 QR 회수</b>자동 접수는 Firebase에서 수신 후 진행 PC가 검증해요. 실패하면 QR·이미지·코드를 받으세요. 회사망이 차단되면 개설할 때 QR 전용을 선택하세요.</li>
 <li><b>마감과 발표</b>모두 접수한 뒤 마감하세요. 다시 열 수 없어요. 진행자 확인을 마치고 시상식 화면만 공유하세요.</li>
@@ -88,7 +90,7 @@
 </div>
 <aside><b>수상자 배정 기준</b><p>두 표의 가치는 같고 다른 부문에서도 같은 후보를 뽑을 수 있어요. 각 상의 수상자는 한 명입니다. 한 사람당 한 상씩, 받은 상에서 한 표 이상 얻은 사람이 가장 많도록 배정해요. 그중 해당 조합의 득표 합이 가장 큰 안을 택하고, 여기까지 같으면 개설 때 추첨한 순서를 따라요. 유효한 제출이 없으면 시상하지 않아요.</p></aside>
 <section id="categories"><h2>새 행사 · 체험 15개 부문</h2><ol></ol></section>
-<footer><div><b>투표자용 안내와 체험</b><br>체험은 집계되지 않아요. 실제 투표는 배부받은 QR로만 참여하세요.</div>
+<footer><div><b>투표자용 안내와 체험</b><br>체험은 집계되지 않아요. 실제 투표는 받은 개인 링크나 QR로 참여하세요.</div>
 <a class="btn" href="../vote/" target="_blank" rel="noopener">공개 안내·체험 ↗</a></footer>
 </main>
 <dialog aria-labelledby="label"><form method="dialog"><b id="label">주소를 직접 복사하세요</b><input aria-labelledby="label" readonly value="https://jungtae9lee.github.io/GPT_event/admin/"><button>닫기</button></form></dialog>

@@ -102,12 +102,15 @@ function stop() {
   video.srcObject = null;
   if (dialog.open) dialog.close();
 }
-$("#stop").onclick = stop;
-dialog.oncancel = stop;
-window.addEventListener("pagehide", stop);
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden) stop();
-});
+// The operator's invitation panel shares the catalog but has no QR scanner.
+if ($("#stop") && dialog && video) {
+  $("#stop").onclick = stop;
+  dialog.oncancel = stop;
+  window.addEventListener("pagehide", stop);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stop();
+  });
+}
 function read(source, w, h) {
   const canvas = document.createElement("canvas"),
     scale = Math.min(1, 1500 / Math.max(w, h));

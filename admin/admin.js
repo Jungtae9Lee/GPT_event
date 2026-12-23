@@ -23,6 +23,18 @@ async function copy(field, message) {
 get("#share").onclick = () => copy(get("input"), "운영실 주소를 복사했어요.");
 get("#copy").onclick = () => copy(get("textarea"), "후보 15명을 복사했어요.");
 get("#print").onclick = () => window.print();
+get("#invite").onclick = async event => {
+  const button = event.currentTarget;
+  button.disabled = true;
+  try {
+    const { openInvitations } = await import("./invitations.js?v=invite1");
+    openInvitations();
+  } catch {
+    notify("링크 모음을 열지 못했어요. 새로고침 후 다시 시도하세요.");
+  } finally {
+    button.disabled = false;
+  }
+};
 const categories = get("#categories ol");
 if (categories)
   import("../vote/order.js?v=twist3").then(({ festivalOrder }) => {
