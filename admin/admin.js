@@ -27,7 +27,7 @@ get("#invite").onclick = async event => {
   const button = event.currentTarget;
   button.disabled = true;
   try {
-    const { openInvitations } = await import("./invitations.js?v=groups5");
+    const { openInvitations } = await import("./invitations.js?v=submit1");
     openInvitations();
   } catch {
     notify("링크 모음을 열지 못했어요. 새로고침 후 다시 시도하세요.");

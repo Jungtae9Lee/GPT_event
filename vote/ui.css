@@ -507,3 +507,77 @@ dialog::backdrop {
 }
 .nominees b + b { border-left: 1px solid #cbc3ee; }
 .nominees .work { color: #514969; }
+
+/* Keep the final action within reach while voters check all 15 awards. */
+.review .line { scroll-margin-bottom: 8rem; }
+.submit-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin: 15px -4px 0;
+  padding: 10px 4px max(10px, env(safe-area-inset-bottom));
+  background: white;
+  border-top: 1px solid #d7d0f4;
+  text-align: center;
+}
+#submit-hint {
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #44395f;
+  text-wrap: balance;
+}
+#seal { width: 100%; font-size: 20px; min-height: 54px; }
+.receipt {
+  text-align: center;
+  padding-block: clamp(28px, 6vh, 56px);
+  background: linear-gradient(180deg, #f1edff, white 70%);
+}
+.receipt.success { background: linear-gradient(180deg, #dff9ed, white 70%); }
+.receipt-mark, .receipt-spinner {
+  width: 88px;
+  height: 88px;
+  margin: 10px auto 20px;
+  display: block;
+}
+.receipt-mark circle { fill: #08714d; }
+.demo .receipt-mark circle { fill: var(--purple); }
+.receipt-mark path {
+  fill: none;
+  stroke: white;
+  stroke-width: 8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.receipt-spinner {
+  width: 60px;
+  height: 60px;
+  border: 6px solid #d6cbff;
+  border-top-color: var(--purple);
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .receipt-spinner { animation: receipt-turn .9s linear infinite; }
+}
+@keyframes receipt-turn { to { transform: rotate(1turn); } }
+#result:focus { outline: none; }
+.receipt h1 { font-size: clamp(30px, 7.5vw, 44px); margin-bottom: 8px; }
+.success h1 { color: #07573d; }
+.receipt p { margin: 8px 0 0; text-wrap: balance; }
+.receipt-summary {
+  width: fit-content;
+  padding: 8px 18px;
+  margin: 22px auto;
+  font-weight: 800;
+  border-radius: 25px;
+  background: #eee9ff;
+}
+.receipt-summary span { padding-inline: 4px; }
+.success .receipt-summary { background: #e0f6ec; color: #104932; }
+.receipt .receipt-end { font-size: 16px; }
+.fallback #notice { padding: 14px; background: #fff1cd; border-radius: 12px; }
+.fallback #exit { margin: 16px 0 4px; }
+.fallback #code { height: 110px; }
+@media (max-height: 440px) {
+  .submit-bar { position: static; }
+}

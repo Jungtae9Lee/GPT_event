@@ -1,6 +1,6 @@
 import { awardIcon } from "../../vote/icons.js?v=opal1";
 import { openEventManager } from "../event-manager.js?v=history1";
-import { openInvitations, ticketLink as link } from "../invitations.js?v=groups5";
+import { openInvitations, ticketLink as link } from "../invitations.js?v=submit1";
 import { present } from "../results.js?v=works15";
 import { displayNames as names } from "../../vote/data.js?v=festival1";
 import { festivalOrder, orderedAwards } from "../../vote/order.js?v=twist3";
@@ -61,7 +61,7 @@ async function home() {
  <p><b>각 부문에서 서로 다른 2명에게 1표씩</b> 주세요. 1인당 총 30표, 15명이 모두 참여하면 부문당 30표, 전체 450표입니다. 수상은 1인 1상입니다.</p>
  <p>공유 PC나 시크릿 창은 피하세요. 이 브라우저 데이터를 지우면 운영 권한과 복호화 키를 복구할 수 없어요.</p>
  <p>${warning}</p>
- <b>자동 접수</b><p>Firebase에 암호문을 저장해요. 무료 한도가 있으니 진행 화면은 집계 PC 한 탭에서만 열어 두세요. 진행 PC에서 서버 확인이 돼야 마감할 수 있어요. 회사망이 차단되면 처음부터 QR 전용을 선택하세요.</p>
+ <b>자동 접수</b><p>참가자는 ‘최종 제출하기’를 누르고 ‘서버 접수 완료’를 확인하면 끝입니다. Firebase에 암호문을 저장해요. 무료 한도가 있으니 진행 화면은 집계 PC 한 탭에서만 열어 두세요. 진행 PC에서 서버 확인이 돼야 마감할 수 있어요. 회사망이 차단되면 처음부터 QR 전용을 선택하세요.</p>
  <button class="primary" id="online">자동 접수 행사 만들기</button>
  <p>QR 전용은 Firebase 연결 없이 이 기기에서만 회수하고 집계해요. 페이지는 먼저 열어 두세요.</p>
  <button id="local">QR 전용 행사 만들기</button></section><a href="../">운영실로</a>`);
