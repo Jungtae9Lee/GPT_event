@@ -208,6 +208,10 @@ summary {
 .ballot .grid .work > span:first-child {
   display: block;
 }
+.work-repeat { display: none; }
+@container (min-width: 155px) {
+  .work-repeat { display: inline; }
+}
 @media (max-width: 370px) {
   .ballot .grid {
     margin-inline: -6px;

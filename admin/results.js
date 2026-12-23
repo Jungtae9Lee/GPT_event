@@ -3,7 +3,7 @@ import { signal } from "./signal.js?v=piano1";
 import { music } from "./scores.js?v=piano1";
 import { lightStage, reveal } from "./theatre.js?v=plain1";
 import { displayNames, displayAward, axAwards } from "../vote/data.js?v=festival1";
-import { work } from "../vote/works.js?v=works4";
+import { work } from "../vote/works.js?v=works13";
 import { winners } from "./tally.js?v=pair1";
 
 const ceremonyDescriptions = {

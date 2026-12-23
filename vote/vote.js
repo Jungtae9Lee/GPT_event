@@ -1,6 +1,6 @@
 import { encodeChoices } from "./ballot.js?v=festival1";
 import { awardIcon } from "./icons.js?v=opal1";
-import { work } from "./works.js?v=grid1";
+import { work } from "./works.js?v=works13";
 import { submit } from "./cloud.js?v=festival1";
 import { displayNames as names, displayAward } from "./data.js?v=festival1";
 import {
