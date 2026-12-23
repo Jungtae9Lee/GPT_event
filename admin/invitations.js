@@ -23,12 +23,13 @@ function invitations(e, catalog) {
     ? "검토 후 ‘확정하고 자동 제출’을 눌러 주세요."
     : "검토 후 ‘확정하고 제출 QR 만들기’를 누르고 진행자에게 QR을 보여 주세요.";
   const intro = ["🏆 GPT 페스티벌 투표", task, "로그인이나 이름 입력 없이 한 번만 제출할 수 있어요.", how].join("\n");
+  const numbered = entries.map(({ name, url }, i) => `${i + 1}.${name}\n${url}`).join("\n");
   const block = ({ name, url }) => name + " 님의 개인 투표 링크\n" + url;
   const personal = intro + "\n개인 링크는 다른 분에게 전달하지 마세요.\n\n";
   return {
-    numbered: entries.map(({ name, url }, i) => `${i + 1}.${name}\n${url}`).join("\n"),
+    numbered,
+    notice: intro + "\n\n본인 이름 바로 아래의 링크로 투표해 주세요.\n\n" + numbered,
     all: personal + entries.map(block).join("\n\n"),
-    notice: intro + "\n개별로 받은 투표 링크나 QR을 열어 참여해 주세요.",
     one: i => personal + block(entries[i]),
     url: i => entries[i].url,
   };
@@ -63,24 +64,23 @@ export function openInvitations(eventId) {
       <div id="invite-tools" hidden>
         <div class="invite-summary">
           <b id="invite-format"></b>
-          <p>1번부터 15번까지 이름 바로 아래에 개인 링크가 한 줄씩 들어갑니다.</p>
+          <p>단체 공지에는 투표 방법과 15명의 이름, 개인 링크가 모두 들어갑니다.</p>
           <div class="invite-actions">
-            <button id="invite-numbered" class="primary" aria-describedby="invite-caution">번호·이름·링크만 복사</button>
-            <button id="invite-all">안내 포함 전체 복사</button>
-            <button id="invite-file">TXT 저장</button>
-            <button id="invite-preview" aria-expanded="false" aria-controls="invite-text">안내문 보기</button>
+            <button id="invite-notice" class="primary" aria-describedby="invite-caution">단체 공지 + 15명 링크 복사</button>
+            <button id="invite-preview" aria-expanded="false" aria-controls="invite-text">공지 미리보기</button>
+            <button id="invite-file">공지 TXT 저장</button>
+            <button id="invite-numbered" aria-describedby="invite-caution">번호·이름·링크만 복사</button>
           </div>
         </div>
         <div class="invite-warning" id="invite-caution">
-          <b>단체방에서는 누구나 다른 사람의 링크를 열 수 있어요.</b>
-          이름은 안내용이며 링크마다 첫 제출만 인정돼요. 본인 이름 아래 링크만 쓰도록 알려 주세요.
-          인쇄 QR과 같은 투표권이므로 중복 배부하지 마세요.
+          <b>링크마다 첫 제출만 인정됩니다.</b>
+          단체방에서는 누구나 링크를 열 수 있어요. 인쇄 QR도 같은 투표권입니다.
         </div>
         <div id="invite-text" hidden>
           <textarea id="invite-raw" aria-label="복사용 안내문" rows="7" spellcheck="false" autocomplete="off" readonly></textarea>
           <button id="invite-hide">글 숨기기</button>
         </div>
-        <button id="invite-notice">단체 공지만 복사 · 링크 제외</button>
+        <button id="invite-all">진행자용 전체 글 복사</button>
         <h3>한 명씩 보내기</h3>
         <p>안내문에는 이 사람의 링크 한 개만 들어갑니다.</p>
         <div id="invite-list"></div>
@@ -96,7 +96,7 @@ export function openInvitations(eventId) {
     get("raw").value = "";
     get("text").hidden = true;
     get("preview").setAttribute("aria-expanded", "false");
-    get("preview").textContent = "안내문 보기";
+    get("preview").textContent = "공지 미리보기";
   }
   function reveal(text, manual = false) {
     get("raw").value = text;
@@ -163,10 +163,10 @@ export function openInvitations(eventId) {
       if (!available(e)) return empty("마감됐거나 더 배부할 수 없는 행사입니다.");
       const messages = invitations(e, await catalogFor(e.version));
       if (!panel.open || rev !== revision) return;
-      if (action === "preview") return reveal(messages.all);
+      if (action === "preview") return reveal(messages.notice);
       if (action === "file") {
-        download(messages.all, id);
-        return feedback("개인 링크 15개가 담긴 파일입니다. 배부가 끝나면 삭제하세요.");
+        download(messages.notice, id);
+        return feedback("투표 안내와 15명 링크를 공지 TXT에 담았어요.");
       }
       const text = action === "url" ? messages.url(i) :
         action === "one" || action === "share" ? messages.one(i) : messages[action];
@@ -179,9 +179,12 @@ export function openInvitations(eventId) {
       }
       try {
         await navigator.clipboard.writeText(text);
-        if (rev === revision) feedback(action === "numbered" ? `15명 목록을 복사했어요. 붙여넣은 뒤 15.${names.at(-1)} 아래 링크까지 확인하세요.` :
-          action === "notice" ? "개인 링크 없이 공지만 복사했어요." :
-          action === "all" ? "15명의 이름과 링크를 복사했어요. 전체 글은 진행자용입니다." :
+        if (rev !== revision) return;
+        if (action === "notice" || action === "numbered") {
+          const label = action === "notice" ? "단체 공지와 15명 링크를" : "15명 목록을";
+          return feedback(`${label} 복사했어요. 붙여넣은 뒤 15.${names.at(-1)} 아래 링크까지 확인하세요.`);
+        }
+        feedback(action === "all" ? "진행자용 전체 글을 복사했어요." :
           names[i] + " 님의 " + (action === "url" ? "링크를" : "안내문을") + " 복사했어요.");
       } catch {
         if (rev === revision) reveal(text, true);

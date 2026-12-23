@@ -92,14 +92,14 @@
 }
 .invite-actions { flex-wrap: wrap; }
 .invite-actions > button { flex: 1 1 auto; }
-#invite-numbered { flex-basis: 100%; }
+#invite-notice, #invite-numbered { flex-basis: 100%; }
 .invite-warning {
   margin: 14px 0 12px;
   font-size: 14px;
   color: #50496a;
 }
 .invite-warning b { display: block; color: #8c3b0c; margin-bottom: 3px; }
-#invite-notice { width: 100%; }
+#invite-all { width: 100%; }
 #invite-text { margin-bottom: 16px; }
 #invite-raw {
   display: block;
@@ -134,7 +134,6 @@
 @media (max-width: 460px) {
   #invitations .invite-head, #invitations .invite-body { padding: 14px; }
   #invitations .invite-summary { padding: 12px; }
-  #invite-all { width: 100%; }
   #invitations .invite-person button { font-size: 14px; padding: 7px 8px; }
   .invite-person > div { gap: 6px; }
 }
