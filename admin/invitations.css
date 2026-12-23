@@ -92,6 +92,7 @@
 }
 .invite-actions { flex-wrap: wrap; }
 .invite-actions > button { flex: 1 1 auto; }
+#invite-numbered { flex-basis: 100%; }
 .invite-warning {
   margin: 14px 0 12px;
   font-size: 14px;

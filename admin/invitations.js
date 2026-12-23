@@ -26,6 +26,7 @@ function invitations(e, catalog) {
   const block = ({ name, url }) => name + " 님의 개인 투표 링크\n" + url;
   const personal = intro + "\n개인 링크는 다른 분에게 전달하지 마세요.\n\n";
   return {
+    numbered: entries.map(({ name, url }, i) => `${i + 1}.${name}\n${url}`).join("\n"),
     all: personal + entries.map(block).join("\n\n"),
     notice: intro + "\n개별로 받은 투표 링크나 QR을 열어 참여해 주세요.",
     one: i => personal + block(entries[i]),
@@ -62,18 +63,18 @@ export function openInvitations(eventId) {
       <div id="invite-tools" hidden>
         <div class="invite-summary">
           <b id="invite-format"></b>
-          <p>15명 이름 아래에 개인 링크를 한 줄씩 넣었어요.</p>
+          <p>1번부터 15번까지 이름 바로 아래에 개인 링크가 한 줄씩 들어갑니다.</p>
           <div class="invite-actions">
-            <button id="invite-all" class="primary">15명 전체 글 복사</button>
+            <button id="invite-numbered" class="primary" aria-describedby="invite-caution">번호·이름·링크만 복사</button>
+            <button id="invite-all">안내 포함 전체 복사</button>
             <button id="invite-file">TXT 저장</button>
-            <button id="invite-preview" aria-expanded="false" aria-controls="invite-text">글 보기</button>
+            <button id="invite-preview" aria-expanded="false" aria-controls="invite-text">안내문 보기</button>
           </div>
         </div>
-        <div class="invite-warning">
-          <b>개인 링크는 한 사람에게만 보내세요.</b>
-          이름은 안내용이에요. 전체 글을 단체방에 올리면 다른 사람이 먼저 투표할 수 있어요.
+        <div class="invite-warning" id="invite-caution">
+          <b>단체방에서는 누구나 다른 사람의 링크를 열 수 있어요.</b>
+          이름은 안내용이며 링크마다 첫 제출만 인정돼요. 본인 이름 아래 링크만 쓰도록 알려 주세요.
           인쇄 QR과 같은 투표권이므로 중복 배부하지 마세요.
-          이름과 링크를 함께 보관하면 누가 어떤 투표권을 받았는지 알 수 있어요.
         </div>
         <div id="invite-text" hidden>
           <textarea id="invite-raw" aria-label="복사용 안내문" rows="7" spellcheck="false" autocomplete="off" readonly></textarea>
@@ -95,7 +96,7 @@ export function openInvitations(eventId) {
     get("raw").value = "";
     get("text").hidden = true;
     get("preview").setAttribute("aria-expanded", "false");
-    get("preview").textContent = "글 보기";
+    get("preview").textContent = "안내문 보기";
   }
   function reveal(text, manual = false) {
     get("raw").value = text;
@@ -167,8 +168,8 @@ export function openInvitations(eventId) {
         download(messages.all, id);
         return feedback("개인 링크 15개가 담긴 파일입니다. 배부가 끝나면 삭제하세요.");
       }
-      const text = action === "notice" ? messages.notice :
-        action === "all" ? messages.all : action === "url" ? messages.url(i) : messages.one(i);
+      const text = action === "url" ? messages.url(i) :
+        action === "one" || action === "share" ? messages.one(i) : messages[action];
       if (action === "share") {
         try { await navigator.share({ text }); }
         catch (err) {
@@ -178,7 +179,8 @@ export function openInvitations(eventId) {
       }
       try {
         await navigator.clipboard.writeText(text);
-        if (rev === revision) feedback(action === "notice" ? "개인 링크 없이 공지만 복사했어요." :
+        if (rev === revision) feedback(action === "numbered" ? `15명 목록을 복사했어요. 붙여넣은 뒤 15.${names.at(-1)} 아래 링크까지 확인하세요.` :
+          action === "notice" ? "개인 링크 없이 공지만 복사했어요." :
           action === "all" ? "15명의 이름과 링크를 복사했어요. 전체 글은 진행자용입니다." :
           names[i] + " 님의 " + (action === "url" ? "링크를" : "안내문을") + " 복사했어요.");
       } catch {
@@ -201,7 +203,7 @@ export function openInvitations(eventId) {
     const b = event.target.closest("button");
     if (b) run(b.dataset.action, Number(b.dataset.index));
   };
-  for (const action of ["all", "file", "notice", "preview"])
+  for (const action of ["numbered", "all", "file", "notice", "preview"])
     get(action).onclick = () => run(action);
   get("close").onclick = () => panel.close();
   get("hide").onclick = hide;

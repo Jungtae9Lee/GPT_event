@@ -1,5 +1,5 @@
 import { awardIcon } from "../../vote/icons.js?v=opal1";
-import { openInvitations, ticketLink as link } from "../invitations.js?v=invite1";
+import { openInvitations, ticketLink as link } from "../invitations.js?v=invite2";
 import { present } from "../results.js?v=works15";
 import { displayNames as names } from "../../vote/data.js?v=festival1";
 import { festivalOrder, orderedAwards } from "../../vote/order.js?v=twist3";
