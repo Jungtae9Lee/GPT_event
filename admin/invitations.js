@@ -2,6 +2,12 @@ import { displayNames as names } from "../vote/data.js?v=festival1";
 import { base, catalogFor } from "../vote/common.js?v=invite1";
 import { eventChanges, transact } from "./host/engine.js?v=history1";
 
+const groupSize = 5;
+const groups = Array.from({ length: Math.ceil(names.length / groupSize) }, (_, i) => {
+  const start = i * groupSize, end = Math.min(start + groupSize, names.length);
+  return { start, end, range: `${start + 1}~${end}번`, people: `${names[start]} ~ ${names[end - 1]}` };
+});
+
 // The original QR and the message must always carry the same ticket.
 export const ticketLink = (e, i) =>
   base + [e.version, e.id, e.tickets[i], e.n, e.online ? i : "local"].join(".");
@@ -22,25 +28,29 @@ function invitations(e, catalog) {
   const how = e.online
     ? "검토 후 ‘확정하고 자동 제출’을 눌러 주세요."
     : "검토 후 ‘확정하고 제출 QR 만들기’를 누르고 진행자에게 QR을 보여 주세요.";
-  const intro = ["🏆 GPT 페스티벌 투표", task, "로그인이나 이름 입력 없이 한 번만 제출할 수 있어요.", how].join("\n");
-  const numbered = entries.map(({ name, url }, i) => `${i + 1}.${name}\n${url}`).join("\n");
+  const title = "🏆 GPT 페스티벌 투표";
+  const guide = [task, "로그인이나 이름 입력 없이 한 번만 제출할 수 있어요.", how].join("\n");
   const block = ({ name, url }) => name + " 님의 개인 투표 링크\n" + url;
-  const personal = intro + "\n개인 링크는 다른 분에게 전달하지 마세요.\n\n";
+  const personal = title + "\n" + guide + "\n개인 링크는 다른 분에게 전달하지 마세요.\n\n";
   return {
-    numbered,
-    notice: intro + "\n\n본인 이름 바로 아래의 링크로 투표해 주세요.\n\n" + numbered,
-    all: personal + entries.map(block).join("\n\n"),
+    notice(i, includeGuide) {
+      const { start, end, range } = groups[i];
+      const list = entries.slice(start, end).map(({ name, url }, j) =>
+        `${start + j + 1}.${name}\n${url}`).join("\n");
+      if (!includeGuide) return list;
+      return `${title} · ${range} (${i + 1}/${groups.length})\n본인 이름 아래의 링크로 투표해 주세요.\n${guide}\n\n${list}`;
+    },
     one: i => personal + block(entries[i]),
     url: i => entries[i].url,
   };
 }
 
-function download(text, id) {
+function download(text, id, group) {
   const url = URL.createObjectURL(new Blob(["\uFEFF", text.replaceAll("\n", "\r\n")], {
     type: "text/plain;charset=utf-8",
   }));
   const a = document.createElement("a");
-  a.download = "GPT-페스티벌-개인투표링크-" + id.slice(0, 6) + ".txt";
+  a.download = `GPT-페스티벌-${id.slice(0, 6)}-${group.start + 1}-${group.end}번.txt`;
   a.href = url;
   document.body.append(a);
   a.click();
@@ -55,7 +65,7 @@ export function openInvitations(eventId) {
   panel.setAttribute("aria-labelledby", "invite-title");
   panel.innerHTML = `
     <div class="invite-head">
-      <div><div class="invite-tag">진행자용 · 투표권 배부</div><h2 id="invite-title">15명 투표 링크 모음</h2></div>
+      <div><div class="invite-tag">진행자용 · 투표권 배부</div><h2 id="invite-title">단체 공지 · 5명씩 복사</h2></div>
       <button id="invite-close" autofocus>닫기</button>
     </div>
     <div class="invite-body">
@@ -64,13 +74,24 @@ export function openInvitations(eventId) {
       <div id="invite-tools" hidden>
         <div class="invite-summary">
           <b id="invite-format"></b>
-          <p>단체 공지에는 투표 방법과 15명의 이름, 개인 링크가 모두 들어갑니다.</p>
-          <div class="invite-actions">
-            <button id="invite-notice" class="primary" aria-describedby="invite-caution">단체 공지 + 15명 링크 복사</button>
-            <button id="invite-preview" aria-expanded="false" aria-controls="invite-text">공지 미리보기</button>
-            <button id="invite-file">공지 TXT 저장</button>
-            <button id="invite-numbered" aria-describedby="invite-caution">번호·이름·링크만 복사</button>
+          <p>위에서부터 하나씩 복사해 단체방에 세 번 나눠 붙여넣으세요.</p>
+          <label class="invite-guide"><input id="invite-guide" type="checkbox" checked>투표 방법 포함</label>
+          <div id="invite-groups">
+            ${groups.map(({ range, people }, i) => `
+              <button type="button" class="invite-group primary" data-group="${i}" aria-describedby="invite-caution">
+                <span>${range}</span><span class="invite-names">${people}</span><span class="invite-mark">복사</span>
+              </button>`).join("")}
           </div>
+          <details id="invite-more">
+            <summary>공지 미리보기 · TXT 저장</summary>
+            <div class="invite-actions">
+              <select id="invite-part" aria-label="미리보기와 TXT 저장 범위">
+                ${groups.map(({ range }, i) => `<option value="${i}">${range}</option>`).join("")}
+              </select>
+              <button id="invite-preview" aria-expanded="false" aria-controls="invite-text">공지 미리보기</button>
+              <button id="invite-file">TXT 저장</button>
+            </div>
+          </details>
         </div>
         <div class="invite-warning" id="invite-caution">
           <b>링크마다 첫 제출만 인정됩니다.</b>
@@ -80,7 +101,6 @@ export function openInvitations(eventId) {
           <textarea id="invite-raw" aria-label="복사용 안내문" rows="7" spellcheck="false" autocomplete="off" readonly></textarea>
           <button id="invite-hide">글 숨기기</button>
         </div>
-        <button id="invite-all">진행자용 전체 글 복사</button>
         <h3>한 명씩 보내기</h3>
         <p>안내문에는 이 사람의 링크 한 개만 들어갑니다.</p>
         <div id="invite-list"></div>
@@ -90,6 +110,8 @@ export function openInvitations(eventId) {
   document.body.append(panel);
   const get = id => panel.querySelector("#invite-" + id);
   const select = get("event");
+  const part = get("part"), guide = get("guide");
+  const buttons = [...get("groups").querySelectorAll("button")];
   const feedback = text => { get("feedback").textContent = text; };
   let ids = [], revision = 0;
   function hide() {
@@ -110,10 +132,20 @@ export function openInvitations(eventId) {
       feedback("선택된 글을 직접 복사하세요.");
     }
   }
-  function clear() {
+  function clearCopies() {
     revision++;
     hide();
     feedback("");
+    for (const button of buttons) {
+      button.classList.remove("copied");
+      button.querySelector(".invite-mark").textContent = "복사";
+    }
+  }
+  function clear() {
+    clearCopies();
+    part.value = "0";
+    guide.checked = true;
+    get("more").open = false;
     get("tools").hidden = true;
     get("empty").hidden = false;
     get("empty").textContent = "";
@@ -152,7 +184,7 @@ export function openInvitations(eventId) {
   }
   async function run(action, i) {
     if (action === "preview" && !get("text").hidden) return hide();
-    const rev = revision;
+    const rev = ++revision;
     const id = ids[select.value];
     if (!id) return;
     feedback("");
@@ -163,13 +195,13 @@ export function openInvitations(eventId) {
       if (!available(e)) return empty("마감됐거나 더 배부할 수 없는 행사입니다.");
       const messages = invitations(e, await catalogFor(e.version));
       if (!panel.open || rev !== revision) return;
-      if (action === "preview") return reveal(messages.notice);
+      if (action === "preview") return reveal(messages.notice(i, guide.checked));
       if (action === "file") {
-        download(messages.notice, id);
-        return feedback("투표 안내와 15명 링크를 공지 TXT에 담았어요.");
+        download(messages.notice(i, guide.checked), id, groups[i]);
+        return feedback(`${groups[i].range} 링크 5개를 TXT에 담았어요.`);
       }
-      const text = action === "url" ? messages.url(i) :
-        action === "one" || action === "share" ? messages.one(i) : messages[action];
+      const text = action === "notice" ? messages.notice(i, guide.checked) :
+        action === "url" ? messages.url(i) : messages.one(i);
       if (action === "share") {
         try { await navigator.share({ text }); }
         catch (err) {
@@ -180,12 +212,13 @@ export function openInvitations(eventId) {
       try {
         await navigator.clipboard.writeText(text);
         if (rev !== revision) return;
-        if (action === "notice" || action === "numbered") {
-          const label = action === "notice" ? "단체 공지와 15명 링크를" : "15명 목록을";
-          return feedback(`${label} 복사했어요. 붙여넣은 뒤 15.${names.at(-1)} 아래 링크까지 확인하세요.`);
+        if (action === "notice") {
+          buttons[i].classList.add("copied");
+          buttons[i].querySelector(".invite-mark").textContent = "복사됨";
+          const { range, end } = groups[i];
+          return feedback(`${range} 복사 완료 · 붙여넣은 뒤 ${end}.${names[end - 1]} 아래 링크까지 확인하세요.`);
         }
-        feedback(action === "all" ? "진행자용 전체 글을 복사했어요." :
-          names[i] + " 님의 " + (action === "url" ? "링크를" : "안내문을") + " 복사했어요.");
+        feedback(names[i] + " 님의 " + (action === "url" ? "링크를" : "안내문을") + " 복사했어요.");
       } catch {
         if (rev === revision) reveal(text, true);
       }
@@ -206,8 +239,16 @@ export function openInvitations(eventId) {
     const b = event.target.closest("button");
     if (b) run(b.dataset.action, Number(b.dataset.index));
   };
-  for (const action of ["numbered", "all", "file", "notice", "preview"])
-    get(action).onclick = () => run(action);
+  buttons.forEach((button, i) => {
+    button.onclick = () => {
+      part.value = String(i);
+      run("notice", i);
+    };
+  });
+  guide.onchange = clearCopies;
+  part.onchange = () => { revision++; hide(); feedback(""); };
+  for (const action of ["file", "preview"])
+    get(action).onclick = () => run(action, Number(part.value));
   get("close").onclick = () => panel.close();
   get("hide").onclick = hide;
   select.onchange = choose;

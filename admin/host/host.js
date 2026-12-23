@@ -1,6 +1,6 @@
 import { awardIcon } from "../../vote/icons.js?v=opal1";
 import { openEventManager } from "../event-manager.js?v=history1";
-import { openInvitations, ticketLink as link } from "../invitations.js?v=history1";
+import { openInvitations, ticketLink as link } from "../invitations.js?v=groups5";
 import { present } from "../results.js?v=works15";
 import { displayNames as names } from "../../vote/data.js?v=festival1";
 import { festivalOrder, orderedAwards } from "../../vote/order.js?v=twist3";
@@ -53,7 +53,7 @@ async function home() {
   const previous = await originalPairVersion;
   const format = (e) => e.version === latest ? "복수 2명" :
     e.version === previous ? "이전 부문 · 복수 2명" : "기존 1명";
-  view(`<section class="gold"><small>진행자 · 이 브라우저 전용</small><h1>페스티벌 진행실</h1>새 행사 · 부문별 2명 복수 투표<div class="preview"><button id="invite">15명 투표 링크 모으기</button></div>${preview}</section>
+  view(`<section class="gold"><small>진행자 · 이 브라우저 전용</small><h1>페스티벌 진행실</h1>새 행사 · 부문별 2명 복수 투표<div class="preview"><button id="invite">투표 링크 · 5명씩 복사</button></div>${preview}</section>
  ${all.length ? `<section><h2>내 행사 이어가기</h2>${all.map((e, i) => `<button class="line" id="e${i}">${title(e)} · ${format(e)} <b>${e.closed ? "마감" : "접수 중"} · ${e.used.length}건 ›</b></button>`).join("")}<div class="preview"><button id="manage-events">이전 행사 삭제</button></div></section>` : ""}
  <section><h2>후보 15명 · 가나다순</h2><div class="grid">${names.map((n) => "<b>" + n + "</b>").join("")}</div>
  <details><summary>새 행사 · 15개 부문 확인</summary>${festivalOrder.map((a) => `<p>${awardIcon(a)}<b data-award="${a.id}">${a.name}</b> · ${a.desc}</p>`).join("")}</details></section>
@@ -108,7 +108,7 @@ async function dashboard(id) {
  <details><summary>이 행사 · 15개 부문 확인</summary>${orderedAwards(catalog.awards).map((a) => `<p>${awardIcon(a)}<b data-award="${a.id}">${a.name}</b> · ${a.desc}</p>`).join("")}</details></section>
  <section><h2>1　투표권 배부</h2>
  <p>링크와 인쇄용 QR은 같은 투표권입니다. 한 가지 방식으로만 나눠 주세요.</p>
- <div class="row"><button class="primary" id="invite">15명 투표 링크 모으기</button><button id="tickets">투표권 15장 보기 · 인쇄</button></div>
+ <div class="row"><button class="primary" id="invite">투표 링크 · 5명씩 복사</button><button id="tickets">투표권 15장 보기 · 인쇄</button></div>
  <p>받는 사람을 남기지 않으려면 인쇄한 QR을 섞어 한 장씩 뽑게 하세요.</p></section>
  <section><h2>2　${e.online ? "자동 접수 · QR 대안" : "제출 QR 접수"}</h2>
  <p>${e.online ? "약 4초마다 수신해요. 자동 제출 실패 시 " : "자동 전송되지 않아요. "}개인 메시지를 요구하지 말고 현장에서 QR을 읽으세요. 한 권당 첫 유효표만 인정해요.</p>
