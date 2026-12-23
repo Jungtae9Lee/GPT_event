@@ -1,5 +1,6 @@
 import { awardIcon } from "../../vote/icons.js?v=opal1";
-import { openInvitations, ticketLink as link } from "../invitations.js?v=invite3";
+import { openEventManager } from "../event-manager.js?v=history1";
+import { openInvitations, ticketLink as link } from "../invitations.js?v=history1";
 import { present } from "../results.js?v=works15";
 import { displayNames as names } from "../../vote/data.js?v=festival1";
 import { festivalOrder, orderedAwards } from "../../vote/order.js?v=twist3";
@@ -23,13 +24,16 @@ import {
   accept,
   sync,
   finish,
+  eventChanges,
   decide,
-} from "./engine.js?v=invite1";
+} from "./engine.js?v=history1";
 let active,
+  displayedId,
   timer,
   busy = false;
 const paper = $("#paper");
-function reset() {
+function reset(id) {
+  displayedId = id;
   clearTimeout(timer);
   active = null;
   paper.replaceChildren();
@@ -50,7 +54,7 @@ async function home() {
   const format = (e) => e.version === latest ? "복수 2명" :
     e.version === previous ? "이전 부문 · 복수 2명" : "기존 1명";
   view(`<section class="gold"><small>진행자 · 이 브라우저 전용</small><h1>페스티벌 진행실</h1>새 행사 · 부문별 2명 복수 투표<div class="preview"><button id="invite">15명 투표 링크 모으기</button></div>${preview}</section>
- ${all.length ? `<section><h2>내 행사 이어가기</h2>${all.map((e, i) => `<button class="line" id="e${i}">${title(e)} · ${format(e)} <b>${e.closed ? "마감" : "접수 중"} · ${e.used.length}건 ›</b></button>`).join("")}</section>` : ""}
+ ${all.length ? `<section><h2>내 행사 이어가기</h2>${all.map((e, i) => `<button class="line" id="e${i}">${title(e)} · ${format(e)} <b>${e.closed ? "마감" : "접수 중"} · ${e.used.length}건 ›</b></button>`).join("")}<div class="preview"><button id="manage-events">이전 행사 삭제</button></div></section>` : ""}
  <section><h2>후보 15명 · 가나다순</h2><div class="grid">${names.map((n) => "<b>" + n + "</b>").join("")}</div>
  <details><summary>새 행사 · 15개 부문 확인</summary>${festivalOrder.map((a) => `<p>${awardIcon(a)}<b data-award="${a.id}">${a.name}</b> · ${a.desc}</p>`).join("")}</details></section>
  <section id="setup"><h2>새 행사 만들기</h2>
@@ -62,6 +66,7 @@ async function home() {
  <p>QR 전용은 Firebase 연결 없이 이 기기에서만 회수하고 집계해요. 페이지는 먼저 열어 두세요.</p>
  <button id="local">QR 전용 행사 만들기</button></section><a href="../">운영실로</a>`);
   on("invite", () => openInvitations());
+  if (all.length) on("manage-events", () => openEventManager(home));
   if (location.hash === "#setup") $("#setup").scrollIntoView();
   all.forEach((e, i) => on("e" + i, () => dashboard(e.id)));
   for (const kind of ["online", "local"])
@@ -84,8 +89,9 @@ async function home() {
 const title = (e) => (e.online ? "자동" : "QR") + " · " + e.id.slice(0, 6);
 const back = '<button id="back">‹ 내 행사</button>';
 async function dashboard(id) {
-  reset();
+  reset(id);
   const e = await transact(id);
+  if (!e) return home();
   let catalog;
   try {
     catalog = await catalogFor(e.version);
@@ -115,6 +121,7 @@ async function dashboard(id) {
   on("tickets", () => tickets(e, 0));
   function display(state, ok) {
     if (active !== id) return;
+    if (!state) return home();
     if (state.closed) return results(state, catalog);
     $("#count").textContent = state.used.length + " / 15명 제출";
     $("#connection").textContent = !e.online
@@ -146,6 +153,7 @@ async function dashboard(id) {
     }
     try {
       const current = await transact(id);
+      if (!current) return display(null, false);
       try {
         display(await sync(current), true);
       } catch {
@@ -203,10 +211,11 @@ async function dashboard(id) {
   });
 }
 async function tickets(e, i) {
-  reset();
+  reset(e.id);
   const rule = (await catalogFor(e.version)).perAward === 2 ? "복수 투표 · 부문별 2명" : "부문별 1명 선택";
   const url = link(e, i),
     src = await qr(url);
+  if (displayedId !== e.id) return;
   view(`<div class="row"><button id="return">‹ 접수 화면</button><button id="print">전체 A4 인쇄</button></div>
  <section class="center"><small>${title(e)} · 개인 투표권</small><p>${rule}</p><h1>${i + 1} / 15</h1>
  <div class="row"><button id="prev">‹ 이전</button><button id="next">다음 ›</button></div>
@@ -240,7 +249,7 @@ async function tickets(e, i) {
   });
 }
 function results(e, catalog) {
-  reset();
+  reset(e.id);
   const label = title(e) + " · 접수 " + e.used.length + "건";
   const bar = `<div class="row">${back}<b>${label}</b></div>`;
   const a = e.assignment;
@@ -339,6 +348,17 @@ function results(e, catalog) {
 function conceal() {
   if ($("#restricted")) $("#dismiss").click();
 }
+eventChanges?.addEventListener("message", async () => {
+  if ($("#setup")?.inert) return;
+  const id = displayedId;
+  if (!id) return home();
+  const state = await transact(id);
+  if (id !== displayedId) return;
+  if (!state || (state.closed && (active === id || $("#return")))) {
+    await home();
+    say("다른 탭에서 행사가 마감되거나 삭제되어 목록을 갱신했어요.");
+  }
+});
 window.addEventListener("pagehide", conceal);
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) conceal();

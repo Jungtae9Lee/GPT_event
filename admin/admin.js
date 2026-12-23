@@ -27,10 +27,22 @@ get("#invite").onclick = async event => {
   const button = event.currentTarget;
   button.disabled = true;
   try {
-    const { openInvitations } = await import("./invitations.js?v=invite3");
+    const { openInvitations } = await import("./invitations.js?v=history1");
     openInvitations();
   } catch {
     notify("링크 모음을 열지 못했어요. 새로고침 후 다시 시도하세요.");
+  } finally {
+    button.disabled = false;
+  }
+};
+get("#manage-events").onclick = async event => {
+  const button = event.currentTarget;
+  button.disabled = true;
+  try {
+    const { openEventManager } = await import("./event-manager.js?v=history1");
+    openEventManager();
+  } catch {
+    notify("이전 행사 목록을 열지 못했어요. 새로고침 후 다시 시도하세요.");
   } finally {
     button.disabled = false;
   }

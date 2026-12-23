@@ -18,6 +18,9 @@ import {
   submit,
   closeCloud,
 } from "../../vote/cloud.js?v=invite1";
+// Only invalidate other organizer views. No ballot or ticket data leaves this tab.
+export const eventChanges = typeof BroadcastChannel === "function"
+  ? new BroadcastChannel("gpt-festival-events") : null;
 const database = new Promise((resolve, reject) => {
   const req = indexedDB.open("festival-v2", 1);
   req.onupgradeneeded = () =>
@@ -35,12 +38,41 @@ export async function transact(id, change) {
     req.onsuccess = () => {
       result = req.result;
       if (change) {
-        result = change(result);
-        store.put(result);
+        try {
+          result = change(result);
+          store.put(result);
+        } catch {
+          tx.abort();
+        }
       }
     };
     tx.oncomplete = () => resolve(result);
     tx.onabort = () => reject(Error());
+  });
+}
+// Validate all the reviewed records in the same transaction as the removals.
+// An outdated tab, a new assignment or a missing row cancels the entire batch.
+export async function deleteClosedEvents(selection) {
+  if (!selection.length || new Set(selection.map(e => e.id)).size !== selection.length)
+    throw Error("Invalid event selection");
+  const db = await database;
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("events", "readwrite");
+    const store = tx.objectStore("events");
+    tx.oncomplete = () => resolve();
+    tx.onabort = () => reject(Error("Event selection changed"));
+    for (const item of selection) {
+      const req = store.get(item.id);
+      req.onsuccess = () => {
+        const e = req.result;
+        if (!item.closed || !e?.closed || Object.keys(e.pending ?? {}).length ||
+            e.used.length !== item.count || e.assignment?.revision !== item.revision) {
+          tx.abort();
+          return;
+        }
+        store.delete(item.id);
+      };
+    }
   });
 }
 export async function create(online) {
@@ -62,6 +94,7 @@ export async function create(online) {
   while (tickets.size < 15) tickets.add(enc(random(16)));
   const e = {
     id: enc(random(16)),
+    createdAt: Date.now(),
     n: (await sub.exportKey("jwk", pair.publicKey)).n,
     key: pair.privateKey,
     version: await currentVersion,
@@ -169,11 +202,20 @@ export async function sync(e) {
   }
   return reconcile(e);
 }
-export async function finish(e) {
-  if (!e.online) return transact(e.id, seal);
+export async function finish(e, expectedCount) {
+  // A new submission during the deletion review needs a fresh confirmation.
+  function checkCount(state) {
+    if (expectedCount !== undefined && state.used.length !== expectedCount)
+      throw Error("Submission count changed");
+  }
+  if (!e.online) return transact(e.id, state => {
+    checkCount(state);
+    return seal(state);
+  });
   e = await sync(e);
   if (e.closed) return e;
   const locked = await transact(e.id, (state) => {
+    checkCount(state);
     if (!Object.keys(state.pending).length) state.closing = true;
     return state;
   });

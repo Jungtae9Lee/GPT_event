@@ -1,6 +1,6 @@
 import { displayNames as names } from "../vote/data.js?v=festival1";
 import { base, catalogFor } from "../vote/common.js?v=invite1";
-import { transact } from "./host/engine.js?v=invite1";
+import { eventChanges, transact } from "./host/engine.js?v=history1";
 
 // The original QR and the message must always carry the same ticket.
 export const ticketLink = (e, i) =>
@@ -212,6 +212,7 @@ export function openInvitations(eventId) {
   get("hide").onclick = hide;
   select.onchange = choose;
   const lifecycle = new AbortController();
+  eventChanges?.addEventListener("message", () => panel.close(), { signal: lifecycle.signal });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) hide();
   }, { signal: lifecycle.signal });
