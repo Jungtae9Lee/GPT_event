@@ -1,7 +1,7 @@
 import { awardIcon } from "../../vote/icons.js?v=opal1";
 import { openEventManager } from "../event-manager.js?v=history1";
 import { openInvitations, ticketLink as link } from "../invitations.js?v=submit1";
-import { present } from "../results.js?v=works15";
+import { present } from "../results.js?v=final2026";
 import { displayNames as names } from "../../vote/data.js?v=festival1";
 import { festivalOrder, orderedAwards } from "../../vote/order.js?v=twist3";
 import {

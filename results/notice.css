@@ -1,0 +1,54 @@
+* { box-sizing:border-box }
+body {
+  margin:0;
+  font:16px/1.5 -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+  color:#191935;
+  background:#f3f1ff
+}
+body.published { width:min(94%,770px);margin:0 auto 48px }
+header,.caption { display:flex;align-items:center;gap:10px }
+header { padding:16px 0;font-size:21px;letter-spacing:-.04em }
+header svg { width:58px }
+.year { margin-left:auto;font-size:14px;letter-spacing:.1em;font-weight:700 }
+h1,h2,h3,p,ol { margin:0;padding:0 }
+.intro,.sheet { border:2px solid #191935;background:white;border-radius:22px;box-shadow:4px 5px #191935 }
+.intro { padding:22px 25px;background:#ffdf64;margin-bottom:20px }
+.intro h1 { font-size:clamp(27px,5vw,36px);letter-spacing:-.05em }
+.intro p { font-weight:600 }
+.sheet { padding:5px clamp(17px,4.3vw,32px) 9px;color:#191935 }
+.caption { padding:15px 0 18px;justify-content:space-between;border-bottom:2px solid #191935 }
+.caption h2 { font-size:20px }
+.caption span { font-size:14px;font-weight:750;color:#56488a }
+.awards { list-style:none }
+.winner { display:grid;grid-template-columns:30px minmax(0,1.35fr) minmax(0,1fr);padding:19px 0;gap:12px;align-items:center }
+.winner + .winner { border-top:1.5px dashed #c2bdd3 }
+.num { font-size:14px;color:#70658e;font-weight:700;font-variant-numeric:tabular-nums }
+.award h3 { font-size:19px;letter-spacing:-.035em }
+.award-icon { width:1.06em;height:1.06em;vertical-align:-.16em;margin-right:6px }
+.criterion { font-size:15px;color:#554e69;margin-top:3px }
+.person strong { color:#5532bf;font-size:24px;letter-spacing:-.04em;line-height:1.35 }
+.work { display:block;color:#382f52;line-height:1.5;font-size:14px;font-weight:550 }
+.work span { display:inline-block;max-width:100% }
+@media screen and (max-width:570px) {
+  header { font-size:19px }
+  .winner { grid-template-columns:23px minmax(0,1fr);gap:7px;align-items:start }
+  .num { margin-top:4px }
+  .person { grid-column:2;display:flex;gap:3px 10px;align-items:baseline;flex-wrap:wrap }
+  .work { font-size:14px }
+}
+@page { size:A4 portrait;margin:10mm }
+@media print {
+  html body.published { width:auto;margin:0;background:white }
+  .sheet,.intro { border:0;box-shadow:none;padding:0 }
+  header {padding:2px 0 8px;font-size:15px}
+  header svg {width:32px}
+  .intro {display:flex;align-items:center;gap:12px;margin:0 0 8px;background:none}
+  .intro h1 {font-size:18pt}
+  .intro p {font-size:10pt}
+  .caption {display:none}
+  .winner {padding:7px 0;gap:7px;grid-template-columns:24px 1.4fr 1fr;break-inside:avoid}
+  .award h3,.person strong {font-size:11pt}
+  .num,.criterion,.work {font-size:9pt}
+}

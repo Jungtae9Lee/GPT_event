@@ -80,7 +80,10 @@ export function present(
       <div class="audio">${toggle}
       <select id="track" aria-label="미리 들을 부문">${awards.map((a) => `<option value="${a.id}" data-award="${a.id}">${a.name}</option>`).join("")}</select>
       <button id="listen">소리 미리 듣기</button></div></section>
-      <section><details id="results"${expanded ? " open" : ""}><summary>전체 결과 · 15부문</summary></details></section>
+      <section><details id="results"${expanded ? " open" : ""}>
+        <summary>${preview ? "예시 전체 결과" : "전체 결과"} · 15부문</summary>
+        <p class="preview"><a href="../../results/" target="_blank" rel="noopener noreferrer">2026 최종 수상자 공지 열기 ↗</a></p>
+      </details></section>
       <p class="credits">피아노 녹음 · Alexander Holm,
       <a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand Piano V3</a>
       (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>)<br>

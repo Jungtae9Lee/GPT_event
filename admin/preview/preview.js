@@ -1,5 +1,5 @@
 import { festivalAwards } from "../../vote/data.js?v=festival1";
-import { present } from "../results.js?v=works15";
+import { present } from "../results.js?v=final2026";
 import { sample } from "./sample.js?v=pair1";
 
 const state = sample();
